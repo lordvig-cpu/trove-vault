@@ -52,10 +52,11 @@
   --flyout-glow-top: 0%;
   --flyout-glow-outer: 22%;
 
-  /* Ink outside the menus */
-  --text-primary: oklch(from var(--ember-base) 0.96 0.008 h);
-  --text-secondary: oklch(from var(--ember-base) 0.84 0.02 h);
-  --text-muted: oklch(from var(--ember-base) 0.68 0.03 h);
+  /* Ink outside the menus: the Primary Accent slate mixed toward white. Not oklch(from var(--ember-base) L C h):
+     the base is so close to grey that the browser drops its hue to 0 (pink), which tinted all the text pink. */
+  --text-primary: color-mix(in oklab, var(--oklch-blue) 12%, #fff);
+  --text-secondary: color-mix(in oklab, var(--oklch-blue) 48%, #fff);
+  --text-muted: color-mix(in oklab, var(--oklch-blue) 95%, #fff);
 
   /* Background */
   /* The canvas is the Primary seed deepened toward the base (#0C1115 at the defaults); the panels keep the
@@ -120,7 +121,7 @@
   --tree-search-input-bg: var(--oklch-bg);
   --ember-row-selected: var(--oklch-secondary);
   /* The selected row's label: a soft near-white (#EAEDEF by default); its icon keeps its own color. */
-  --ember-row-selected-text: oklch(from var(--ember-base) 0.94 0.005 h);
+  --ember-row-selected-text: color-mix(in oklab, var(--oklch-blue) 15%, #fff);
   --tree-search-input-border: color-mix(in oklab, var(--oklch-secondary) 75%, var(--oklch-bg));
   --tmpl-item-selected-bg: color-mix(in oklab, var(--brand-secondary-amber) 9%, var(--ember-panel));
   --tmpl-item-selected-border: var(--ember-amber-edge);
