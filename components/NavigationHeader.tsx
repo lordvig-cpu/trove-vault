@@ -253,12 +253,12 @@ function NavTab({ panel, animationsEnabled }: { panel: NavTabPanel; animationsEn
           />
         </div>
 
-        {/* Seamless Tab Extension */}
+        {/* Tab outline, including the seam below the tab */}
         <div
           className={[
-            'nav-tab-extension transition-opacity ease-out',
+            'nav-tab-frame transition-opacity ease-out',
             animationsEnabled ? 'duration-300' : 'duration-0',
-            isTabActive ? 'nav-tab-extension-active' : 'nav-tab-extension-inactive',
+            isTabActive ? 'nav-tab-frame-active' : 'nav-tab-frame-inactive',
           ].join(' ')}
           aria-hidden="true"
         />

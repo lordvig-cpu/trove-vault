@@ -65,11 +65,12 @@
    Tab Navigation & Seamless Seams
    Active tab cuts through the bottom header border into the panel below.
    -------------------------------------------------------------------------- */
+/* The tab's own borders only hold its size: .nav-tab-frame draws the outline. */
 .nav-tab-active {
   background: var(--primary-nav-header-tab-bg-active);
-  border-top: 1px solid var(--primary-border-strong);
-  border-left: 1px solid var(--primary-border-strong);
-  border-right: 1px solid var(--primary-border-strong);
+  border-top: 1px solid transparent;
+  border-left: 1px solid transparent;
+  border-right: 1px solid transparent;
   border-bottom: none;
   border-top-left-radius: 0.5rem;
   border-top-right-radius: 0.5rem;
@@ -126,21 +127,18 @@
   opacity: 0;
 }
 
-/* Downward tab seam overlapping the border line */
-.nav-tab-extension {
+/* The tab's outline, running down past the tab to overlap the header's border line. It is one
+   element so the sides stay straight: borders are snapped to device pixels under display scaling or
+   zoom, so a second element sized to match the tab ends up slightly wider than it. */
+.nav-tab-frame {
   position: absolute;
-  top: calc(100% - 1px);
-  
-  /* Follow the tab width, including its border. */
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(100% + 2px);
-  
-  height: 0.75rem;
-  background: var(--nav-header-tab-extension-bg, transparent);
-  border-left: 1px solid var(--primary-border-strong);
-  border-right: 1px solid var(--primary-border-strong);
-  box-sizing: border-box;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  bottom: calc(1px - 0.75rem);
+  border: 1px solid var(--primary-border-strong);
+  border-bottom: none;
+  border-radius: 0.5rem 0.5rem 0 0;
   pointer-events: none;
 }
 
@@ -313,12 +311,12 @@
   opacity: 1;
 }
 
-/* Tab extension visibility states */
-.nav-tab-extension-active {
+/* Tab frame visibility states */
+.nav-tab-frame-active {
   opacity: 1;
 }
 
-.nav-tab-extension-inactive {
+.nav-tab-frame-inactive {
   opacity: 0;
 }
 
