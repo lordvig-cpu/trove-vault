@@ -14,8 +14,39 @@ const NOTE_ICONS: Record<HintNoteKind, React.ReactNode> = {
 };
 
 const HINT_WIDTH_PX = 307; // keep in step with .hoverHint's width (19.2rem)
-const GAP_PX = 6;
+const GAP_PX = 14; // room for the arrow (.hoverHint[data-arrow] in TreeSubMenu.css sticks out about 11px)
 const EDGE_PX = 8;
+const ARROW_INSET_PX = 28; // how far the arrow sits from the bubble's corner when nothing pushes the bubble aside
+const ARROW_MIN_INSET_PX = 23; // the closest it may get to a corner without running into the rounding
+
+/** The edge of the bubble its arrow is on: the one facing the trigger. */
+type ArrowEdge = 'top' | 'bottom' | 'left' | 'right';
+
+/** Where a trigger's bubble goes, and where along its edge the arrow has to be to point at the trigger's middle. */
+function placeBubble(rect: DOMRect, placement: 'below' | 'side'): { style: React.CSSProperties; arrow: ArrowEdge } {
+  const withArrow = (style: React.CSSProperties, at: number) =>
+    ({ ...style, '--hint-arrow-at': `${at}px` }) as React.CSSProperties;
+
+  if (placement === 'side') {
+    const middle = rect.top + rect.height / 2;
+    const top = Math.max(middle - ARROW_MIN_INSET_PX, EDGE_PX);
+    const at = Math.max(middle - top, ARROW_MIN_INSET_PX);
+    const fitsRight = rect.right + GAP_PX + HINT_WIDTH_PX + EDGE_PX <= window.innerWidth;
+    return fitsRight
+      ? { style: withArrow({ left: rect.right + GAP_PX, top }, at), arrow: 'left' }
+      : { style: withArrow({ left: Math.max(rect.left - GAP_PX - HINT_WIDTH_PX, EDGE_PX), top }, at), arrow: 'right' };
+  }
+
+  const middle = rect.left + rect.width / 2;
+  const left = Math.min(
+    Math.max(middle - (HINT_WIDTH_PX - ARROW_INSET_PX), EDGE_PX),
+    Math.max(window.innerWidth - HINT_WIDTH_PX - EDGE_PX, EDGE_PX)
+  );
+  const at = Math.min(Math.max(middle - left, ARROW_MIN_INSET_PX), HINT_WIDTH_PX - ARROW_MIN_INSET_PX);
+  return rect.bottom > window.innerHeight * 0.7
+    ? { style: withArrow({ left, bottom: window.innerHeight - rect.top + GAP_PX }, at), arrow: 'bottom' }
+    : { style: withArrow({ left, top: rect.bottom + GAP_PX }, at), arrow: 'top' };
+}
 
 /**
  * Inside a note: a reference to a control the user can see, shown as a miniature of its button
@@ -90,6 +121,7 @@ export function HintBubble({
   id,
   role,
   asWindow = false,
+  arrow,
   style,
   bubbleRef,
   onPopOut,
@@ -104,6 +136,8 @@ export function HintBubble({
   role?: string;
   /** Rendered by HelpWindowHost (own layer, survives its `?`) rather than as a hover bubble. */
   asWindow?: boolean;
+  /** Hover bubble only: the edge its speech-bubble arrow is on (`--hint-arrow-at` in `style` says how far along). */
+  arrow?: ArrowEdge;
   style?: React.CSSProperties;
   bubbleRef?: React.Ref<HTMLDivElement>;
   /** Hover bubble only: turns the bubble into a window. */
@@ -122,6 +156,7 @@ export function HintBubble({
       ref={bubbleRef}
       role={role}
       className={`menuShellSplit hoverHint${asWindow ? ' hoverHintWindow' : ''}`}
+      data-arrow={arrow}
       style={style}
       onPointerDown={onPointerDown}
       onMouseEnter={onMouseEnter}
@@ -222,7 +257,8 @@ const HIDE_DELAY_MS = 150; // long enough to cross the small gap between a `?` a
  * A small help popup for an inline icon (the `?` beside a label) or a button, for help too long for
  * a native tooltip. Styled like the tree action menus (`.hoverHint` in TreeSubMenu.css) and portaled
  * to the body so it isn't clipped by a scrolling flyout. Opens on hover or keyboard focus; below the
- * trigger (above it when the trigger is low on the screen), right-aligned to it. It stays open while
+ * trigger (above it when the trigger is low on the screen), extending to its left, with an arrow on the
+ * facing edge that points at the trigger wherever the bubble ends up. It stays open while
  * the pointer is over the `?` or the bubble and closes once it leaves both.
  *
  * Its title bar's pop-out button turns it into a draggable, closable
@@ -297,23 +333,7 @@ export default function HoverHint({
     hide();
   };
 
-  let style: React.CSSProperties | null = null;
-  if (rect && !isWindowOpen && placement === 'side') {
-    const fitsRight = rect.right + GAP_PX + HINT_WIDTH_PX + EDGE_PX <= window.innerWidth;
-    style = {
-      left: fitsRight ? rect.right + GAP_PX : Math.max(rect.left - GAP_PX - HINT_WIDTH_PX, EDGE_PX),
-      top: Math.max(rect.top, EDGE_PX),
-    };
-  } else if (rect && !isWindowOpen) {
-    const left = Math.min(
-      Math.max(rect.right - HINT_WIDTH_PX, EDGE_PX),
-      Math.max(window.innerWidth - HINT_WIDTH_PX - EDGE_PX, EDGE_PX)
-    );
-    style =
-      rect.bottom > window.innerHeight * 0.7
-        ? { left, bottom: window.innerHeight - rect.top + GAP_PX }
-        : { left, top: rect.bottom + GAP_PX };
-  }
+  const placed = rect && !isWindowOpen ? placeBubble(rect, placement) : null;
 
   return (
     <>
@@ -346,13 +366,14 @@ export default function HoverHint({
       >
         {children}
       </span>
-      {style &&
+      {placed &&
         createPortal(
           <HintBubble
             hint={hint}
             id={id}
             role="tooltip"
-            style={style}
+            style={placed.style}
+            arrow={placed.arrow}
             bubbleRef={bubbleRef}
             onPopOut={popOut}
             onMouseEnter={enter}

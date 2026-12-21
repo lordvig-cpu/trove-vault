@@ -237,6 +237,14 @@
   background: var(--ember-menu-deep);
 }
 
+/* A help bubble's arrow, in the edge and fills above. */
+[data-theme='theme-oklch-dark'] .hoverHint {
+  --hint-arrow-edge: var(--ember-menu-edge);
+  --hint-arrow-top: var(--ember-menu);
+  --hint-arrow-side: color-mix(in oklab, var(--ember-menu), var(--ember-menu-deep));
+  --hint-arrow-bottom: var(--ember-panel);
+}
+
 /* The line under a help bubble's header is the slate edge a menu draws above its action band. */
 [data-theme='theme-oklch-dark'] .hoverHint .menuShellHead .menuTabs {
   border-bottom-color: var(--ember-menu-edge);

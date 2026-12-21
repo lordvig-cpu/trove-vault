@@ -456,6 +456,10 @@
 }
 
 /* Help bubbles and windows: the dark blue of the action band they explain, and the same bright icon button. */
+[data-theme='theme-oklch-horizon'] .hoverHint {
+  --hint-arrow-bottom: var(--hz-panel);
+}
+
 [data-theme='theme-oklch-horizon'] .hoverHint .menuShell.menuShellBody {
   background: var(--hz-panel);
 }

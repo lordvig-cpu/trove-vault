@@ -228,6 +228,12 @@
   color: var(--aqua-ink);
 }
 
+/* A help bubble's arrow: the title bar's top edge, amber tint included, and the flat tab band of the body. */
+[data-theme='theme-oklch-light'] .hoverHint {
+  --hint-arrow-top: color-mix(in oklab, var(--secondary-accent) 8%, var(--flyout-head-top));
+  --hint-arrow-bottom: var(--flyout-tab-band);
+}
+
 /* Panel chrome: the dark themes cap a side panel with a bright strip at the top and bottom; in Aquaglass
    the glass just ends. */
 [data-theme='theme-oklch-light'] .primary-side-panel-header .tree-header-toolbar::before,

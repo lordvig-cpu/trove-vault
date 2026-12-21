@@ -379,6 +379,58 @@
   width: 19.2rem;
 }
 
+/* The arrow that makes it a speech bubble: a square turned 45 degrees and cut down to its outward corner,
+   centered on the card's inner border edge so it covers the border it opens from. HoverHint sets the edge it is on
+   (data-arrow) and how far along (--hint-arrow-at). It is filled with the color of the part of the card it touches:
+   the top of the title bar, the title bar's middle (at the sides), or the bottom of the body. A theme that repaints
+   those restates the fills. A popped-out help window has no arrow. */
+.hoverHint {
+  --hint-arrow-edge: var(--flyout-shell-border);
+  --hint-arrow-top: var(--flyout-head-top);
+  --hint-arrow-side: color-mix(in oklab, var(--flyout-head-top), var(--flyout-head-bottom));
+  --hint-arrow-bottom: color-mix(in srgb, var(--oklch-secondary-217-119-6) 12%, var(--pole-surface));
+}
+
+.hoverHint[data-arrow]::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: solid var(--hint-arrow-edge);
+  border-width: 1.5px 0 0 1.5px;
+  border-top-left-radius: 2px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.hoverHint[data-arrow='top']::after {
+  top: -7.5px;
+  left: calc(var(--hint-arrow-at) - 9px);
+  background: var(--hint-arrow-top);
+  transform: rotate(45deg);
+}
+
+.hoverHint[data-arrow='bottom']::after {
+  bottom: -7.5px;
+  left: calc(var(--hint-arrow-at) - 9px);
+  background: var(--hint-arrow-bottom);
+  transform: rotate(225deg);
+}
+
+.hoverHint[data-arrow='left']::after {
+  top: calc(var(--hint-arrow-at) - 9px);
+  left: -7.5px;
+  background: var(--hint-arrow-side);
+  transform: rotate(-45deg);
+}
+
+.hoverHint[data-arrow='right']::after {
+  top: calc(var(--hint-arrow-at) - 9px);
+  right: -7.5px;
+  background: var(--hint-arrow-side);
+  transform: rotate(135deg);
+}
+
 /* A help window (HelpWindowHost): the same bubble on its own layer above hover bubbles. Windows share
    one z-index, so the one last in the DOM is in front. The title bar is the drag handle. */
 .menuShellSplit.hoverHint.hoverHintWindow {
