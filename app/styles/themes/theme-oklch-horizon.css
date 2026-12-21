@@ -203,12 +203,13 @@
 
 /* ==========================================================================
    PAPER: the white sheet in a content card, the sheet a template layout is drawn on (the item view and the
-   editor's Preview), and the inside of every flyout.
+   editor's Preview), and the inside of every flyout
+   except the help bubbles, which stay dark.
    All re-point the color roles their contents use, so the controls themselves need no rules of their own.
    The roles are aliases resolved on the root, so each one used inside has to be restated here.
    A flyout's title, action band and Revert / Save bar are outside this scope and stay dark.
    ========================================================================== */
-[data-theme='theme-oklch-horizon'] :is(.content-paper, .layout-sheet, .menuShellBody .childrenContainer) {
+[data-theme='theme-oklch-horizon'] :is(.content-paper, .layout-sheet, :not(.hoverHint) > .menuShellBody .childrenContainer) {
   color-scheme: light;
   color: var(--hz-ink-soft);
 
@@ -452,6 +453,26 @@
 [data-theme='theme-oklch-horizon'] .menuShellBody .childrenContainer {
   padding-block: 0.3125rem;
   scrollbar-color: var(--hz-edge) transparent;
+}
+
+/* Help bubbles and windows: the dark blue of the action band they explain, and the same bright icon button. */
+[data-theme='theme-oklch-horizon'] .hoverHint .menuShell.menuShellBody {
+  background: var(--hz-panel);
+}
+
+[data-theme='theme-oklch-horizon'] .hoverHint :is(.actionMenuItemIcon, .actionMenuDangerIcon) {
+  --hz-action: var(--oklch-yellow);
+  border-color: var(--hz-action);
+  background: color-mix(in oklab, var(--hz-action) 20%, transparent);
+  color: var(--hz-action);
+}
+
+[data-theme='theme-oklch-horizon'] .hoverHint .actionMenuDangerIcon {
+  --hz-action: var(--status-danger-soft);
+}
+
+[data-theme='theme-oklch-horizon'] .hoverHint :is(.actionMenuDangerLabel, .actionMenuDangerSubtext) {
+  color: var(--status-danger-soft);
 }
 
 /* A flyout's active folder tab is a piece of the paper it opens into. */
