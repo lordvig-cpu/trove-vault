@@ -38,7 +38,7 @@ const DEFAULT_SEEDS: Record<ThemePreset, Seeds> = {
   },
   'theme-oklch-horizon': {
     primary: '#70A6CE', // edges, rules and muted ink; tints the white paper
-    secondary: '#F7AD3A', // tabs, badges, icons, primary buttons
+    secondary: '#FF9B00', // tabs, badges, icons, primary buttons
     background: '#02182D', // canvas and inset wells
     primaryColor: '#153C5B', // panels, bars and cards
     secondaryColor: '#34668B', // flyout heads, toolbars, card frames, selected row

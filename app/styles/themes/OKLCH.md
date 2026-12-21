@@ -146,7 +146,7 @@ Panels, flyout heads and toolbars are their seed mixed 70-86% into the fixed dar
 | Secondary | `--oklch-secondary` | flyout heads, toolbars, the frame around a white sheet, the selected row |
 | Secondary Accent | `--oklch-yellow` | tabs, badges, icons, primary buttons |
 
-Defaults: `#02182D`, `#153C5B`, `#70A6CE`, `#34668B`, `#F7AD3A`. Surfaces are mixes of the seeds themselves, never of
+Defaults: `#02182D`, `#153C5B`, `#70A6CE`, `#34668B`, `#FF9B00`. Surfaces are mixes of the seeds themselves, never of
 a fixed near-black like `--ember-base`, which is why the same seeds come out much darker in EmberSteel.
 
 The white areas are one scope, `:is(.content-paper, .layout-sheet, .menuShellBody .childrenContainer)`, which re-points the color

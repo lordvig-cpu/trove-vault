@@ -17,7 +17,7 @@
   --oklch-primary: rgba(21, 60, 91, 1);
   --oklch-blue: rgba(112, 166, 206, 1);
   --oklch-secondary: rgba(52, 102, 139, 1);
-  --oklch-yellow: rgba(247, 173, 58, 1);
+  --oklch-yellow: rgba(255, 155, 0, 1);
 
   /* Dark surfaces */
   --hz-panel: color-mix(in oklab, var(--oklch-primary) 45%, var(--oklch-bg));
