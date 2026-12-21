@@ -200,6 +200,8 @@ its display style, with label and typography).
 - `usePanelRenderers.tsx` — the tree/template panel body renderers (`renderTreePanel`,
   `renderPanelBody`) and the header props they all need (`treeHeaderProps`); what `app/page.tsx`
   delegates to instead of holding this logic itself.
+- `usePointerInputFlag.ts` — marks `<html>` with `data-pointer-input` from a mouse press until the next Tab, so the
+  keyboard focus ring (`globals.css`) never appears around a clicked button.
 - `usePresence.ts` — delays a portaled element's unmount until its close animation finishes.
 - `useReducedMotion.ts` — reads the OS "prefers reduced motion" setting.
 - `useScreenWidth.ts` — reads the user's actual monitor width (SSR-safe; 0 until mount).

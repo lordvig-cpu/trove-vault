@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { normalizeTheme, ThemePreset } from '@/types/theme';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { usePointerInputFlag } from '@/hooks/usePointerInputFlag';
 import {
   PrimarySidebarPosition,
   SecondarySidebarPosition,
@@ -91,6 +92,7 @@ const STORAGE_KEYS = {
    ========================================================================== */
 
 export function UIPreferencesProvider({ children }: { children: React.ReactNode }) {
+  usePointerInputFlag();
   /* ------------------------------------------------------------------------
      3.1 PERSISTED PREFERENCES (useLocalStorage Hook)
      SSR-safe hooks that synchronize state with localStorage and window events.

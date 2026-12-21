@@ -56,6 +56,12 @@ label:has(input[type='file']:focus-visible) {
   outline-offset: 2px;
 }
 
+/* No ring on what was clicked: it is for keyboard navigation, from the first Tab (hooks/usePointerInputFlag.ts). */
+:where([data-pointer-input]) :where(button, [role='button'], [role='separator']):focus-visible,
+[data-pointer-input] label:has(input[type='file']:focus-visible) {
+  outline: none;
+}
+
 /* ==========================================================================
    GLOBAL VIEWPORT & RESET
    ========================================================================== */
