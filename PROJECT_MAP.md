@@ -111,11 +111,11 @@ Conventions and architecture (data access, theming, template editor internals, b
 - `TemplateManagerModal.tsx` — browse/apply/create-custom template picker (from Collections menus).
 - `TreeCollectionActionMenu.tsx` / `TreeItemActionMenu.tsx` / `TreeTemplateActionMenu.tsx` — the
   tree-gear popup menus for a collection (or category), item, and template row: an action bar over
-  the row's Properties (a category has the action bar only).
+  the row's Properties (a category's is just its name, disabled).
 - `TreeItemProperties.tsx` — an item flyout's Properties tab: name, Template, Photo, Fields and Custom Fields cards,
   saved with Save (`useItemEditor`).
 - `TreeMenuProperties.tsx` — shared pieces of those Properties tabs: `PropertyField`, the Revert / Save `PropertiesSaveBar`,
-  and `NameProperties` (a collection's or template's name).
+  `NameProperties` (a collection's or template's name) and `FixedNameProperties` (a category's, disabled with help).
 - `TreeContent.tsx` — the shared tree view (Items/Collections/Templates), rendered per dock/flyout.
 - `TreeGearButton.tsx` — a tree row's gear (idle / hovered open / pinned looks) for every tree: Items, Collections,
   Templates, Layout and Content.
@@ -126,7 +126,7 @@ Conventions and architecture (data access, theming, template editor internals, b
 - `TreeSubMenu.tsx` — the shared popup menu shell (positioning, portal, styling) every
   `Tree*ActionMenu` and `Template*ActionMenu` renders into, always as a `splitBody` two-card menu
   styled from `TreeSubMenu.css`. `MenuActionBar` shows a menu's actions as icon buttons (and grouped pulldowns)
-  on the band under its title, over its Properties if it has any (no children = no body card); `ActionMenuTabs` is left for
+  on the band under its title, over its Properties; `ActionMenuTabs` is left for
   the single Actions tab of a Blueprint built-in's menu, whose action stays a labelled row.
 - `UnifiedTree.tsx` — the recursive tree-row renderer `TreeContent` builds on.
 - `editorBarStyles.ts` — shared Tailwind class strings for the template editor toolbar's buttons.

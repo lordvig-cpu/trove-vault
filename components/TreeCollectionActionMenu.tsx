@@ -7,14 +7,24 @@ import { useTreeActions } from '@/context/TreeActionsContext';
 import { useTreeActionMenu } from '@/hooks/useTreeActionMenu';
 import { ActionIcon } from '@/components/icons/LayoutIcons';
 import TreeSubMenu, { MenuActionBar } from '@/components/TreeSubMenu';
-import { NameProperties } from '@/components/TreeMenuProperties';
+import type { HintContent } from '@/components/HoverHint';
+import { FixedNameProperties, NameProperties } from '@/components/TreeMenuProperties';
 import { InboxIcon } from '@/components/icons/GlyphIcons';
 import { FileIcon, FolderIcon } from '@/components/icons/ContentIcons';
 import { GearIcon } from '@/components/icons/TreeIcons';
 import { TrashCanIcon } from '@/components/icons/PanelIcons';
 
-// Both kinds show their actions as an action bar (MenuActionBar). A real collection has its Properties under it; a
-// category (virtual, made from a template) has none, so its menu is just the title and the bar.
+// Both kinds show their actions as an action bar (MenuActionBar) over their Properties. A real collection's name can be
+// edited; a category is virtual, made from a template, so its name is the template's and only shown.
+
+const CATEGORY_NAME_HINT: HintContent = {
+  title: 'Category name',
+  description: 'Categories are defined by the Item Template and cannot be changed here.',
+};
+const UNCATEGORIZED_NAME_HINT: HintContent = {
+  title: 'Category name',
+  description: 'This category holds the items that have no Item Template. Its name cannot be changed.',
+};
 
 interface TreeCollectionActionMenuProps {
   collection: CollectionRecord;
@@ -39,6 +49,7 @@ export default function TreeCollectionActionMenu({
   } = useTreeActions();
 
   if (isVirtualCategory) {
+    const isUncategorized = collection.id === UNCATEGORIZED_CATEGORY_ID;
     return (
       <TreeSubMenu
         isOpen={menu.isMenuOpen}
@@ -50,6 +61,7 @@ export default function TreeCollectionActionMenu({
         left={menu.menuCoords.left}
         position={position}
         splitBody
+        className="menuShellXWide"
         title="Category"
         titleIcon={<ActionIcon className="w-4 h-4" />}
         subheader={
@@ -66,7 +78,7 @@ export default function TreeCollectionActionMenu({
                 },
               },
               // Uncategorized has no template behind it to edit
-              ...(collection.id !== UNCATEGORIZED_CATEGORY_ID
+              ...(!isUncategorized
                 ? [
                     {
                       id: 'edit-template',
@@ -83,7 +95,9 @@ export default function TreeCollectionActionMenu({
             ]}
           />
         }
-      />
+      >
+        <FixedNameProperties name={collection.name} hint={isUncategorized ? UNCATEGORIZED_NAME_HINT : CATEGORY_NAME_HINT} />
+      </TreeSubMenu>
     );
   }
 

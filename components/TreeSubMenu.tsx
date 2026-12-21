@@ -50,9 +50,7 @@ interface TreeSubMenuProps {
     onClose: () => void;
     onTitlePointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
   };
-  /** The menu's body. With `splitBody`, leave it out for a menu with nothing under its action bar (no Properties):
-      then the head card is the whole menu. */
-  children?: React.ReactNode;
+  children: React.ReactNode;
 }
 
 /** The split body's footer: a strip on the menu's bottom edge, outside the scrolling content, that a menu's Properties
@@ -186,16 +184,14 @@ export default function TreeSubMenu({
               {subheader && <div className="menuSubheader">{subheader}</div>}
             </div>
           </div>
-          {children && (
-            <div className={`menuShell menuShellBody ${className || ''}`}>
-              <div className="innerContent">
-                <div className="childrenContainer">
-                  <MenuFooterContext.Provider value={footerEl}>{children}</MenuFooterContext.Provider>
-                </div>
+          <div className={`menuShell menuShellBody ${className || ''}`}>
+            <div className="innerContent">
+              <div className="childrenContainer">
+                <MenuFooterContext.Provider value={footerEl}>{children}</MenuFooterContext.Provider>
               </div>
-              <div className="menuShellFooter" ref={setFooterEl} />
             </div>
-          )}
+            <div className="menuShellFooter" ref={setFooterEl} />
+          </div>
         </>
       ) : (
         /* Inner Content Wrapper */
@@ -468,7 +464,7 @@ export function MenuActionBar({ actions }: { actions: (MenuAction | MenuActionGr
 // looks), with the icon and label inside, standing on the band's bottom edge; the active one opens into
 // the menu body below it (.menuFolderTab in TreeSubMenu.css).
 /** The single Actions tab of a Blueprint built-in's menu, whose one action stays a labelled row; every other menu
-    shows its actions as an action bar (MenuActionBar) instead, over its Properties if it has any.
+    shows its actions as an action bar (MenuActionBar) over its Properties instead.
     ActionMenuTabs draws the Icon at the side panels' tab icon sizes (PanelViewTabs). */
 export const ACTIONS_TAB = { id: 'actions' as const, label: 'Actions', Icon: ActionIcon };
 export const ACTIONS_ONLY_TABS = [ACTIONS_TAB];

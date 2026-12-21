@@ -2,6 +2,7 @@
 
 import React, { useId, useState } from 'react';
 import { createPortal } from 'react-dom';
+import HoverHint, { type HintContent } from '@/components/HoverHint';
 import { useMenuFooter } from '@/components/TreeSubMenu';
 import { errorMessage } from '@/lib/errors';
 import { idleBtn, menuTextBtn } from '@/components/editorBarStyles';
@@ -80,6 +81,20 @@ export function PropertiesSaveBar({
     </div>
   );
   return footer ? createPortal(bar, footer) : bar;
+}
+
+/** The Properties of something whose name is set elsewhere (a category): the name in a disabled field, with help on
+    hover saying where it comes from. Nothing to save, so no Revert / Save bar. */
+export function FixedNameProperties({ name, hint }: { name: string; hint: HintContent }) {
+  return (
+    <div className="pt-1">
+      <PropertyField label="Name" flush>
+        <HoverHint hint={hint} wrapperClassName="flex cursor-not-allowed">
+          <input type="text" disabled value={name} className="actionMenuRenameInput min-w-0 flex-1" />
+        </HoverHint>
+      </PropertyField>
+    </div>
+  );
 }
 
 /** The Properties of something whose only property today is its name (a collection, a template). */
