@@ -15,7 +15,7 @@ Conventions and architecture (data access, theming, template editor internals, b
   tree/template panel bodies to `hooks/usePanelRenderers.tsx`.
 - `test_connection/page.tsx` — a diagnostic route that pings Supabase; unavailable in production.
 - `globals.css` — Tailwind entry point; imports the theme and component CSS files below.
-- `styles/themes/*.css` — the four runtime themes (Dark = EmberSteel in `theme-oklch-embersteel.css`, Light = Aquaglass Horizon in `theme-oklch-aquaglass.css`, Sunset Tide = the original blue/orange, and Cobalt Horizon in `theme-oklch-horizon.css`), their shared OKLCH recipe,
+- `styles/themes/*.css` — the runtime themes (Dark = EmberSteel in `theme-oklch-embersteel.css`, Light = Aquaglass Horizon in `theme-oklch-aquaglass.css`, Sunset Tide = the original blue/orange (retired), and Cobalt Horizon in `theme-oklch-horizon.css`), their shared OKLCH recipe,
   the semantic variable aliases components consume, and the Premium Contrast generator input.
   `styles/themes/OKLCH.md` explains how they relate and how to recolor; `styles/themes/README.md`
   is the `--primary-*`/`--secondary-*`/`--surface-*`/`--text-*` naming guide for new component CSS.
@@ -52,7 +52,7 @@ Conventions and architecture (data access, theming, template editor internals, b
 - `NavigationHeader.tsx` / `NavigationFooter.tsx` — the app's top bar and bottom status/dock bar.
 - `OklchSeedControls.tsx` / `SeedColorPicker.tsx` — the footer's primary/secondary/background color pickers
   that override the three OKLCH seeds (saved per theme family).
-- `ThemeSelector.tsx` — the footer's theme pulldown (Embersteel / Aquaglass / Sunset Tide / Cobalt Horizon) and the gear that shows the color pickers.
+- `ThemeSelector.tsx` — the footer's theme pulldown (Cobalt Horizon / Aquaglass / Embersteel) and the gear that shows the color pickers.
 - `ThemeColorsBar.tsx` — the five theme color pickers as a bottom toolbar (portaled into `#theme-colors-slot`), shown by the theme gear.
 - `PanelContentTransition.tsx` — keeps outgoing panel content mounted briefly during a tab switch.
 - `PanelDockDropZones.tsx` — the drop-target overlays shown while dragging a panel/tab to dock it.

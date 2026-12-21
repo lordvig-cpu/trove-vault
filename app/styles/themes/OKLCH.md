@@ -1,7 +1,7 @@
-OKLCH Dark and Light are the application's base themes. New sessions start
-in dark mode. The bottom-right footer icon is the only light/dark switch;
-preference storage remembers your selection. Older saved light preferences
-resolve to OKLCH Light, and older dark/premium preferences to OKLCH Dark.
+The app has three themes: Cobalt Horizon (the default), Aquaglass (Light) and Embersteel (Dark). New sessions
+start in Cobalt Horizon. The bottom-right footer button shows the current theme's icon and moves on to the next:
+default, light, dark, and round again. Preference storage remembers your selection. Older saved light preferences
+resolve to Aquaglass, older dark/premium preferences to Embersteel, and Sunset Tide to the default.
 
 Click either color swatch in the footer to open a compact color square and
 hue slider, with no eyedropper or browser-specific controls. Drag in the square
@@ -81,7 +81,7 @@ Known exceptions: `lib/color.ts` default seeds and `PICKER_START` in `TemplateAp
 
 ## Themes and the Background seed
 
-The footer pulldown offers four themes: Embersteel [Dark], Aquaglass [Light], Sunset Tide [Dark] and Cobalt Horizon [Dark]. A gear beside it shows and hides the five color pickers.
+The footer pulldown offers the same three themes (`THEME_OPTIONS` in `types/theme.ts`). A gear beside it shows and hides the five color pickers.
 
 
 
@@ -91,8 +91,8 @@ The footer pulldown offers four themes: Embersteel [Dark], Aquaglass [Light], Su
   panels with navy ink and orange highlights. It has its own rule set and its own role mapping, not
   EmberSteel mixed toward white (see below).
 - **Sunset Tide** is the original blue/orange dark theme: just the shared recipe on the seeds in
-  `theme-oklch-dark.css`, with none of the files above loaded. Kept for now; it may be removed once Dark and
-  Light are settled.
+  `theme-oklch-dark.css`, with none of the files above loaded. Retired, not deleted: it is not offered
+  anywhere, but its CSS and seeds stay. `types/theme.ts` says how to bring it back.
 - **Cobalt Horizon** (`theme-oklch-horizon.css`): a cobalt-blue dark workspace whose content sits on white
   "paper" (see below).
 

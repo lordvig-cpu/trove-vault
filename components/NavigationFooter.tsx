@@ -6,8 +6,9 @@ import {
   AnimationsOffIcon, 
   AudioOnIcon, 
   AudioOffIcon,
-  MoonIcon, 
-  SunIcon,
+  ThemeDarkIcon,
+  ThemeDefaultIcon,
+  ThemeLightIcon,
 } from '@/components/icons/NavigationIcons';
 import { 
   DockLeftPanelIcon,
@@ -17,6 +18,13 @@ import {
 import { useUIPreferences } from '@/context/UIPreferencesContext';
 import ThemeColorsBar from '@/components/ThemeColorsBar';
 import ThemeSelector from '@/components/ThemeSelector';
+import { THEME_OPTIONS, nextTheme, type ThemeMode } from '@/types/theme';
+
+const THEME_ICONS: Record<ThemeMode, typeof ThemeDefaultIcon> = {
+  default: ThemeDefaultIcon,
+  light: ThemeLightIcon,
+  dark: ThemeDarkIcon,
+};
 
 /* ==========================================================================
    1. TYPE DEFINITIONS & INTERFACES
@@ -86,10 +94,10 @@ export default function NavigationFooter({
     isAudioEnabled,
     toggleAudio,
     theme,
-    toggleTheme,
+    cycleTheme,
   } = useUIPreferences();
 
-  const isLightTheme = theme === 'theme-oklch-light';
+  const themeButtonHint = `Theme: ${THEME_OPTIONS.find((option) => option.id === theme)?.label}. Switch to ${nextTheme(theme).label}`;
 
   // The theme colors bar stays hidden until the gear beside the theme pulldown is clicked.
   const [showThemeColors, setShowThemeColors] = useState(false);
@@ -244,31 +252,26 @@ export default function NavigationFooter({
           </button>
         </div>
 
-        {/* Application Theme Toggle */}
+        {/* Theme button: shows the current theme's icon, moves on to the next one */}
         <button
           type="button"
-          onClick={toggleTheme}
-          aria-label={isLightTheme ? 'Switch to dark mode' : 'Switch to light mode'}
+          onClick={cycleTheme}
+          aria-label={themeButtonHint}
           className={[
             'nav-footer-icon-btn group relative',
             'ui-muted ui-hover-primary',
           ].join(' ')}
-          title={isLightTheme ? 'Switch to dark mode' : 'Switch to light mode'}
+          title={themeButtonHint}
         >
-          <MoonIcon
-            className={[
-              'nav-theme-icon nav-theme-icon-moon nav-footer-icon-moon',
-              'ui-hover-primary',
-              !isLightTheme ? 'nav-theme-icon-active' : 'nav-theme-icon-hidden-left',
-            ].join(' ')}
-          />
-          <SunIcon
-            className={[
-              'nav-theme-icon nav-theme-icon-sun nav-footer-icon-sun',
-              'ui-hover-primary',
-              isLightTheme ? 'nav-theme-icon-active' : 'nav-theme-icon-hidden-right',
-            ].join(' ')}
-          />
+          {THEME_OPTIONS.map(({ id, mode }) => {
+            const Icon = THEME_ICONS[mode];
+            return (
+              <Icon
+                key={id}
+                className={`nav-theme-icon ui-hover-primary ${id === theme ? 'nav-theme-icon-active' : 'nav-theme-icon-hidden'}`}
+              />
+            );
+          })}
         </button>
       </div>
     </footer>

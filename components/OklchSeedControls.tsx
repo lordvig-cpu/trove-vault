@@ -11,7 +11,7 @@ import { barControlHeight, barIconBtn } from '@/components/editorBarStyles';
 import type { ThemePreset } from '@/types/theme';
 
 /** Seeds each theme starts from when nothing is saved. They must match the CSS defaults:
-    Sunset Tide in theme-oklch-dark.css, Dark in theme-oklch-embersteel.css, Light in
+    Sunset Tide (retired, see types/theme.ts) in theme-oklch-dark.css, Dark in theme-oklch-embersteel.css, Light in
     theme-oklch-aquaglass.css, Cobalt Horizon in theme-oklch-horizon.css. */
 type Seeds = { primary: string; secondary: string; background: string; primaryColor: string; secondaryColor: string };
 const DEFAULT_SEEDS: Record<ThemePreset, Seeds> = {

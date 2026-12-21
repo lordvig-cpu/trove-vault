@@ -4,29 +4,49 @@ import React from 'react';
    Navigation Header & Footer Icons (Theme, Audio/Media, Texture Filters)
    ========================================================================== */
 
-/* Moon Icon: Indicates dark theme is active */
-export const MoonIcon = ({ className = '' }: { className?: string }) => (
-  <svg 
-    className={`origin-center transition-transform duration-200 ease-out group-hover:scale-115 ${className}`} 
-    viewBox="0 0 72 72" 
-    fill="currentColor"
+/* Theme button icons, one per theme mode. Dark: a filled frame */
+export const ThemeDarkIcon = ({ className = '' }: { className?: string }) => (
+  <svg
+    className={`origin-center transition-transform duration-200 ease-out group-hover:scale-115 ${className}`}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
     aria-hidden="true"
   >
-    <g transform="rotate(-45 36 36)">
-      <path d="M7.3634,42.4095c4.5525,6.1703,11.874,10.1726,20.1303,10.1726c13.8071,0,25-11.1929,25-25 c0-8.5226-4.2646-16.0492-10.7763-20.5621c13.0383,2.8385,22.7812,14.4426,22.7812,28.3317c0,16.0163-12.9837,29-29,29 C21.9109,64.3517,10.5097,55.0229,7.3634,42.4095z" />
-    </g>
+    <rect x="4" y="4" width="16" height="16" rx="3" />
+    <rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor" stroke="none" />
   </svg>
 );
 
-/* Sun Icon: Indicates light theme is active */
-export const SunIcon = ({ className = '' }: { className?: string }) => (
-  <svg 
-    className={`origin-center transition-transform duration-200 ease-out group-hover:scale-115 ${className}`} 
-    fill="currentColor" 
+/* Default: a frame filled on one half */
+export const ThemeDefaultIcon = ({ className = '' }: { className?: string }) => (
+  <svg
+    className={`origin-center transition-transform duration-200 ease-out group-hover:scale-115 ${className}`}
     viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
     aria-hidden="true"
   >
-    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.592a.75.75 0 00-1.061 1.061l1.59 1.591z" />
+    <rect x="4" y="4" width="16" height="16" rx="3" />
+    <path d="M12 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5Z" fill="currentColor" stroke="none" />
+    <path d="M12 5v14" />
+  </svg>
+);
+
+/* Light: an empty frame */
+export const ThemeLightIcon = ({ className = '' }: { className?: string }) => (
+  <svg
+    className={`origin-center transition-transform duration-200 ease-out group-hover:scale-115 ${className}`}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    aria-hidden="true"
+  >
+    <rect x="4" y="4" width="16" height="16" rx="3" />
+    <rect x="7" y="7" width="10" height="10" rx="1" strokeOpacity=".55" />
   </svg>
 );
 

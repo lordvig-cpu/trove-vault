@@ -4,22 +4,35 @@ export type ThemePreset =
     'theme-oklch-sunset-tide' |
     'theme-oklch-horizon';
 
-/** The footer's theme pulldown, in display order. Embersteel is theme-oklch-embersteel.css, Aquaglass
-    is theme-oklch-aquaglass.css, Sunset Tide is the original blue/orange dark theme,
-    Cobalt Horizon is theme-oklch-horizon.css. The id of the
-    first two stays "dark" / "light" (the mode they belong to); the label names the theme and its mode. */
-export const THEME_OPTIONS: ReadonlyArray<{ id: ThemePreset; label: string }> = [
-    { id: 'theme-oklch-dark', label: 'Embersteel [Dark]' },
-    { id: 'theme-oklch-light', label: 'Aquaglass [Light]' },
-    { id: 'theme-oklch-sunset-tide', label: 'Sunset Tide [Dark]' },
-    { id: 'theme-oklch-horizon', label: 'Cobalt Horizon [Dark]' },
+/** What a new visitor sees. The root layout's data-theme uses it too, so the first paint matches. */
+export const DEFAULT_THEME: ThemePreset = 'theme-oklch-horizon';
+
+/** The themes on offer, in the order the footer's theme button cycles through them (and the pulldown lists them):
+    Cobalt Horizon is theme-oklch-horizon.css, Aquaglass is theme-oklch-aquaglass.css, Embersteel is
+    theme-oklch-embersteel.css. `mode` is the theme's part in the set, and picks the button's icon.
+
+    Sunset Tide ('theme-oklch-sunset-tide', the original blue/orange dark theme) is retired, not deleted: its CSS,
+    seeds and saved colors are all still there. To bring it back, add it here (with a mode and icon of its own) and
+    let normalizeTheme return it. */
+export type ThemeMode = 'default' | 'light' | 'dark';
+export const THEME_OPTIONS: ReadonlyArray<{ id: ThemePreset; mode: ThemeMode; label: string }> = [
+    { id: 'theme-oklch-horizon', mode: 'default', label: 'Cobalt Horizon [Default]' },
+    { id: 'theme-oklch-light', mode: 'light', label: 'Aquaglass [Light]' },
+    { id: 'theme-oklch-dark', mode: 'dark', label: 'Embersteel [Dark]' },
 ];
 
-/** Map a saved theme value (including ids from older selectors) to a current preset. */
+/** The theme after this one in the cycle. */
+export function nextTheme(theme: ThemePreset) {
+    const index = THEME_OPTIONS.findIndex((option) => option.id === theme);
+    return THEME_OPTIONS[(index + 1) % THEME_OPTIONS.length];
+}
+
+/** Map a saved theme value (including ids from older selectors) to a theme on offer. */
 export function normalizeTheme(value: unknown): ThemePreset {
-    // 'theme-oklch-classic' was Sunset Tide's earlier id.
-    if (value === 'theme-oklch-sunset-tide' || value === 'theme-oklch-classic') return 'theme-oklch-sunset-tide';
-    if (value === 'theme-oklch-horizon') return value;
+    // Sunset Tide is retired ('theme-oklch-classic' was its earlier id): whoever had it gets the default.
+    if (value === 'theme-oklch-horizon' || value === 'theme-oklch-sunset-tide' || value === 'theme-oklch-classic') {
+        return DEFAULT_THEME;
+    }
     return value === 'theme-default-light' || value === 'theme-oklch-light'
         ? 'theme-oklch-light'
         // 'theme-oklch-embersteel' and 'theme-oklch-new-n-shiny' were Embersteel's earlier ids.

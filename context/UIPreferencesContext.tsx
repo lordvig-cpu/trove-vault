@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { normalizeTheme, ThemePreset } from '@/types/theme';
+import { DEFAULT_THEME, nextTheme, normalizeTheme, ThemePreset } from '@/types/theme';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { usePointerInputFlag } from '@/hooks/usePointerInputFlag';
@@ -32,7 +32,8 @@ interface UIPreferencesContextType {
 
   // Theme: Manages active color tokens and HTML root data-theme attribute
   theme: ThemePreset;
-  toggleTheme: () => void;
+  /** Moves on to the next theme: default, light, dark, and round again. */
+  cycleTheme: () => void;
   setTheme: (theme: ThemePreset) => void;
 
   // Primary Side Panel: Tracks docked sidebar vs unpinned flyout modal state
@@ -111,7 +112,7 @@ export function UIPreferencesProvider({ children }: { children: React.ReactNode 
 
   const [storedTheme, setThemeState] = useLocalStorage<string>(
     STORAGE_KEYS.THEME,
-    'theme-oklch-dark'
+    DEFAULT_THEME
   );
   const theme = normalizeTheme(storedTheme);
 
@@ -172,16 +173,12 @@ export function UIPreferencesProvider({ children }: { children: React.ReactNode 
     setIsAudioEnabled((prev) => !prev);
   };
 
-  const setTheme = (nextTheme: ThemePreset) => {
-    setThemeState(nextTheme);
+  const setTheme = (chosen: ThemePreset) => {
+    setThemeState(chosen);
   };
 
-  const toggleTheme = () => {
-    setThemeState((current) =>
-      normalizeTheme(current) === 'theme-oklch-light'
-        ? 'theme-oklch-dark'
-        : 'theme-oklch-light'
-    );
+  const cycleTheme = () => {
+    setThemeState((current) => nextTheme(normalizeTheme(current)).id);
   };
 
   const togglePin = () => {
@@ -210,7 +207,7 @@ export function UIPreferencesProvider({ children }: { children: React.ReactNode 
         toggleAudio,
         setIsAudioEnabled,
         theme,
-        toggleTheme,
+        cycleTheme,
         setTheme,
         isPinned,
         togglePin,
