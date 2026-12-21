@@ -52,9 +52,9 @@ export const RIGHT_PANEL_HINT: HintContent = {
 export const THEME_HINT: HintContent = {
   title: 'Theme',
   settings: [
-    { name: 'Dark', icon: <ThemeDarkIcon className="w-3.5 h-3.5" />, text: <><code>Embersteel</code>: slate and near-black.</> },
-    { name: 'Default', icon: <ThemeDefaultIcon className="w-3.5 h-3.5" />, text: <><code>Cobalt Horizon</code>: deep blue, with content on white.</> },
-    { name: 'Light', icon: <ThemeLightIcon className="w-3.5 h-3.5" />, text: <><code>Aquaglass</code>: pale blue and white.</> },
+    { name: 'Dark', icon: <ThemeDarkIcon className="w-3.5 h-3.5" />, text: <><code>Embersteel</code><br />Slate and near-black.</> },
+    { name: 'Default', icon: <ThemeDefaultIcon className="w-3.5 h-3.5" />, text: <><code>Cobalt Horizon</code><br />Deep blue, with content on white.</> },
+    { name: 'Light', icon: <ThemeLightIcon className="w-3.5 h-3.5" />, text: <><code>Aquaglass</code><br />Pale blue and white.</> },
   ],
   notes: [{ kind: 'use', text: <>The icon shows the theme you are in. Click to move on to the next one.</> }],
 };
