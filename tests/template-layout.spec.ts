@@ -115,17 +115,17 @@ test.describe('Template Layout Engine', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Toggle open the Primary Side Panel via bottom navigation bar
+    // Toggle open the Left Side Panel via bottom navigation bar
     const toggleLeftBtn = page.locator('button[aria-label="Toggle Left Panel"]');
     await toggleLeftBtn.click();
     await page.waitForTimeout(600);
 
-    // Primary Side Panel should be visible
+    // Left Side Panel should be visible
     const primaryPanel = page.locator('.primary-side-panel');
     await expect(primaryPanel).toBeVisible();
 
     // Verify empty state drop zone is visible
-    await expect(primaryPanel).toContainText(/PRIMARY SIDE PANEL is empty/i);
+    await expect(primaryPanel).toContainText(/LEFT SIDE PANEL is empty/i);
     await expect(primaryPanel).toContainText('Please drag-and-drop to populate it');
 
     // Verify there are NO phantom tabs (e.g. Items) rendered
@@ -152,7 +152,7 @@ test.describe('Template Layout Engine', () => {
     await page.waitForLoadState('networkidle');
 
     // Open Items flyout and dock to left
-    const itemsNavBtn = page.getByRole('button', { name: 'Open Items or drag to dock in a sidebar', exact: true });
+    const itemsNavBtn = page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true });
     await itemsNavBtn.click();
     await page.waitForTimeout(400);
 
@@ -161,7 +161,7 @@ test.describe('Template Layout Engine', () => {
     await page.waitForTimeout(500);
 
     // Open Collections flyout and dock to right
-    const collectionsNavBtn = page.getByRole('button', { name: 'Open Collections or drag to dock in a sidebar', exact: true });
+    const collectionsNavBtn = page.getByRole('button', { name: 'Open Collections or drag to dock in a side panel', exact: true });
     await collectionsNavBtn.click();
     await page.waitForTimeout(400);
 
@@ -187,7 +187,7 @@ test.describe('Template Layout Engine', () => {
     await page.waitForLoadState('networkidle');
 
     // 1. Dock Items to left panel
-    const itemsNavBtn = page.getByRole('button', { name: 'Open Items or drag to dock in a sidebar', exact: true });
+    const itemsNavBtn = page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true });
     await itemsNavBtn.click();
     await page.waitForTimeout(400);
     const dockLeftBtn = page.locator('button[aria-label="Dock Items to Left"]');
@@ -195,7 +195,7 @@ test.describe('Template Layout Engine', () => {
     await page.waitForTimeout(500);
 
     // 2. Dock Collections to right panel
-    const collectionsNavBtn = page.getByRole('button', { name: 'Open Collections or drag to dock in a sidebar', exact: true });
+    const collectionsNavBtn = page.getByRole('button', { name: 'Open Collections or drag to dock in a side panel', exact: true });
     await collectionsNavBtn.click();
     await page.waitForTimeout(400);
     const dockRightBtn = page.locator('button[aria-label="Dock Collections to Right"]');
@@ -253,7 +253,7 @@ test.describe('Template Layout Engine', () => {
     await page.waitForLoadState('networkidle');
 
     // 1. Dock Items to left panel
-    const itemsNavBtn = page.getByRole('button', { name: 'Open Items or drag to dock in a sidebar', exact: true });
+    const itemsNavBtn = page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true });
     await itemsNavBtn.click();
     await page.waitForTimeout(400);
     const dockLeftBtn = page.locator('button[aria-label="Dock Items to Left"]');

@@ -40,8 +40,8 @@ export default function PanelDockDropZones({
 }: PanelDockDropZonesProps) {
   if (!isDragging || !draggingPanel || isTabReorder) return null;
 
-  const leftTargetName = 'Primary Side Bar';
-  const rightTargetName = 'Secondary Side Bar';
+  const leftTargetName = 'Left Side Panel';
+  const rightTargetName = 'Right Side Panel';
 
   const pTabs = primaryTabs ?? (primaryPanelContent !== 'empty' ? [primaryPanelContent] : []);
   const sTabs = secondaryTabs ?? (secondaryPanelContent !== 'empty' ? [secondaryPanelContent] : []);

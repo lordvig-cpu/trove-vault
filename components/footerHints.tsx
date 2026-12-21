@@ -32,7 +32,7 @@ export const SOUND_HINT: HintContent = {
 };
 
 export const LEFT_PANEL_HINT: HintContent = {
-  title: 'Left Panel',
+  title: 'Left Side Panel',
   action: { icon: <DockLeftPanelIcon isOpen />, caption: 'Show or hide' },
   description: 'Opens or closes the panel on the left. What is docked in it stays docked.',
 };
@@ -44,7 +44,7 @@ export const BOTTOM_PANEL_HINT: HintContent = {
 };
 
 export const RIGHT_PANEL_HINT: HintContent = {
-  title: 'Right Panel',
+  title: 'Right Side Panel',
   action: { icon: <DockRightPanelIcon isOpen />, caption: 'Show or hide' },
   description: 'Opens or closes the panel on the right. What is docked in it stays docked.',
 };

@@ -90,8 +90,8 @@ export default function BottomPanel({
     !occupied
       ? 'Content must be docked first'
       : !canMove
-      ? 'No empty sidebar available for displaced content'
-      : `Move ${tabLabel || panelHeading} to the ${side} panel`;
+      ? 'No empty side panel available for displaced content'
+      : `Move ${tabLabel || panelHeading} to the ${side} side panel`;
 
   return (
     <aside
@@ -207,7 +207,7 @@ export default function BottomPanel({
                 onClick={onMoveLeft}
                 disabled={!canMoveLeft}
                 className="primary-side-panel-position-btn group disabled:opacity-35 disabled:pointer-events-none"
-                aria-label="Move content to Primary Side Bar"
+                aria-label="Move content to Left Side Panel"
               >
                 <DockLeftPanelIcon className="w-3.5 h-3.5" isOpen={true} />
               </button>
@@ -228,7 +228,7 @@ export default function BottomPanel({
                 onClick={onMoveRight}
                 disabled={!canMoveRight}
                 className="primary-side-panel-position-btn group disabled:opacity-35 disabled:pointer-events-none"
-                aria-label="Move content to Secondary Side Bar"
+                aria-label="Move content to Right Side Panel"
               >
                 <DockRightPanelIcon className="w-3.5 h-3.5" isOpen={true} />
               </button>

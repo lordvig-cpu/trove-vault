@@ -18,9 +18,9 @@ export function headerTabHint(name: HeaderTabName, dockedSide: 'left' | 'right' 
   const { icon, holds } = TABS[name];
   return {
     title: name,
-    action: { icon, caption: dockedSide ? `Docked in the ${dockedSide} panel` : 'Click to open, drag to dock' },
+    action: { icon, caption: dockedSide ? `Docked in the ${dockedSide} side panel` : 'Click to open, drag to dock' },
     description: dockedSide
-      ? `${holds} To move it, drag it by its title in the ${dockedSide} panel.`
+      ? `${holds} To move it, drag it by its title in the ${dockedSide} side panel.`
       : `${holds} Drag the tab to the left or right side of the screen to keep it open there.`,
   };
 }
@@ -28,7 +28,7 @@ export function headerTabHint(name: HeaderTabName, dockedSide: 'left' | 'right' 
 export const GRAB_ITEM_HINT: HintContent = {
   title: 'Grab Item',
   action: { icon: <PackageIcon />, caption: 'Drag to dock' },
-  description: 'Sample content for trying out docking. Drop it on the left, right or bottom panel.',
+  description: 'Sample content for trying out docking. Drop it on the left side, right side or bottom panel.',
 };
 
 export const ACCOUNT_HINT: HintContent = {

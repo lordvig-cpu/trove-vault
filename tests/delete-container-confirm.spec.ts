@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 test('deleting a container that holds content asks first and lists what goes with it', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  await page.getByRole('button', { name: 'Open Templates or drag to dock in a sidebar', exact: true }).click();
+  await page.getByRole('button', { name: 'Open Templates or drag to dock in a side panel', exact: true }).click();
   await page.locator('aside.nav-flyout-menu .tree-category-row, aside.nav-flyout-menu .tree-category-row-active').first().click({ button: 'right' });
   await page.getByRole('button', { name: 'Edit template', exact: true }).first().click();
 

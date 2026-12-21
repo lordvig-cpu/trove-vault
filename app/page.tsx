@@ -477,8 +477,8 @@ export default function Home() {
       : isBottomActive && bottomPanelContent === 'empty' && primaryTabs.length === 1 && primaryTabs[0] === 'grabbed_content'
       ? 'Move Grabbed Content to the bottom panel'
       : secondaryTabs.length > 0
-      ? `Swap ${getPanelName(primaryTabs, primaryActiveTab, 'Primary')} and ${getPanelName(secondaryTabs, secondaryActiveTab, 'Secondary')}`
-      : `Move ${getPanelName(primaryTabs, primaryActiveTab, 'content')} to the right panel`;
+      ? `Swap ${getPanelName(primaryTabs, primaryActiveTab, 'Left')} and ${getPanelName(secondaryTabs, secondaryActiveTab, 'Right')}`
+      : `Move ${getPanelName(primaryTabs, primaryActiveTab, 'content')} to the right side panel`;
 
   const secondaryMoveTooltip =
     secondaryTabs.length === 0
@@ -486,15 +486,15 @@ export default function Home() {
       : isBottomActive && bottomPanelContent === 'empty' && secondaryTabs.length === 1 && secondaryTabs[0] === 'grabbed_content'
       ? 'Move Grabbed Content to the bottom panel'
       : primaryTabs.length > 0
-      ? `Swap ${getPanelName(secondaryTabs, secondaryActiveTab, 'Secondary')} and ${getPanelName(primaryTabs, primaryActiveTab, 'Primary')}`
-      : `Move ${getPanelName(secondaryTabs, secondaryActiveTab, 'content')} to the left panel`;
+      ? `Swap ${getPanelName(secondaryTabs, secondaryActiveTab, 'Right')} and ${getPanelName(primaryTabs, primaryActiveTab, 'Left')}`
+      : `Move ${getPanelName(secondaryTabs, secondaryActiveTab, 'content')} to the left side panel`;
 
   const canMovePrimary = primaryTabs.length > 0 && !slidingState;
   const canMoveSecondary = secondaryTabs.length > 0 && !slidingState;
 
   const itemsSidebarPanel = (
     <PrimarySidePanel
-      title={getPanelTitle(primaryTabs, primaryActiveTab, 'PRIMARY SIDE PANEL')}
+      title={getPanelTitle(primaryTabs, primaryActiveTab, 'LEFT SIDE PANEL')}
       {...treeHeaderProps(primaryActiveTab)}
       tabs={primaryTabs}
       activeTab={primaryActiveTab}
@@ -736,7 +736,7 @@ export default function Home() {
 
           {/* Secondary Side Panel (Details / Inspector Drawer / Grabbed Content) - Sits Above Main Content (z-40) */}
           <SecondarySidePanel
-            title={getPanelTitle(secondaryTabs, secondaryActiveTab, 'SECONDARY SIDE PANEL')}
+            title={getPanelTitle(secondaryTabs, secondaryActiveTab, 'RIGHT SIDE PANEL')}
             {...treeHeaderProps(secondaryActiveTab)}
             tabs={secondaryTabs}
             activeTab={secondaryActiveTab}

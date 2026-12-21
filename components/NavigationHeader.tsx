@@ -204,8 +204,8 @@ function NavTab({ panel, animationsEnabled }: { panel: NavTabPanel; animationsEn
   // A gear menu floating out of this pulldown keeps it mounted (hidden), even once docked (lib/flyoutHold.ts)
   const isHeld = useFlyoutHeld(panel.name.toLowerCase());
   const tabLabel = isDocked
-    ? panel.name + ' is already docked in the ' + (panel.dockedSide === 'left' ? 'primary (left)' : 'secondary (right)') + ' panel'
-    : 'Open ' + panel.name + ' or drag to dock in a sidebar';
+    ? panel.name + ' is already docked in the ' + panel.dockedSide + ' side panel'
+    : 'Open ' + panel.name + ' or drag to dock in a side panel';
   return (
     <div className="relative z-30 h-full flex items-center shrink-0">
       {/* No help while the flyout is open: it would cover it */}

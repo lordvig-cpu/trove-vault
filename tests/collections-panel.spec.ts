@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 async function dock(page: Page, name: string, side: 'left' | 'right') {
-  const trigger = page.getByRole('button', { name: `Open ${name} or drag to dock in a sidebar`, exact: true });
+  const trigger = page.getByRole('button', { name: `Open ${name} or drag to dock in a side panel`, exact: true });
   const rect = (await trigger.boundingBox())!;
   await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
   await page.mouse.down();
@@ -33,7 +33,7 @@ test.beforeEach(async ({ page }) => {
 // database and fail for that reason, not because of the UI. Re-enable once they create their own data.
 test.fixme('Collections flyout preserves collection and nested item actions', async ({ page }) => {
   // Establish an interactive page before sending global keyboard events.
-  await page.getByRole('button', { name: 'Open Items or drag to dock in a sidebar', exact: true }).click();
+  await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
   await expect(page.locator('aside.nav-flyout-menu')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('aside.nav-flyout-menu')).toHaveCount(0);
@@ -73,8 +73,8 @@ test.fixme('Collections flyout preserves collection and nested item actions', as
 
 test('Collections flyout stays interactive beside the pinned Items panel and supports header dragging', async ({ page }) => {
   await dock(page, 'Items', 'left');
-  await page.getByRole('button', { name: 'Pin Primary Side Bar', exact: true }).click();
-  await page.getByRole('button', { name: 'Open Collections or drag to dock in a sidebar', exact: true }).click();
+  await page.getByRole('button', { name: 'Pin Left Side Panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Open Collections or drag to dock in a side panel', exact: true }).click();
   const flyout = page.locator('aside.nav-flyout-menu');
   const collection = flyout.getByRole('button', { name: 'Games', exact: true });
   await collection.locator('..').getByRole('button', { name: 'Open actions' }).hover();
@@ -93,7 +93,7 @@ test('Collections flyout stays interactive beside the pinned Items panel and sup
   await page.mouse.move(1180, 400, { steps: 15 });
   await expect(page.locator('.dock-drop-overlay')).toBeVisible();
   await page.mouse.up();
-  await expect(page.getByRole('button', { name: 'Collections is already docked in the secondary (right) panel' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Collections is already docked in the right side panel' })).toBeVisible();
   await expect(flyout).toHaveCount(0);
 });
 

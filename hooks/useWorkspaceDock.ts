@@ -364,7 +364,7 @@ export function useWorkspaceDock() {
         return;
       }
 
-      // 2. Add as tab to Left (Primary Side Bar) / Reorder
+      // 2. Add as tab to Left (Left Side Panel) / Reorder
       if (targetZone === 'left-tab') {
         if (incoming === 'empty') return;
         removeTabFromSecondary(incoming);
@@ -385,7 +385,7 @@ export function useWorkspaceDock() {
         return;
       }
 
-      // 3. Add as tab to Right (Secondary Side Bar) / Reorder
+      // 3. Add as tab to Right (Right Side Panel) / Reorder
       if (targetZone === 'right-tab') {
         if (incoming === 'empty') return;
         removeTabFromPrimary(incoming);
@@ -406,7 +406,7 @@ export function useWorkspaceDock() {
         return;
       }
 
-      // 4. Replace Left (Primary Side Bar) or Dock to empty Left
+      // 4. Replace Left (Left Side Panel) or Dock to empty Left
       if (targetZone === 'left-replace' || targetZone === 'left') {
         if (incoming === 'empty') {
           setIsPrimarySidePanelOpen(true);
@@ -451,7 +451,7 @@ export function useWorkspaceDock() {
         return;
       }
 
-      // 5. Replace Right (Secondary Side Bar) or Dock to empty Right
+      // 5. Replace Right (Right Side Panel) or Dock to empty Right
       if (targetZone === 'right-replace' || targetZone === 'right') {
         if (incoming === 'empty') {
           setIsSecondaryOpen(true);

@@ -153,7 +153,7 @@ export default function PrimarySidePanel({
             onKeyDown={handleKeyDown}
             role="separator"
             tabIndex={0}
-            aria-label="Primary panel width"
+            aria-label={`${position === 'left' ? 'Left' : 'Right'} side panel width`}
             aria-orientation="vertical"
             aria-valuemin={304}
             aria-valuenow={panelWidth}
@@ -244,7 +244,7 @@ export default function PrimarySidePanel({
           children
         ) : (
           <EmptyPanelDropZone
-            panelTitle={title || (variant === 'sidebar' ? 'Primary Side Panel' : 'Items')}
+            panelTitle={title || (variant === 'sidebar' ? 'Left Side Panel' : 'Items')}
             position={position}
           />
         )}
@@ -345,8 +345,8 @@ export default function PrimarySidePanel({
         ]
           .filter(Boolean)
           .join(' ')}
-        title={`Open Primary Side Bar (${position === 'left' ? 'Left' : 'Right'})`}
-        aria-label="Open Primary Side Bar"
+        title={`Open ${position === 'left' ? 'Left' : 'Right'} Side Panel`}
+        aria-label={`Open ${position === 'left' ? 'Left' : 'Right'} Side Panel`}
       >
         {position === 'left' ? (
           <ChevronRightIcon className="w-3.5 h-3.5 origin-center transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:scale-115" />

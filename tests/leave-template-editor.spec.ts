@@ -9,13 +9,13 @@ test.describe('Leaving the template editor', () => {
   });
 
   const openEditor = async (page: Page) => {
-    await page.getByRole('button', { name: 'Open Templates or drag to dock in a sidebar', exact: true }).click();
+    await page.getByRole('button', { name: 'Open Templates or drag to dock in a side panel', exact: true }).click();
     await page.locator('aside.nav-flyout-menu .tree-category-row, aside.nav-flyout-menu .tree-category-row-active').first().click({ button: 'right' });
     await page.getByRole('button', { name: 'Edit template', exact: true }).first().click();
     await expect(page.locator('#template-toolbar-slot').getByRole('button', { name: /Custom/ }).first()).toBeVisible();
   };
   const clickAnItem = async (page: Page) => {
-    await page.getByRole('button', { name: 'Open Items or drag to dock in a sidebar', exact: true }).click();
+    await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
     await page.locator('aside.nav-flyout-menu .tree-item').first().click();
   };
   const editorOpen = (page: Page) => page.locator('#template-toolbar-slot-bottom').getByRole('button', { name: 'Save' });
@@ -65,7 +65,7 @@ test.describe('Leaving the template editor', () => {
     await openEditor(page);
     await page.locator('#template-toolbar-slot').getByRole('button', { name: /Custom/ }).first().click();
 
-    await page.getByRole('button', { name: 'Open Items or drag to dock in a sidebar', exact: true }).click();
+    await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
     const firstItem = (await page.locator('aside.nav-flyout-menu .tree-item').first().innerText()).trim();
     await page.locator('aside.nav-flyout-menu input[placeholder^="Search"]').first().fill(firstItem);
     await page.waitForTimeout(800);

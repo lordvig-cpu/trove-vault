@@ -52,8 +52,8 @@ export const dockHint = (side: Side, name: string, hasRoom: boolean): HintConten
   title: `Dock to ${SIDE_NAMES[side]}`,
   action: { icon: DOCK_ICONS[side], caption: hasRoom ? undefined : 'No room' },
   description: hasRoom
-    ? `Keeps ${name} open as a tab in the ${side} panel, beside what is already there.`
-    : `The ${side} panel already has 3 tabs. Take one out to dock ${name} there.`,
+    ? `Keeps ${name} open as a tab in the ${side} side panel, beside what is already there.`
+    : `The ${side} side panel already has 3 tabs. Take one out to dock ${name} there.`,
 });
 
 export const PIN_HINT: HintContent = {

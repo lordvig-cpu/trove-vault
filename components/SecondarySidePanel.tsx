@@ -76,7 +76,7 @@ export default function SecondarySidePanel({
   onOpen,
   onClose,
   onTogglePin,
-  title = 'Secondary Side Bar',
+  title = 'Right Side Panel',
   showSearchFilter = false,
   reservedWidth = 0,
   onWidthChange,
@@ -147,7 +147,7 @@ export default function SecondarySidePanel({
         ]
           .filter(Boolean)
           .join(' ')}
-        title="Open Side Panel"
+        title="Open Right Side Panel"
       >
         {position === 'right' ? (
           <ChevronLeftIcon className="w-3.5 h-3.5 origin-center transition-transform duration-200 ease-out group-hover:-translate-x-0.5 group-hover:scale-115" />
@@ -183,7 +183,7 @@ export default function SecondarySidePanel({
             onKeyDown={handleKeyDown}
             role="separator"
             tabIndex={0}
-            aria-label="Secondary panel width"
+            aria-label="Right side panel width"
             aria-orientation="vertical"
             aria-valuemin={260}
             aria-valuenow={panelWidth}

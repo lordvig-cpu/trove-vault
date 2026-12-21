@@ -48,7 +48,7 @@ export default function PanelToolbarRow({
   onClose,
   onHandlePointerDown,
 }: PanelToolbarRowProps) {
-  const contentName = title || (variant === 'sidebar' ? 'Side Bar' : 'Items');
+  const contentName = title || (variant === 'sidebar' ? 'content' : 'Items');
   const moveLabel =
     variant === 'sidebar' && !hasDockedContent
       ? 'Content must be docked first'
@@ -71,7 +71,7 @@ export default function PanelToolbarRow({
           {/* Only docked content can be dragged, so an empty panel has no grip */}
           {hasDockedContent && <HintGripIcon className="w-2 h-3 text-muted opacity-60" />}
           <span className="tree-header-title text-xs font-bold uppercase tracking-wider px-0.5 truncate">
-            {title || (variant === 'sidebar' ? 'PRIMARY SIDE PANEL' : 'ITEMS')}
+            {title || (variant === 'sidebar' ? `${position} side panel` : 'ITEMS')}
           </span>
         </ButtonHint>
       </div>
@@ -83,7 +83,7 @@ export default function PanelToolbarRow({
             <button
               type="button"
               onClick={onClose}
-              aria-label={position === 'left' ? 'Hide Primary Side Bar' : 'Hide Secondary Side Bar'}
+              aria-label={position === 'left' ? 'Hide Left Side Panel' : 'Hide Right Side Panel'}
               className="p-1.5 rounded-lg border transition cursor-pointer flex items-center justify-center nav-footer-dock-btn-open"
             >
               {position === 'left' ? (
@@ -148,7 +148,7 @@ export default function PanelToolbarRow({
             type="button"
             onClick={onTogglePin}
             className="primary-side-panel-pin-btn group"
-            aria-label={`${isPinned ? 'Unpin' : 'Pin'} ${position === 'left' ? 'Primary' : 'Secondary'} Side Bar`}
+            aria-label={`${isPinned ? 'Unpin' : 'Pin'} ${position === 'left' ? 'Left' : 'Right'} Side Panel`}
           >
             {!isPinned ? (
               <PinOutlineIcon
