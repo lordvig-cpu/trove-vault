@@ -37,7 +37,7 @@ export default function ThemeColorsBar({ visible }: ThemeColorsBarProps) {
         aria-hidden={!visible}
       >
         <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--primary-tree-item-text)] shrink-0">
-          Theme colors
+          Theme
         </span>
         <OklchSeedControls bare />
       </div>

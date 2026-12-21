@@ -233,8 +233,9 @@
 }
 
 .oklch-seed-field input[type='text'] {
-  width: 4.6rem;
-  padding: 0.1rem;
+  /* Just wide enough for # and six digits */
+  width: calc(7ch + 0.5rem);
+  padding: 0.1rem 0.2rem;
   border: 1px solid transparent;
   border-radius: 0.2rem;
   background: var(--editor-surface);
@@ -498,6 +499,7 @@
 
 /* The pickers inside the theme colors bar (ThemeColorsBar): the bar supplies the border and background. */
 .oklch-seed-controls-bare {
+  gap: 1rem;
   background: none;
   border: 0;
   padding: 0;
