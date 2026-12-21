@@ -98,7 +98,7 @@
   /* One gradient over the tab and the foot that carries it down to the panel */
   --hz-tab-mid: color-mix(in oklab, var(--oklch-yellow) 12%, var(--oklch-bg));
   --nav-header-tab-bg-active: linear-gradient(180deg, color-mix(in oklab, var(--oklch-bg) 55%, var(--pole-shade)) 35%, var(--hz-tab-mid));
-  --nav-header-tab-extension-bg: linear-gradient(180deg, var(--hz-tab-mid), color-mix(in oklab, var(--oklch-yellow) 24%, var(--oklch-bg)));
+  --hz-tab-foot: linear-gradient(180deg, var(--hz-tab-mid), color-mix(in oklab, var(--oklch-yellow) 24%, var(--oklch-bg)));
   --nav-header-tab-shadow: none;
   --nav-footer-background: linear-gradient(0deg, var(--hz-panel), var(--hz-panel));
   --nav-footer-shadow: 0 -1px 0 var(--shadow-black-50);
@@ -309,15 +309,12 @@
 }
 
 /* --- Header --------------------------------------------------------------- */
-[data-theme='theme-oklch-horizon'] .nav-tab-active {
+/* An active tab's outline runs down to the header's bottom edge, and its foot is filled: the 29px tab is centered
+   in the 55px inside the header's border, so the foot is 13px, plus 1px over that border. */
+[data-theme='theme-oklch-horizon'] .nav-tab-frame {
+  bottom: -0.875rem;
   border-color: var(--hz-amber-edge);
-}
-
-/* The foot under an active tab reaches the header's bottom edge: the 29px tab is centered in the 55px inside the
-   header's border, so 13px, plus 1px over the tab and 1px over that border. */
-[data-theme='theme-oklch-horizon'] .nav-tab-extension {
-  height: 0.9375rem;
-  border-color: var(--hz-amber-edge);
+  background: var(--hz-tab-foot) left bottom / 100% 0.875rem no-repeat;
 }
 
 [data-theme='theme-oklch-horizon'] .nav-grab-pill {
