@@ -176,6 +176,18 @@
   background: none;
 }
 
+/* A menu with no Properties has no body card (TreeSubMenu without children), so the head is the whole menu: it closes
+   with the shell's own rounded bottom edge, and that border stands in for the band's bottom line. */
+.menuShellHead:last-child {
+  margin-bottom: 0;
+  border-bottom-left-radius: 0.75rem;
+  border-bottom-right-radius: 0.75rem;
+}
+
+.menuShellHead:last-child .menuTabs {
+  border-bottom-width: 0;
+}
+
 .menuShellBody {
   min-height: 0;
   max-height: none; /* the wrapper sets the limit */

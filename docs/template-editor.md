@@ -226,8 +226,9 @@ need before changing the editor, the layout engine, the gear flyouts or the item
   or at once on a click, which pins it; Escape closes just the options. The editor menus' groups are Select
   element (**Previous: <name>** / **Next: <name>**), Add container (Before / Inside / After; the Body has a
   single Add container inside), Add content (Field list / Header / Stat row) and Split container (2 / 3 columns,
-  2 / 3 rows). A menu with no properties (a Category, a Blueprint built-in) keeps its actions as labelled rows
-  (`ActionMenuItem`) under a single Actions tab.
+  2 / 3 rows). A menu with no properties (a Category) is just its title and action bar:
+  `TreeSubMenu` without children draws no body card, and no Revert / Save bar. Only a Blueprint built-in still
+  shows its one action as a labelled row (`ActionMenuItem`) under a single Actions tab.
 - The Items / Collections / Templates trees' menus are titled "Item", "Collection", "Template" (wide shell, like
   the template flyouts), an action bar over their Properties. Properties edits what is already saved -- creating
   stays in the actions' modals (New item, Add child item, New sub-collection).
@@ -269,9 +270,9 @@ need before changing the editor, the layout engine, the gear flyouts or the item
   a card this tall, but the original bug when a much shorter head reused the same rule), so it's
   fixed in absolute px instead. `subheader` always renders, giving the head card its band and divider
   unconditionally too -- what varies is only its *content*: a menu with properties puts its action bar there
-  (`MenuActionBar`, see above); a menu with no properties (a Category row's, `TreeCollectionActionMenu.tsx`'s
-  virtual-category branch, titled "Category"; a Blueprint built-in's, `BlueprintBuiltinActionMenu`, titled with the
-  value's name) shows a single Actions tab (`ActionMenuTabs`): the side panels' paper-folder tab
+  (`MenuActionBar`, see above), and so does a Category row's (`TreeCollectionActionMenu.tsx`'s virtual-category
+  branch, titled "Category"), which has no body card under it, so the head closes with rounded bottom corners
+  (`.menuShellHead:last-child`); a Blueprint built-in's (`BlueprintBuiltinActionMenu`, titled with the value's name) shows a single Actions tab (`ActionMenuTabs`): the side panels' paper-folder tab
   (`PanelFolderTabSvg` + `.tree-folder-tab`, square with 8px top corners, a small icon and its name -- `useTabsFit`
   drops idle tabs to icons when names don't fit), standing on the bottom edge of a full-width amber-tinted dark
   band and opening into the menu body below (`.menuTabs-folder` / `.menuFolderTab` in `TreeSubMenu.css`) -- the
@@ -283,7 +284,7 @@ need before changing the editor, the layout engine, the gear flyouts or the item
   own unconditional rule, or in what the band holds, never a new special case.
   The title bar names the object itself ("Body", "Container", "Content"; a Blueprint field's flyout shows the
   field's own name), in the same boxed amber pill with the icon at the far right as every other flyout. Labelled
-  action rows (a menu with no properties) are buttons (`ActionMenuItem`): card-like rows a
+  action rows (a Blueprint built-in's menu) are buttons (`ActionMenuItem`): card-like rows a
   little apart, each icon on an amber-tinted tile.
   Inputs, pulldowns and buttons in the Properties share the top toolbar's control height
   (`barControlHeight`, 26px) so rows of mixed controls line up.

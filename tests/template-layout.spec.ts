@@ -270,7 +270,7 @@ test.describe('Template Layout Engine', () => {
     await page.waitForTimeout(400);
 
     // 4. Click "Edit item template"
-    const editTemplateBtn = page.locator('[data-tree-menu] button', { hasText: 'Edit item template' });
+    const editTemplateBtn = page.locator('[data-tree-menu]').getByRole('button', { name: 'Edit item template' });
     await expect(editTemplateBtn).toBeVisible();
     await editTemplateBtn.click();
     await page.waitForTimeout(1000);

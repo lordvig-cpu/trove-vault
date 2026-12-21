@@ -6,20 +6,15 @@ import { CollectionRecord } from '@/types/collection';
 import { useTreeActions } from '@/context/TreeActionsContext';
 import { useTreeActionMenu } from '@/hooks/useTreeActionMenu';
 import { ActionIcon } from '@/components/icons/LayoutIcons';
-import TreeSubMenu, {
-  ActionMenuItem,
-  ActionMenuTabs,
-  ACTIONS_ONLY_TABS,
-  MenuActionBar,
-} from '@/components/TreeSubMenu';
+import TreeSubMenu, { MenuActionBar } from '@/components/TreeSubMenu';
 import { NameProperties } from '@/components/TreeMenuProperties';
 import { InboxIcon } from '@/components/icons/GlyphIcons';
 import { FileIcon, FolderIcon } from '@/components/icons/ContentIcons';
 import { GearIcon } from '@/components/icons/TreeIcons';
 import { TrashCanIcon } from '@/components/icons/PanelIcons';
 
-// A category (virtual, made from a template) has only actions, so it keeps them as labelled rows under a single
-// Actions tab; a real collection has an action bar over its Properties (MenuActionBar).
+// Both kinds show their actions as an action bar (MenuActionBar). A real collection has its Properties under it; a
+// category (virtual, made from a template) has none, so its menu is just the title and the bar.
 
 interface TreeCollectionActionMenuProps {
   collection: CollectionRecord;
@@ -57,27 +52,38 @@ export default function TreeCollectionActionMenu({
         splitBody
         title="Category"
         titleIcon={<ActionIcon className="w-4 h-4" />}
-        subheader={<ActionMenuTabs tabs={ACTIONS_ONLY_TABS} />}
-      >
-        <ActionMenuItem
-          icon={<FileIcon />}
-          label="New item"
-          subtext="Add record to this category"
-          onClick={() => {
-            onAddSubItem(collection.id, null);
-            menu.closeMenu();
-          }}
-        />
-        <ActionMenuItem
-          icon={<GearIcon className="w-3.5 h-3.5" />}
-          label="Edit item template"
-          subtext="Manage attributes & schema"
-          onClick={() => {
-            if (collection.id !== UNCATEGORIZED_CATEGORY_ID) onEditTemplate?.(Math.abs(collection.id));
-            menu.closeMenu();
-          }}
-        />
-      </TreeSubMenu>
+        subheader={
+          <MenuActionBar
+            actions={[
+              {
+                id: 'new-item',
+                label: 'New item',
+                caption: 'Add record to this category',
+                Icon: FileIcon,
+                onClick: () => {
+                  onAddSubItem(collection.id, null);
+                  menu.closeMenu();
+                },
+              },
+              // Uncategorized has no template behind it to edit
+              ...(collection.id !== UNCATEGORIZED_CATEGORY_ID
+                ? [
+                    {
+                      id: 'edit-template',
+                      label: 'Edit item template',
+                      caption: 'Manage attributes & schema',
+                      Icon: GearIcon,
+                      onClick: () => {
+                        onEditTemplate?.(Math.abs(collection.id));
+                        menu.closeMenu();
+                      },
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        }
+      />
     );
   }
 

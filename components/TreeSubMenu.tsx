@@ -50,7 +50,9 @@ interface TreeSubMenuProps {
     onClose: () => void;
     onTitlePointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
   };
-  children: React.ReactNode;
+  /** The menu's body. With `splitBody`, leave it out for a menu with nothing under its action bar (no Properties):
+      then the head card is the whole menu. */
+  children?: React.ReactNode;
 }
 
 /** The split body's footer: a strip on the menu's bottom edge, outside the scrolling content, that a menu's Properties
@@ -184,14 +186,16 @@ export default function TreeSubMenu({
               {subheader && <div className="menuSubheader">{subheader}</div>}
             </div>
           </div>
-          <div className={`menuShell menuShellBody ${className || ''}`}>
-            <div className="innerContent">
-              <div className="childrenContainer">
-                <MenuFooterContext.Provider value={footerEl}>{children}</MenuFooterContext.Provider>
+          {children && (
+            <div className={`menuShell menuShellBody ${className || ''}`}>
+              <div className="innerContent">
+                <div className="childrenContainer">
+                  <MenuFooterContext.Provider value={footerEl}>{children}</MenuFooterContext.Provider>
+                </div>
               </div>
+              <div className="menuShellFooter" ref={setFooterEl} />
             </div>
-            <div className="menuShellFooter" ref={setFooterEl} />
-          </div>
+          )}
         </>
       ) : (
         /* Inner Content Wrapper */
@@ -463,8 +467,8 @@ export function MenuActionBar({ actions }: { actions: (MenuAction | MenuActionGr
 // Real tabs are the side panels' paper-folder tabs (the same PanelFolderTabSvg and .tree-folder-tab
 // looks), with the icon and label inside, standing on the band's bottom edge; the active one opens into
 // the menu body below it (.menuFolderTab in TreeSubMenu.css).
-/** The single Actions tab of a menu that has no properties (a Category, a Blueprint built-in), whose actions stay
-    labelled rows; every other menu shows its actions as an action bar (MenuActionBar) over its Properties instead.
+/** The single Actions tab of a Blueprint built-in's menu, whose one action stays a labelled row; every other menu
+    shows its actions as an action bar (MenuActionBar) instead, over its Properties if it has any.
     ActionMenuTabs draws the Icon at the side panels' tab icon sizes (PanelViewTabs). */
 export const ACTIONS_TAB = { id: 'actions' as const, label: 'Actions', Icon: ActionIcon };
 export const ACTIONS_ONLY_TABS = [ACTIONS_TAB];
