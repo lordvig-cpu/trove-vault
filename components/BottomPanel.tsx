@@ -4,6 +4,7 @@ import React from 'react';
 import {
   DockLeftPanelIcon,
   DockRightPanelIcon,
+  PanelSideIcon,
   DockBottomPanelIcon,
   ResetHeightIcon,
   PinFilledIcon,
@@ -180,7 +181,12 @@ export default function BottomPanel({
             }`}
             title={occupied ? 'Drag to dock content' : undefined}
           >
-            <HintGripIcon className="w-2 h-3 text-muted opacity-60" />
+            {/* Only docked content can be dragged; an empty panel shows which panel it is instead */}
+            {occupied ? (
+              <HintGripIcon className="w-2 h-3 text-muted opacity-60" />
+            ) : (
+              <PanelSideIcon side="bottom" className="w-3.5 h-3.5 shrink-0 text-content-muted" />
+            )}
             <span className="tree-header-title text-xs font-bold uppercase tracking-wider px-0.5 truncate">
               {panelHeading}
             </span>
