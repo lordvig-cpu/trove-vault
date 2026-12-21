@@ -598,6 +598,16 @@
   height: 1rem;
 }
 
+/* The caption under the name stands out from the description below it: heavier, and white (deep ink in light
+   mode) unless the action is destructive, which keeps its red. */
+.hoverHintAction :is(.actionMenuItemSubtext, .actionMenuDangerSubtext) {
+  font-weight: 600;
+}
+
+.hoverHintAction .actionMenuItemSubtext {
+  color: var(--flyout-white);
+}
+
 .hoverHintAction + .hoverHintDescription {
   margin-top: 0.625rem;
 }
