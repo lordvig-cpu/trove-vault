@@ -52,6 +52,12 @@
   --menu-ink: var(--text-fixed-white);
   --menu-ink-soft: color-mix(in oklab, var(--oklch-blue) 34%, var(--text-fixed-white));
 
+  /* The bright strips capping a side panel, and focus outlines */
+  --primary-accent-hover: var(--hz-edge);
+  /* The Create Item dialog's template box */
+  --item-template-bg: var(--hz-card);
+  --item-template-border: var(--hz-line);
+
   /* Destructive ink: the recipe rotates it from the accent, which lands on a dull pink for this seed. */
   --content-btn-danger-bg: color-mix(in oklab, var(--danger-vivid) 22%, var(--oklch-bg));
   --content-btn-danger-hover: color-mix(in oklab, var(--danger-vivid) 38%, var(--oklch-bg));
@@ -78,6 +84,9 @@
   --studio-grid-vignette: transparent;
   --watermark-logo-opacity: 0.06;
   --content-overlay-brightness-dim: 0.8;
+  /* A light fade at the scroll edges: a strong one turns black over the white paper. */
+  --sticky-shadow-upper: linear-gradient(to bottom, color-mix(in oklab, var(--oklch-bg) 40%, transparent), transparent);
+  --sticky-shadow-lower: linear-gradient(to top, color-mix(in oklab, var(--oklch-bg) 40%, transparent), transparent);
 
   /* Header and footer bars */
   --nav-header-background: linear-gradient(180deg,
@@ -332,6 +341,7 @@
 /* --- Main content --------------------------------------------------------- */
 [data-theme='theme-oklch-horizon'] .content-card {
   background: linear-gradient(180deg, var(--hz-card), color-mix(in oklab, var(--oklch-primary) 88%, var(--oklch-bg)));
+  border-color: color-mix(in oklab, var(--hz-edge) 85%, var(--oklch-primary));
 }
 
 /* A card holding a white sheet is a steel frame around it, and its title row needs no rule of its own. */
@@ -405,6 +415,15 @@
   stop-color: var(--hz-paper-hi);
 }
 
+[data-theme='theme-oklch-horizon'] .menuTabs .menuFolderTab.tree-folder-tab-active svg {
+  filter: none;
+}
+
+/* A head with folder tabs is drawn over the body, so its shadow would fall on the paper as a gray smear. */
+[data-theme='theme-oklch-horizon'] .menuShell.menuShellHead:has(.menuTabs-folder) {
+  box-shadow: none;
+}
+
 /* Section cards and action rows: white cards with a pale blue edge; a steel tile with a white icon. */
 [data-theme='theme-oklch-horizon'] .childrenContainer .menuSection {
   border-width: 1px;
@@ -439,6 +458,17 @@
 
 [data-theme='theme-oklch-horizon'] .childrenContainer .unitSelect {
   color-scheme: light;
+}
+
+/* The fixed unit (px, x) attached to a number field has no border color of its own: match the field's. */
+[data-theme='theme-oklch-horizon'] .childrenContainer input + span[aria-hidden='true'] {
+  border-color: color-mix(in oklab, var(--hz-edge) 60%, var(--text-fixed-white));
+  background: var(--hz-paper);
+}
+
+/* A checked box is the amber itself; the deeper amber ink made for text looks brown as a fill. */
+[data-theme='theme-oklch-horizon'] .menuShellBody .childrenContainer input[type='checkbox'] {
+  accent-color: var(--oklch-yellow);
 }
 
 /* A toggle group: a pale track, the chosen option solid steel with an amber underline. */
