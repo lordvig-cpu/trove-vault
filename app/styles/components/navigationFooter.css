@@ -250,16 +250,9 @@
 .oklch-seed-field input:focus-visible,
 .oklch-seed-picker:focus-visible,
 .oklch-seed-lock:focus-visible,
-.oklch-seed-dice:focus-visible,
-.oklch-seed-reset:focus-visible {
+.oklch-seed-dice:focus-visible {
   outline: 2px solid var(--editor-focus);
   outline-offset: 1px;
-}
-
-.oklch-seed-reset {
-  padding: 0.2rem;
-  font-size: 0.65rem;
-  cursor: pointer;
 }
 
 .oklch-seed-lock {
@@ -294,11 +287,6 @@
 
 .oklch-seed-dice:hover {
   color: var(--editor-text);
-}
-
-.oklch-seed-reset:hover {
-  color: var(--secondary-accent);
-  text-decoration: underline;
 }
 
 /* Rendered in a portal so the footer's overflow cannot clip the picker. */

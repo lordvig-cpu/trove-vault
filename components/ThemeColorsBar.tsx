@@ -32,7 +32,7 @@ export default function ThemeColorsBar({ visible }: ThemeColorsBarProps) {
   return createPortal(
     <div className={`theme-colors-wrap ${visible ? 'theme-colors-wrap-open' : ''} ${animationsEnabled ? '' : 'theme-colors-static'}`}>
       <div
-        className={`theme-colors-bar ${visible ? 'theme-colors-bar-open' : ''} tmpl-edge-panel tmpl-edge-panel-bottom select-none pointer-events-auto flex items-center gap-3 pl-3 pr-4 py-2.5 max-w-[calc(100vw-2rem)]`}
+        className={`theme-colors-bar ${visible ? 'theme-colors-bar-open' : ''} tmpl-edge-panel tmpl-edge-panel-bottom select-none pointer-events-auto flex items-center gap-3 pl-3 pr-4 py-2.5 w-max max-w-[calc(100vw-2rem)]`}
         onClick={(e) => e.stopPropagation()}
         aria-hidden={!visible}
       >

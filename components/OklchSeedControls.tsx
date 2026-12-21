@@ -6,6 +6,8 @@ import SeedColorPicker from '@/components/SeedColorPicker';
 import { hexToRgba, normalizeHex } from '@/lib/color';
 import { useUIPreferences } from '@/context/UIPreferencesContext';
 import { DiceIcon, LockIcon, UnlockIcon } from '@/components/icons/NavigationIcons';
+import { ResetIcon } from '@/components/icons/GlyphIcons';
+import { barControlHeight, barIconBtn } from '@/components/editorBarStyles';
 import type { ThemePreset } from '@/types/theme';
 
 /** Seeds each theme starts from when nothing is saved. They must match the CSS defaults:
@@ -205,14 +207,15 @@ export default function OklchSeedControls({ bare = false }: { bare?: boolean }) 
       </button>
       <button
         type="button"
-        className="oklch-seed-reset"
-        title="Restore this theme's original seed colors"
+        className={`${barControlHeight} w-[26px] flex items-center justify-center rounded-md border shrink-0 transition ${barIconBtn} cursor-pointer`}
+        title="Reset: restore this theme's original colors"
+        aria-label="Reset"
         onClick={() => {
           setAccentA(null); setAccentB(null); setBackground(null);
           setPrimaryColor(null); setSecondaryColor(null);
         }}
       >
-        Reset
+        <ResetIcon className="w-3.5 h-3.5" />
       </button>
     </div>
   );
