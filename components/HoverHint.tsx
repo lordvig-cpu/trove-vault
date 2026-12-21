@@ -275,6 +275,8 @@ export default function HoverHint({
   showDelayMs = 0,
   placement = 'below',
   wrapperClassName,
+  hideOnPress = false,
+  disabled = false,
 }: {
   hint: HintContent;
   children: React.ReactNode;
@@ -288,6 +290,11 @@ export default function HoverHint({
   placement?: 'below' | 'side';
   /** The trigger wrapper's classes, in place of its inline-flex (e.g. to fill a list row's width). */
   wrapperClassName?: string;
+  /** Pressing the trigger closes the bubble until the pointer comes back: for one that opens something where the
+      bubble is, or that can be dragged. */
+  hideOnPress?: boolean;
+  /** No bubble for now (e.g. what the trigger opens is already open where the bubble would go). */
+  disabled?: boolean;
 }) {
   const id = useId();
   const [rect, setRect] = useState<DOMRect | null>(null);
@@ -336,13 +343,22 @@ export default function HoverHint({
     hide();
   };
 
-  const placed = rect && !isWindowOpen ? placeBubble(rect, placement) : null;
+  const placed = rect && !isWindowOpen && !disabled ? placeBubble(rect, placement) : null;
 
   return (
     <>
       <span
         tabIndex={interactive ? undefined : 0}
-        aria-describedby={rect ? id : undefined}
+        aria-describedby={placed ? id : undefined}
+        // Capture: a drag handle stops the event from bubbling
+        onPointerDownCapture={
+          hideOnPress
+            ? () => {
+                cancelShow();
+                hide();
+              }
+            : undefined
+        }
         onMouseEnter={(e) => {
           enter();
           const el = e.currentTarget;

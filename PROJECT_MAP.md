@@ -52,7 +52,8 @@ Conventions and architecture (data access, theming, template editor internals, b
 - `NavigationHeader.tsx` / `NavigationFooter.tsx` — the app's top bar and bottom status/dock bar.
 - `OklchSeedControls.tsx` / `SeedColorPicker.tsx` — the footer's primary/secondary/background color pickers
   that override the three OKLCH seeds (saved per theme family).
-- `footerHints.tsx` — the hover-help text for the footer's icon buttons.
+- `footerHints.tsx` / `headerHints.tsx` — the hover-help text for the footer's icon buttons and for the header's
+  tabs, Grab Item pill and account badge.
 - `ThemeSelector.tsx` — the footer's theme pulldown (Cobalt Horizon / Aquaglass / Embersteel) and the gear that shows the color pickers.
 - `ThemeColorsBar.tsx` — the five theme color pickers as a bottom toolbar (portaled into `#theme-colors-slot`), shown by the theme gear.
 - `PanelContentTransition.tsx` — keeps outgoing panel content mounted briefly during a tab switch.

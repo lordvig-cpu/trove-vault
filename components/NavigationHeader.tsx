@@ -5,6 +5,8 @@ import Image from 'next/image';
 import logo from '@/assets/images/nav_bar_website_logo.webp';
 import { NavigationBarTextureFilter } from '@/components/icons/NavigationIcons';
 import { useUIPreferences } from '@/context/UIPreferencesContext';
+import HoverHint, { BUTTON_HINT_DELAY_MS } from '@/components/HoverHint';
+import { ACCOUNT_HINT, GRAB_ITEM_HINT, headerTabHint, type HeaderTabName } from '@/components/headerHints';
 import { HintGripIcon } from '@/components/icons/HintIcons';
 import { PackageIcon } from '@/components/icons/GlyphIcons';
 import { UserIcon } from '@/components/icons/ContentIcons';
@@ -78,7 +80,7 @@ export default function NavigationHeader({
   const { animationsEnabled } = useUIPreferences();
 
 
-  const treePanels = [
+  const treePanels: NavTabPanel[] = [
     { name: 'Items', dockedSide: itemsDockedSide, isOpen: isPrimarySidePanelOpen ?? false, toggle: onTogglePrimarySidePanel, drag: onStartItemsDrag, flyout: unpinnedPrimaryPanel },
     { name: 'Collections', dockedSide: collectionsDockedSide, isOpen: isCollectionsOpen, toggle: onToggleCollections, drag: onStartCollectionsDrag, flyout: collectionsFlyoutPanel },
     { name: 'Templates', dockedSide: templatesDockedSide, isOpen: isTemplatesOpen, toggle: onToggleTemplates, drag: onStartTemplatesDrag, flyout: templatesFlyoutPanel },
@@ -123,22 +125,23 @@ export default function NavigationHeader({
           {/* Quick Grabbable Content Item for Testing Bottom Docking */}
           {onStartGrabbedContentDrag && (
             <div className="flex items-center pl-4 shrink-0 relative z-30">
-              <div
-                onPointerDown={onStartGrabbedContentDrag}
-                className={[
-                  'nav-grab-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg select-none',
-                  'border border-dashed border-[color-mix(in_oklch,var(--brand-primary)_45%,transparent)]',
-                  'bg-[color-mix(in_oklch,var(--brand-primary)_10%,transparent)]',
-                  'hover:bg-[color-mix(in_oklch,var(--brand-primary)_20%,transparent)]',
-                  'hover:border-accent-primary',
-                  'text-xs font-semibold text-accent-primary',
-                  'cursor-grab active:cursor-grabbing transition-all duration-150',
-                ].join(' ')}
-                title="Drag and drop to dock into Primary, Secondary or Bottom Panel"
-              >
-                <HintGripIcon className="w-2 h-3 opacity-60" />
-                <span className="flex items-center gap-1"><PackageIcon className="w-3 h-3" />Grab Item</span>
-              </div>
+              <HoverHint hint={GRAB_ITEM_HINT} interactive showDelayMs={BUTTON_HINT_DELAY_MS} hideOnPress>
+                <div
+                  onPointerDown={onStartGrabbedContentDrag}
+                  className={[
+                    'nav-grab-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg select-none',
+                    'border border-dashed border-[color-mix(in_oklch,var(--brand-primary)_45%,transparent)]',
+                    'bg-[color-mix(in_oklch,var(--brand-primary)_10%,transparent)]',
+                    'hover:bg-[color-mix(in_oklch,var(--brand-primary)_20%,transparent)]',
+                    'hover:border-accent-primary',
+                    'text-xs font-semibold text-accent-primary',
+                    'cursor-grab active:cursor-grabbing transition-all duration-150',
+                  ].join(' ')}
+                >
+                  <HintGripIcon className="w-2 h-3 opacity-60" />
+                  <span className="flex items-center gap-1"><PackageIcon className="w-3 h-3" />Grab Item</span>
+                </div>
+              </HoverHint>
             </div>
           )}
         </div>
@@ -168,12 +171,13 @@ export default function NavigationHeader({
           </div>
 
           {/* Account Profile Trigger */}
-          <div
-            className="nav-profile-badge"
-            title="User Profile / Account"
-          >
-            <UserIcon className="w-4 h-4" />
-          </div>
+          <HoverHint hint={ACCOUNT_HINT} interactive showDelayMs={BUTTON_HINT_DELAY_MS}>
+            <div
+              className="nav-profile-badge"
+            >
+              <UserIcon className="w-4 h-4" />
+            </div>
+          </HoverHint>
         </div>
       </header>
     </>
@@ -186,7 +190,7 @@ export default function NavigationHeader({
    ========================================================================== */
 
 interface NavTabPanel {
-  name: string;
+  name: HeaderTabName;
   dockedSide: 'left' | 'right' | null;
   isOpen: boolean;
   toggle?: () => void;
@@ -199,70 +203,78 @@ function NavTab({ panel, animationsEnabled }: { panel: NavTabPanel; animationsEn
   const isTabActive = isDocked || panel.isOpen;
   // A gear menu floating out of this pulldown keeps it mounted (hidden), even once docked (lib/flyoutHold.ts)
   const isHeld = useFlyoutHeld(panel.name.toLowerCase());
-  const tabTitle = isDocked
+  const tabLabel = isDocked
     ? panel.name + ' is already docked in the ' + (panel.dockedSide === 'left' ? 'primary (left)' : 'secondary (right)') + ' panel'
     : 'Open ' + panel.name + ' or drag to dock in a sidebar';
   return (
     <div className="relative z-30 h-full flex items-center shrink-0">
-      <button
-        type="button"
-        onClick={() => {
-          if (!isDocked) panel.toggle?.();
-        }}
-        onPointerDown={isDocked ? undefined : panel.drag}
-        title={tabTitle}
-        aria-label={tabTitle}
-        aria-disabled={isDocked}
-        aria-expanded={!isDocked && panel.isOpen}
-        className={[
-          'relative px-3 py-1.5 flex items-center justify-center gap-2 group',
-          'font-sans text-xs font-bold uppercase tracking-wider',
-          'outline-none focus:outline-none focus-visible:outline-none',
-          'transition-[background,border-color,box-shadow] ease-out',
-          animationsEnabled ? 'duration-300' : 'duration-0',
-          isDocked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing',
-          isTabActive ? 'nav-tab-active' : 'nav-tab-inactive',
-        ].join(' ')}
+      {/* No help while the flyout is open: it would cover it */}
+      <HoverHint
+        hint={headerTabHint(panel.name, panel.dockedSide)}
+        interactive
+        showDelayMs={BUTTON_HINT_DELAY_MS}
+        hideOnPress
+        disabled={panel.isOpen && !isDocked}
       >
-        <span className="grid grid-cols-2 gap-[2px] opacity-60 shrink-0" aria-hidden="true">
-          {Array.from({ length: 6 }, (_, index) => (
-            <span key={index} className="w-[2px] h-[2px] rounded-full bg-current" />
-          ))}
-        </span>
-        <span className="tree-header-title relative">
-          <span className="tracking-wider">{panel.name}</span>
-          <span
-            className={[
-              'nav-tab-indicator absolute inset-x-0 -bottom-[2px] transition-opacity ease-out',
-              animationsEnabled ? 'duration-300' : 'duration-0',
-              isTabActive ? 'nav-tab-indicator-active' : 'nav-tab-indicator-inactive',
-            ].join(' ')}
-            aria-hidden="true"
-          />
-        </span>
+        <button
+          type="button"
+          onClick={() => {
+            if (!isDocked) panel.toggle?.();
+          }}
+          onPointerDown={isDocked ? undefined : panel.drag}
+          aria-label={tabLabel}
+          aria-disabled={isDocked}
+          aria-expanded={!isDocked && panel.isOpen}
+          className={[
+            'relative px-3 py-1.5 flex items-center justify-center gap-2 group',
+            'font-sans text-xs font-bold uppercase tracking-wider',
+            'outline-none focus:outline-none focus-visible:outline-none',
+            'transition-[background,border-color,box-shadow] ease-out',
+            animationsEnabled ? 'duration-300' : 'duration-0',
+            isDocked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing',
+            isTabActive ? 'nav-tab-active' : 'nav-tab-inactive',
+          ].join(' ')}
+        >
+          <span className="grid grid-cols-2 gap-[2px] opacity-60 shrink-0" aria-hidden="true">
+            {Array.from({ length: 6 }, (_, index) => (
+              <span key={index} className="w-[2px] h-[2px] rounded-full bg-current" />
+            ))}
+          </span>
+          <span className="tree-header-title relative">
+            <span className="tracking-wider">{panel.name}</span>
+            <span
+              className={[
+                'nav-tab-indicator absolute inset-x-0 -bottom-[2px] transition-opacity ease-out',
+                animationsEnabled ? 'duration-300' : 'duration-0',
+                isTabActive ? 'nav-tab-indicator-active' : 'nav-tab-indicator-inactive',
+              ].join(' ')}
+              aria-hidden="true"
+            />
+          </span>
 
-        {/* Underline Track */}
-        <div className="absolute inset-x-0 bottom-[4px] flex items-center justify-center pointer-events-none">
+          {/* Underline Track */}
+          <div className="absolute inset-x-0 bottom-[4px] flex items-center justify-center pointer-events-none">
+            <div
+              className={[
+                'nav-tab-baseline transition-opacity ease-out',
+                animationsEnabled ? 'duration-300' : 'duration-0',
+                isTabActive ? 'opacity-100' : 'opacity-0',
+              ].join(' ')}
+              aria-hidden="true"
+            />
+          </div>
+
+          {/* Tab outline, including the seam below the tab */}
           <div
             className={[
-              'nav-tab-baseline transition-opacity ease-out',
+              'nav-tab-frame transition-opacity ease-out',
               animationsEnabled ? 'duration-300' : 'duration-0',
-              isTabActive ? 'opacity-100' : 'opacity-0',
+              isTabActive ? 'nav-tab-frame-active' : 'nav-tab-frame-inactive',
             ].join(' ')}
             aria-hidden="true"
           />
-        </div>
-
-        {/* Tab outline, including the seam below the tab */}
-        <div
-          className={[
-            'nav-tab-frame transition-opacity ease-out',
-            animationsEnabled ? 'duration-300' : 'duration-0',
-            isTabActive ? 'nav-tab-frame-active' : 'nav-tab-frame-inactive',
-          ].join(' ')}
-          aria-hidden="true"
-        />
-      </button>
+        </button>
+      </HoverHint>
 
       {/* Unpinned Floating Flyout Mount Slot */}
       {(!isDocked || isHeld) && panel.flyout}
