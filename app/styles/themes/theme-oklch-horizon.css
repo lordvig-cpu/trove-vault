@@ -428,6 +428,23 @@
   background: linear-gradient(180deg, var(--flyout-head-top), var(--flyout-head-bottom) 2.25rem);
 }
 
+/* The action bar's buttons: a full-strength edge and icon, as clear as an open gear or the active panel tab. */
+[data-theme='theme-oklch-horizon'] .menuActionBtn {
+  --hz-action: var(--oklch-yellow);
+  border-color: var(--hz-action);
+  background: color-mix(in oklab, var(--hz-action) 20%, transparent);
+  color: var(--hz-action);
+}
+
+[data-theme='theme-oklch-horizon'] .menuActionBtn.menuActionBtnDanger {
+  --hz-action: var(--status-danger-soft);
+}
+
+[data-theme='theme-oklch-horizon'] .menuActionBtn:is(:hover, :focus-visible, .menuActionBtnOpen) {
+  border-color: color-mix(in oklab, var(--hz-action) 70%, var(--text-fixed-white));
+  background: color-mix(in oklab, var(--hz-action) 38%, transparent);
+}
+
 [data-theme='theme-oklch-horizon'] .menuShell.menuShellBody {
   background: linear-gradient(180deg, var(--flyout-body-top), var(--flyout-body-bottom));
 }
