@@ -16,6 +16,9 @@ import { useTabGapLine } from '@/hooks/useTabGapLine';
 import EmptyPanelDropZone from '@/components/EmptyPanelDropZone';
 import PanelContentTransition from '@/components/PanelContentTransition';
 import { HintGripIcon } from '@/components/icons/HintIcons';
+import { ButtonHint } from '@/components/HoverHint';
+import { BOTTOM_PANEL_HINT } from '@/components/footerHints';
+import { PIN_HINT, moveHint, panelDragHint, panelTabHint } from '@/components/panelHints';
 
 /** Height (px) the bottom panel opens at and resets to. */
 const DEFAULT_BOTTOM_PANEL_HEIGHT = 220;
@@ -25,7 +28,6 @@ interface BottomPanelProps {
   isPinned?: boolean;
   title?: string;
   tabLabel?: string;
-  tabTitle?: string;
   onClose: () => void;
   onTogglePin?: () => void;
   onMoveLeft?: () => void;
@@ -45,7 +47,6 @@ export default function BottomPanel({
   isPinned = false,
   title,
   tabLabel,
-  tabTitle,
   onClose,
   onTogglePin,
   onMoveLeft,
@@ -85,6 +86,12 @@ export default function BottomPanel({
       : 'transition-none';
 
   const panelHeading = title || (occupied ? 'Grabbed Content' : 'Bottom Panel');
+  const moveText = (canMove: boolean, side: 'left' | 'right') =>
+    !occupied
+      ? 'Content must be docked first'
+      : !canMove
+      ? 'No empty sidebar available for displaced content'
+      : `Move ${tabLabel || panelHeading} to the ${side} panel`;
 
   return (
     <aside
@@ -178,68 +185,65 @@ export default function BottomPanel({
             className={`flex items-center gap-1.5 flex-1 min-w-0 py-0.5 ${
               occupied ? 'cursor-grab active:cursor-grabbing hover:opacity-90' : ''
             }`}
-            title={occupied ? 'Drag to dock content' : undefined}
           >
-            {/* Only docked content can be dragged, so an empty panel has no grip */}
-            {occupied && <HintGripIcon className="w-2 h-3 text-muted opacity-60" />}
-            <span className="tree-header-title text-xs font-bold uppercase tracking-wider px-0.5 truncate">
-              {panelHeading}
-            </span>
+            <ButtonHint
+              hint={panelDragHint(tabLabel || 'Grabbed Content', false)}
+              disabled={!occupied}
+              wrapperClassName="flex items-center gap-1.5 min-w-0"
+            >
+              {/* Only docked content can be dragged, so an empty panel has no grip */}
+              {occupied && <HintGripIcon className="w-2 h-3 text-muted opacity-60" />}
+              <span className="tree-header-title text-xs font-bold uppercase tracking-wider px-0.5 truncate">
+                {panelHeading}
+              </span>
+            </ButtonHint>
           </div>
 
           {/* Action buttons: Move Left, Close/Hide, Move Right, Pin */}
           <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={onMoveLeft}
-              disabled={!canMoveLeft}
-              className="primary-side-panel-position-btn group disabled:opacity-35 disabled:cursor-not-allowed"
-              title={
-                !occupied
-                  ? 'Content must be docked first'
-                  : !canMoveLeft
-                  ? 'No empty sidebar available for displaced content'
-                  : `Move ${tabLabel || panelHeading} to Primary Side Bar`
-              }
-              aria-label="Move content to Primary Side Bar"
-            >
-              <DockLeftPanelIcon className="w-3.5 h-3.5" isOpen={true} />
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              title="Hide Bottom Panel"
-              aria-label="Hide Bottom Panel"
-              className="p-1.5 rounded-lg border transition cursor-pointer flex items-center justify-center nav-footer-dock-btn-open"
-            >
-              <DockBottomPanelIcon className="w-4 h-4" isOpen={true} />
-            </button>
-            <button
-              type="button"
-              onClick={onMoveRight}
-              disabled={!canMoveRight}
-              className="primary-side-panel-position-btn group disabled:opacity-35 disabled:cursor-not-allowed"
-              title={
-                !occupied
-                  ? 'Content must be docked first'
-                  : !canMoveRight
-                  ? 'No empty sidebar available for displaced content'
-                  : `Move ${tabLabel || panelHeading} to Secondary Side Bar`
-              }
-              aria-label="Move content to Secondary Side Bar"
-            >
-              <DockRightPanelIcon className="w-3.5 h-3.5" isOpen={true} />
-            </button>
-            <button
-              type="button"
-              onClick={onTogglePin}
-              className="primary-side-panel-pin-btn group"
-              title={isPinned ? 'Unpin Bottom Panel' : 'Pin Bottom Panel'}
-              aria-label={isPinned ? 'Unpin Bottom Panel' : 'Pin Bottom Panel'}
-              aria-pressed={isPinned}
-            >
-              {isPinned ? <PinFilledIcon className="w-3.5 h-3.5" /> : <PinOutlineIcon className="w-3.5 h-3.5" />}
-            </button>
+            <ButtonHint hint={moveHint('left', moveText(canMoveLeft, 'left'))}>
+              <button
+                type="button"
+                onClick={onMoveLeft}
+                disabled={!canMoveLeft}
+                className="primary-side-panel-position-btn group disabled:opacity-35 disabled:pointer-events-none"
+                aria-label="Move content to Primary Side Bar"
+              >
+                <DockLeftPanelIcon className="w-3.5 h-3.5" isOpen={true} />
+              </button>
+            </ButtonHint>
+            <ButtonHint hint={BOTTOM_PANEL_HINT}>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Hide Bottom Panel"
+                className="p-1.5 rounded-lg border transition cursor-pointer flex items-center justify-center nav-footer-dock-btn-open"
+              >
+                <DockBottomPanelIcon className="w-4 h-4" isOpen={true} />
+              </button>
+            </ButtonHint>
+            <ButtonHint hint={moveHint('right', moveText(canMoveRight, 'right'))}>
+              <button
+                type="button"
+                onClick={onMoveRight}
+                disabled={!canMoveRight}
+                className="primary-side-panel-position-btn group disabled:opacity-35 disabled:pointer-events-none"
+                aria-label="Move content to Secondary Side Bar"
+              >
+                <DockRightPanelIcon className="w-3.5 h-3.5" isOpen={true} />
+              </button>
+            </ButtonHint>
+            <ButtonHint hint={PIN_HINT}>
+              <button
+                type="button"
+                onClick={onTogglePin}
+                className="primary-side-panel-pin-btn group"
+                aria-label={isPinned ? 'Unpin Bottom Panel' : 'Pin Bottom Panel'}
+                aria-pressed={isPinned}
+              >
+                {isPinned ? <PinFilledIcon className="w-3.5 h-3.5" /> : <PinOutlineIcon className="w-3.5 h-3.5" />}
+              </button>
+            </ButtonHint>
           </div>
         </div>
 
@@ -247,24 +251,25 @@ export default function BottomPanel({
         {occupied && tabLabel && (
           <div ref={tabsRowRef} className="flex items-end justify-between gap-1 w-full shrink-0 -mb-[1px]">
             <div role="tablist" aria-label="Bottom panel views" className="flex items-center relative">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={true}
-                aria-label={tabLabel}
-                onPointerDown={onStartTabDrag}
-                className="tree-folder-tab tree-folder-tab-active z-20 group/tab cursor-grab active:cursor-grabbing"
-                title={tabTitle || `${tabLabel} (drag to move tab)`}
-              >
-                <PanelFolderTabSvg
-                  gradientId="bottom-panel-tab-grad"
-                  isActive={true}
-                />
-                {/* Always the active tab, so it shows its name (no icon), like the side panels' active tab */}
-                <span className="relative z-10 flex items-center select-none">
-                  <span className="tree-folder-tab-label text-[12px] tracking-tight">{tabLabel}</span>
-                </span>
-              </button>
+              <ButtonHint hint={panelTabHint('grabbed_content', true)}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={true}
+                  aria-label={tabLabel}
+                  onPointerDown={onStartTabDrag}
+                  className="tree-folder-tab tree-folder-tab-active z-20 group/tab cursor-grab active:cursor-grabbing"
+                >
+                  <PanelFolderTabSvg
+                    gradientId="bottom-panel-tab-grad"
+                    isActive={true}
+                  />
+                  {/* Always the active tab, so it shows its name (no icon), like the side panels' active tab */}
+                  <span className="relative z-10 flex items-center select-none">
+                    <span className="tree-folder-tab-label text-[12px] tracking-tight">{tabLabel}</span>
+                  </span>
+                </button>
+              </ButtonHint>
             </div>
           </div>
         )}

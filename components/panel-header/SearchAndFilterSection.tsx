@@ -10,6 +10,8 @@ import { useUIPreferences } from '@/context/UIPreferencesContext';
 import { BLUEPRINT_GROUPS, type BlueprintGroupId } from '@/lib/blueprintGroups';
 import { HIERARCHY_FILTER_METAS, HierarchyFilterCategory } from '@/lib/hierarchyFilterMetas';
 import { CloseIcon } from '@/components/icons/PanelIcons';
+import { ButtonHint } from '@/components/HoverHint';
+import { APPLIED_FILTERS_HINT, FILTERS_HINT } from '@/components/panelHints';
 import { BlueprintGroupIcon, HierarchyCategoryIcon, FolderIcon } from '@/components/icons/ContentIcons';
 
 interface SearchAndFilterSectionProps {
@@ -324,18 +326,19 @@ export default function SearchAndFilterSection({
   );
 
   const appliedFiltersToggle = (
-    <button
-      type="button"
-      onClick={() => setShowAppliedFilters((prev) => !prev)}
-      className={`p-0.5 rounded transition-all cursor-pointer flex items-center justify-center ${
-        showAppliedFilters ? 'tree-panel-accent' : 'tree-panel-primary'
-      }`}
-      title={showAppliedFilters ? 'Hide applied filters' : 'Show applied filters'}
-      aria-label={showAppliedFilters ? 'Hide applied filters' : 'Show applied filters'}
-      aria-expanded={showAppliedFilters}
-    >
-      <FilterIcon className="w-3.5 h-3.5" isActive={showAppliedFilters} />
-    </button>
+    <ButtonHint hint={APPLIED_FILTERS_HINT}>
+      <button
+        type="button"
+        onClick={() => setShowAppliedFilters((prev) => !prev)}
+        className={`p-0.5 rounded transition-all cursor-pointer flex items-center justify-center ${
+          showAppliedFilters ? 'tree-panel-accent' : 'tree-panel-primary'
+        }`}
+        aria-label={showAppliedFilters ? 'Hide applied filters' : 'Show applied filters'}
+        aria-expanded={showAppliedFilters}
+      >
+        <FilterIcon className="w-3.5 h-3.5" isActive={showAppliedFilters} />
+      </button>
+    </ButtonHint>
   );
 
   const clearFiltersFooter = isFilterActive && (
@@ -364,24 +367,25 @@ export default function SearchAndFilterSection({
           {isRight ? (
             <>
               {/* Advanced search sits on the left in right-docked layout */}
-              <button
-                ref={triggerBtnRef}
-                type="button"
-                onClick={handleToggleAdvancedSearch}
-                className="tree-search-advanced tree-search-advanced-left relative shrink-0"
-                title="Advanced Search & Filters"
-                aria-label="Advanced Search & Filters"
-                aria-expanded={showAdvancedSearch}
-                data-filter-active={isFilterActive}
-              >
-                <SlidersHorizontalIcon
-                  className="w-3.5 h-3.5"
-                  isActive={showAdvancedSearch || isFilterActive}
-                />
-                {isFilterActive && !showAdvancedSearch && (
-                  <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-accent-secondary animate-pulse" />
-                )}
-              </button>
+              <ButtonHint hint={FILTERS_HINT} wrapperClassName="flex self-stretch shrink-0">
+                <button
+                  ref={triggerBtnRef}
+                  type="button"
+                  onClick={handleToggleAdvancedSearch}
+                  className="tree-search-advanced tree-search-advanced-left relative shrink-0"
+                  aria-label="Advanced Search & Filters"
+                  aria-expanded={showAdvancedSearch}
+                  data-filter-active={isFilterActive}
+                >
+                  <SlidersHorizontalIcon
+                    className="w-3.5 h-3.5"
+                    isActive={showAdvancedSearch || isFilterActive}
+                  />
+                  {isFilterActive && !showAdvancedSearch && (
+                    <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-accent-secondary animate-pulse" />
+                  )}
+                </button>
+              </ButtonHint>
 
               {/* Applied-filter toggle beside advanced controls */}
               {isFilterActive && <div className="shrink-0 flex items-center">{appliedFiltersToggle}</div>}
@@ -420,24 +424,25 @@ export default function SearchAndFilterSection({
               </div>
 
               {/* Advanced search sits inside the bar, after a subtle divider. */}
-              <button
-                ref={triggerBtnRef}
-                type="button"
-                onClick={handleToggleAdvancedSearch}
-                className="tree-search-advanced relative shrink-0"
-                title="Advanced Search & Filters"
-                aria-label="Advanced Search & Filters"
-                aria-expanded={showAdvancedSearch}
-                data-filter-active={isFilterActive}
-              >
-                <SlidersHorizontalIcon
-                  className="w-3.5 h-3.5"
-                  isActive={showAdvancedSearch || isFilterActive}
-                />
-                {isFilterActive && !showAdvancedSearch && (
-                  <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-accent-secondary animate-pulse" />
-                )}
-              </button>
+              <ButtonHint hint={FILTERS_HINT} wrapperClassName="flex self-stretch shrink-0">
+                <button
+                  ref={triggerBtnRef}
+                  type="button"
+                  onClick={handleToggleAdvancedSearch}
+                  className="tree-search-advanced relative shrink-0"
+                  aria-label="Advanced Search & Filters"
+                  aria-expanded={showAdvancedSearch}
+                  data-filter-active={isFilterActive}
+                >
+                  <SlidersHorizontalIcon
+                    className="w-3.5 h-3.5"
+                    isActive={showAdvancedSearch || isFilterActive}
+                  />
+                  {isFilterActive && !showAdvancedSearch && (
+                    <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-accent-secondary animate-pulse" />
+                  )}
+                </button>
+              </ButtonHint>
             </>
           )}
         </div>

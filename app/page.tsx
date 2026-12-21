@@ -475,19 +475,19 @@ export default function Home() {
     primaryTabs.length === 0
       ? 'Content must be docked first'
       : isBottomActive && bottomPanelContent === 'empty' && primaryTabs.length === 1 && primaryTabs[0] === 'grabbed_content'
-      ? 'Move Grabbed Content to Bottom Panel'
+      ? 'Move Grabbed Content to the bottom panel'
       : secondaryTabs.length > 0
       ? `Swap ${getPanelTitle(primaryTabs, primaryActiveTab, 'Primary')} and ${getPanelTitle(secondaryTabs, secondaryActiveTab, 'Secondary')}`
-      : `Move ${getPanelTitle(primaryTabs, primaryActiveTab, 'Side Bar')} to Secondary Side Bar`;
+      : `Move ${getPanelTitle(primaryTabs, primaryActiveTab, 'content')} to the right panel`;
 
   const secondaryMoveTooltip =
     secondaryTabs.length === 0
       ? 'Content must be docked first'
       : isBottomActive && bottomPanelContent === 'empty' && secondaryTabs.length === 1 && secondaryTabs[0] === 'grabbed_content'
-      ? 'Move Grabbed Content to Bottom Panel'
+      ? 'Move Grabbed Content to the bottom panel'
       : primaryTabs.length > 0
       ? `Swap ${getPanelTitle(secondaryTabs, secondaryActiveTab, 'Secondary')} and ${getPanelTitle(primaryTabs, primaryActiveTab, 'Primary')}`
-      : `Move ${getPanelTitle(secondaryTabs, secondaryActiveTab, 'Side Bar')} to Primary Side Bar`;
+      : `Move ${getPanelTitle(secondaryTabs, secondaryActiveTab, 'content')} to the left panel`;
 
   const canMovePrimary = primaryTabs.length > 0 && !slidingState;
   const canMoveSecondary = secondaryTabs.length > 0 && !slidingState;
@@ -689,11 +689,6 @@ export default function Home() {
             tabLabel={
               bottomPanelContent === 'grabbed_content'
                 ? 'Grabbed Content'
-                : undefined
-            }
-            tabTitle={
-              bottomPanelContent === 'grabbed_content'
-                ? 'Grabbed Content (drag to move tab)'
                 : undefined
             }
             onStartTabDrag={(e) => {

@@ -360,6 +360,7 @@ export default function HoverHint({
             : undefined
         }
         onMouseEnter={(e) => {
+          if (e.buttons) return; // something is being dragged past
           enter();
           const el = e.currentTarget;
           if (showDelayMs > 0) {
@@ -378,6 +379,7 @@ export default function HoverHint({
         }}
         onBlur={hideSoon}
         onKeyDown={(e) => {
+          if (hideOnPress && (e.key === 'Enter' || e.key === ' ')) hide();
           if (!interactive && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault();
             popOut();
@@ -403,5 +405,35 @@ export default function HoverHint({
           document.body
         )}
     </>
+  );
+}
+
+/**
+ * Help for a button: HoverHint with what every button in a panel header wants -- the button's own tab stop, the rest
+ * before it opens, and closing when pressed. A disabled button should be `disabled:pointer-events-none`, so the
+ * pointer reaches the wrapper and its help can say why it is unavailable; the wrapper shows the cursor for it.
+ */
+export function ButtonHint({
+  hint,
+  children,
+  wrapperClassName = 'inline-flex has-[:disabled]:cursor-not-allowed',
+  disabled,
+}: {
+  hint: HintContent;
+  children: React.ReactNode;
+  wrapperClassName?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <HoverHint
+      hint={hint}
+      interactive
+      showDelayMs={BUTTON_HINT_DELAY_MS}
+      hideOnPress
+      wrapperClassName={wrapperClassName}
+      disabled={disabled}
+    >
+      {children}
+    </HoverHint>
   );
 }

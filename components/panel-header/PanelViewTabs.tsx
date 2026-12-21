@@ -25,6 +25,17 @@ import { CheckIcon } from '@/components/icons/GlyphIcons';
 import { FieldTypeIcon } from '@/components/icons/ContentIcons';
 import { BLUEPRINT_GROUPS } from '@/lib/blueprintGroups';
 import type { FieldType } from '@/types/field';
+import { ButtonHint } from '@/components/HoverHint';
+import {
+  ADD_COLLECTION_HINT,
+  ADD_FIELD_HINT,
+  ADD_ITEM_HINT,
+  ADD_TEMPLATE_HINT,
+  EXPAND_ALL_HINT,
+  ROW_EYES_HINT,
+  UNPLACED_ONLY_HINT,
+  panelTabHint,
+} from '@/components/panelHints';
 
 /** The field types the Blueprint "+" adds, labelled as their Blueprint groups. */
 const NEW_FIELD_TYPES = BLUEPRINT_GROUPS.filter((g) =>
@@ -64,7 +75,7 @@ interface PanelViewTabsProps {
 }
 
 /** The panel header's view-mode paper folder tabs, section heading, and add/expand-all actions. */
-/** A view tab's name, icon (none for Grabbed Content) and tooltip. */
+/** A view tab's name and icon (none for Grabbed Content). */
 function tabInfo(tab: string) {
   const tabLabel =
     tab === 'items'
@@ -90,19 +101,7 @@ function tabInfo(tab: string) {
       : tab === 'template_editor'
       ? BlueprintTabIcon
       : null;
-  const tabTitle =
-    tab === 'items'
-      ? 'Show Items organized by Category (drag to move tab)'
-      : tab === 'collections'
-      ? 'Show Collections hierarchy (drag to move tab)'
-      : tab === 'templates'
-      ? 'Show Templates blueprint tree (drag to move tab)'
-      : tab === 'template_editor'
-      ? 'Show Blueprint: the template’s fields (drag to move tab)'
-      : tab === 'template_hierarchy'
-      ? 'Show Layout (drag to move tab)'
-      : 'Show Grabbed Content (drag to move tab)';
-  return { tabLabel, TabIcon, tabTitle };
+  return { tabLabel, TabIcon };
 }
 
 export default function PanelViewTabs({
@@ -211,7 +210,7 @@ export default function PanelViewTabs({
           </div>
           {displayedTabs.map((tab, idx) => {
             const isTabActive = activeTab === tab;
-            const { tabLabel, TabIcon, tabTitle } = tabInfo(tab);
+            const { tabLabel, TabIcon } = tabInfo(tab);
 
             const isThisTabDragging = isDragging && reorderInfo?.draggingTab === tab && reorderInfo?.side === position;
             const isThisTabTarget = isDragging && reorderInfo?.side === position && reorderInfo?.targetIndex === idx;
@@ -223,45 +222,46 @@ export default function PanelViewTabs({
                 {showInsertBefore && (
                   <div className="tree-tab-insert-marker tree-tab-insert-marker-left" />
                 )}
-                <button
-                  data-tab-name={tab}
-                  data-tab-index={idx}
-                  data-panel-side={position}
-                  type="button"
-                  role="tab"
-                  aria-selected={isTabActive}
-                  aria-label={tabLabel}
-                  title={tabTitle}
-                  onClick={() => onTabChange?.(tab)}
-                  onPointerDown={(e) => {
-                    if (tab !== 'empty') onStartTabDrag?.(tab, e);
-                  }}
-                  className={`tree-folder-tab group/tab cursor-grab active:cursor-grabbing ${idx > 0 ? 'ml-1' : ''} ${
-                    isThisTabTarget
-                      ? 'tree-folder-tab-reorder-target z-30'
-                      : isTabActive
-                      ? 'tree-folder-tab-active z-20'
-                      : 'tree-folder-tab-idle z-10'
-                  } ${isThisTabDragging ? 'tree-folder-tab-dragging' : ''}`}
-                >
-                  <PanelFolderTabSvg
-                    gradientId={`${headerId}-${tab}`}
-                    isActive={isTabActive}
-                    isTarget={isThisTabTarget}
-                  />
-                  {/* A small icon and the name while every tab fits (useTabsFit); otherwise only the active tab
-                      names itself and the others are just their icon (a tab with no icon always shows its name). */}
-                  <span className="relative z-10 flex items-center gap-1.5 px-0.5 select-none">
-                    {TabIcon && !isTabActive && !tabsFit ? (
-                      <TabIcon className="w-[17px] h-[17px]" />
-                    ) : (
-                      <>
-                        {TabIcon && <TabIcon className="w-3.5 h-3.5" />}
-                        <span className="tree-folder-tab-label">{tabLabel}</span>
-                      </>
-                    )}
-                  </span>
-                </button>
+                <ButtonHint hint={panelTabHint(tab)}>
+                  <button
+                    data-tab-name={tab}
+                    data-tab-index={idx}
+                    data-panel-side={position}
+                    type="button"
+                    role="tab"
+                    aria-selected={isTabActive}
+                    aria-label={tabLabel}
+                    onClick={() => onTabChange?.(tab)}
+                    onPointerDown={(e) => {
+                      if (tab !== 'empty') onStartTabDrag?.(tab, e);
+                    }}
+                    className={`tree-folder-tab group/tab cursor-grab active:cursor-grabbing ${idx > 0 ? 'ml-1' : ''} ${
+                      isThisTabTarget
+                        ? 'tree-folder-tab-reorder-target z-30'
+                        : isTabActive
+                        ? 'tree-folder-tab-active z-20'
+                        : 'tree-folder-tab-idle z-10'
+                    } ${isThisTabDragging ? 'tree-folder-tab-dragging' : ''}`}
+                  >
+                    <PanelFolderTabSvg
+                      gradientId={`${headerId}-${tab}`}
+                      isActive={isTabActive}
+                      isTarget={isThisTabTarget}
+                    />
+                    {/* A small icon and the name while every tab fits (useTabsFit); otherwise only the active tab
+                        names itself and the others are just their icon (a tab with no icon always shows its name). */}
+                    <span className="relative z-10 flex items-center gap-1.5 px-0.5 select-none">
+                      {TabIcon && !isTabActive && !tabsFit ? (
+                        <TabIcon className="w-[17px] h-[17px]" />
+                      ) : (
+                        <>
+                          {TabIcon && <TabIcon className="w-3.5 h-3.5" />}
+                          <span className="tree-folder-tab-label">{tabLabel}</span>
+                        </>
+                      )}
+                    </span>
+                  </button>
+                </ButtonHint>
                 {showInsertAfter && (
                   <div className="tree-tab-insert-marker tree-tab-insert-marker-right" />
                 )}
@@ -276,17 +276,19 @@ export default function PanelViewTabs({
             {isContent ? (
               onAddNewField && (
                 <div className="relative flex">
-                  <button
-                    ref={addFieldButtonRef}
-                    type="button"
-                    onClick={toggleAddFieldMenu}
-                    aria-haspopup="menu"
-                    aria-expanded={addFieldMenuAt !== null}
-                    className="tree-tab-action-btn group"
-                    title="Add a field"
-                  >
-                    <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
-                  </button>
+                  <ButtonHint hint={ADD_FIELD_HINT} disabled={addFieldMenuAt !== null}>
+                    <button
+                      ref={addFieldButtonRef}
+                      type="button"
+                      onClick={toggleAddFieldMenu}
+                      aria-haspopup="menu"
+                      aria-expanded={addFieldMenuAt !== null}
+                      className="tree-tab-action-btn group"
+                      aria-label="Add a field"
+                    >
+                      <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
+                    </button>
+                  </ButtonHint>
                   {/* The field types, each added into its own Blueprint group */}
                   {addFieldMenuAt && createPortal(
                     <div
@@ -321,97 +323,109 @@ export default function PanelViewTabs({
               )
             ) : isTemplates ? (
               onAddNewTemplate && (
-                <button
-                  type="button"
-                  onClick={onAddNewTemplate}
-                  className="tree-tab-action-btn group"
-                  title="Create New Item Template"
-                >
-                  <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
-                </button>
+                <ButtonHint hint={ADD_TEMPLATE_HINT}>
+                  <button
+                    type="button"
+                    onClick={onAddNewTemplate}
+                    className="tree-tab-action-btn group"
+                    aria-label="Create New Item Template"
+                  >
+                    <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
+                  </button>
+                </ButtonHint>
               )
             ) : isCollections ? (
               onAddNewCollection && (
-                <button
-                  type="button"
-                  onClick={onAddNewCollection}
-                  className="tree-tab-action-btn group"
-                  title="Create New Collection"
-                >
-                  <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
-                </button>
+                <ButtonHint hint={ADD_COLLECTION_HINT}>
+                  <button
+                    type="button"
+                    onClick={onAddNewCollection}
+                    className="tree-tab-action-btn group"
+                    aria-label="Create New Collection"
+                  >
+                    <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
+                  </button>
+                </ButtonHint>
               )
             ) : isLayout ? (
               null
             ) : (
               onAddNewItem && (
-                <button
-                  type="button"
-                  onClick={onAddNewItem}
-                  className="tree-tab-action-btn group"
-                  title="Create New Item"
-                >
-                  <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
-                </button>
+                <ButtonHint hint={ADD_ITEM_HINT}>
+                  <button
+                    type="button"
+                    onClick={onAddNewItem}
+                    className="tree-tab-action-btn group"
+                    aria-label="Create New Item"
+                  >
+                    <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
+                  </button>
+                </ButtonHint>
               )
             )}
 
             {/* Layout only: show every row's visibility eye (open eye, amber) or only on hover (slashed).
                 A hidden node's own eye shows either way. Blinks when toggled, like a row's. */}
             {onToggleShowAllEyes && (
-              <button
-                type="button"
-                onClick={onToggleShowAllEyes}
-                aria-pressed={!!showAllEyes}
-                className="tree-tab-action-btn group"
-                title={showAllEyes ? 'Showing every visibility eye: click to show them only on hover' : 'Show every row’s visibility eye'}
-              >
-                {/* Colored here, not on the button: .tree-tab-action-btn's own color would win there. */}
-                <span
-                  className={`flex ${
-                    showAllEyes ? activeIconColor : 'text-tree-action-icon'
-                  } group-hover:text-content-strong`}
+              <ButtonHint hint={ROW_EYES_HINT}>
+                <button
+                  type="button"
+                  onClick={onToggleShowAllEyes}
+                  aria-pressed={!!showAllEyes}
+                  className="tree-tab-action-btn group"
+                  aria-label={showAllEyes ? 'Showing every visibility eye: click to show them only on hover' : 'Show every row’s visibility eye'}
                 >
-                  <VisibilityEyeIcon hidden={!showAllEyes} className="w-3.5 h-3.5" />
-                </span>
-              </button>
+                  {/* Colored here, not on the button: .tree-tab-action-btn's own color would win there. */}
+                  <span
+                    className={`flex ${
+                      showAllEyes ? activeIconColor : 'text-tree-action-icon'
+                    } group-hover:text-content-strong`}
+                  >
+                    <VisibilityEyeIcon hidden={!showAllEyes} className="w-3.5 h-3.5" />
+                  </span>
+                </button>
+              </ButtonHint>
             )}
 
             {/* Blueprint only: hide rows already placed in the layout, leaving what is still missing */}
             {onToggleShowUnplacedOnly && (
-              <button
-                type="button"
-                onClick={onToggleShowUnplacedOnly}
-                aria-pressed={!!showUnplacedOnly}
-                className="tree-tab-action-btn group"
-                title={showUnplacedOnly ? 'Showing only what is not placed yet: click to show everything' : 'Show only what is not placed in the layout yet'}
-              >
-                <span className={`flex ${showUnplacedOnly ? activeIconColor : 'text-tree-action-icon'} group-hover:text-content-strong`}>
-                  <CheckIcon className="w-3 h-3" />
-                </span>
-              </button>
+              <ButtonHint hint={UNPLACED_ONLY_HINT}>
+                <button
+                  type="button"
+                  onClick={onToggleShowUnplacedOnly}
+                  aria-pressed={!!showUnplacedOnly}
+                  className="tree-tab-action-btn group"
+                  aria-label={showUnplacedOnly ? 'Showing only what is not placed yet: click to show everything' : 'Show only what is not placed in the layout yet'}
+                >
+                  <span className={`flex ${showUnplacedOnly ? activeIconColor : 'text-tree-action-icon'} group-hover:text-content-strong`}>
+                    <CheckIcon className="w-3 h-3" />
+                  </span>
+                </button>
+              </ButtonHint>
             )}
 
             {activeToggleAll && (
-              <button
-                type="button"
-                onClick={activeToggleAll}
-                disabled={searchQuery.trim().length > 0}
-                className="tree-tab-action-btn tree-panel-disabled group disabled:pointer-events-none disabled:cursor-not-allowed"
-                title={
-                  searchQuery.trim().length > 0
-                    ? 'Tree expansion disabled during search'
-                    : activeIsExpanded
-                    ? 'Collapse all'
-                    : 'Expand all'
-                }
-              >
-                {activeIsExpanded ? (
-                  <FolderCollapseIcon className="w-3 h-3 text-tree-action-icon group-hover:text-content-strong" />
-                ) : (
-                  <FolderExpandIcon className="w-3 h-3 text-tree-action-icon group-hover:text-content-strong" />
-                )}
-              </button>
+              <ButtonHint hint={EXPAND_ALL_HINT}>
+                <button
+                  type="button"
+                  onClick={activeToggleAll}
+                  disabled={searchQuery.trim().length > 0}
+                  className="tree-tab-action-btn tree-panel-disabled group disabled:pointer-events-none"
+                  aria-label={
+                    searchQuery.trim().length > 0
+                      ? 'Tree expansion disabled during search'
+                      : activeIsExpanded
+                      ? 'Collapse all'
+                      : 'Expand all'
+                  }
+                >
+                  {activeIsExpanded ? (
+                    <FolderCollapseIcon className="w-3 h-3 text-tree-action-icon group-hover:text-content-strong" />
+                  ) : (
+                    <FolderExpandIcon className="w-3 h-3 text-tree-action-icon group-hover:text-content-strong" />
+                  )}
+                </button>
+              </ButtonHint>
             )}
           </div>
         )}

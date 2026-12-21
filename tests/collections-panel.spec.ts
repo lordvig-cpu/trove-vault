@@ -86,7 +86,7 @@ test('Collections flyout stays interactive beside the pinned Items panel and sup
   // one Escape closes the menu (a second would close the flyout itself)
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
-  const grip = flyout.getByTitle('Drag to dock panel');
+  const grip = flyout.locator('.tree-header-toolbar .tree-header-title');
   const rect = (await grip.boundingBox())!;
   await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
   await page.mouse.down();
