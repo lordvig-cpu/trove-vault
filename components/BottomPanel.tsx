@@ -4,7 +4,6 @@ import React from 'react';
 import {
   DockLeftPanelIcon,
   DockRightPanelIcon,
-  PanelSideIcon,
   DockBottomPanelIcon,
   ResetHeightIcon,
   PinFilledIcon,
@@ -16,7 +15,6 @@ import { useResizableHeight } from '@/hooks/useResizableHeight';
 import { useTabGapLine } from '@/hooks/useTabGapLine';
 import EmptyPanelDropZone from '@/components/EmptyPanelDropZone';
 import PanelContentTransition from '@/components/PanelContentTransition';
-import { HintGripIcon } from '@/components/icons/HintIcons';
 
 /** Height (px) the bottom panel opens at and resets to. */
 const DEFAULT_BOTTOM_PANEL_HEIGHT = 220;
@@ -173,7 +171,7 @@ export default function BottomPanel({
         }`}
       >
         <div className="tree-header-toolbar flex items-center justify-between gap-1 w-full shrink-0 select-none">
-          {/* Draggable Grip Handle & Title */}
+          {/* Title: the drag handle while something is docked */}
           <div
             onPointerDown={occupied ? onHandlePointerDown : undefined}
             className={`flex items-center gap-1.5 flex-1 min-w-0 py-0.5 ${
@@ -181,12 +179,6 @@ export default function BottomPanel({
             }`}
             title={occupied ? 'Drag to dock content' : undefined}
           >
-            {/* Only docked content can be dragged; an empty panel shows which panel it is instead */}
-            {occupied ? (
-              <HintGripIcon className="w-2 h-3 text-muted opacity-60" />
-            ) : (
-              <PanelSideIcon side="bottom" className="w-3.5 h-3.5 shrink-0 text-content-muted" />
-            )}
             <span className="tree-header-title text-xs font-bold uppercase tracking-wider px-0.5 truncate">
               {panelHeading}
             </span>

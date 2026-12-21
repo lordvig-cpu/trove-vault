@@ -62,31 +62,6 @@ export const DockRightPanelIcon = ({ className = '', isOpen }: { className?: str
   </svg>
 );
 
-/** PanelSideIcon: the dock icons above without their arrow, naming which panel this is rather than an action.
-    Leads the title of an empty panel, where the drag grip would be wrong (there is nothing to drag). */
-const PANEL_SIDE_LINES = {
-  left: { x1: 9, y1: 3, x2: 9, y2: 21 },
-  right: { x1: 15, y1: 3, x2: 15, y2: 21 },
-  bottom: { x1: 3, y1: 15, x2: 21, y2: 15 },
-};
-
-export const PanelSideIcon = ({ side, className = 'w-3.5 h-3.5' }: {
-  side: keyof typeof PANEL_SIDE_LINES;
-  className?: string;
-}) => (
-  <svg
-    className={className}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    aria-hidden="true"
-  >
-    <rect x="3" y="3" width="18" height="18" rx="2" />
-    <line {...PANEL_SIDE_LINES[side]} />
-  </svg>
-);
-
 /* Pin Icons */
 interface PinIconProps {
   className?: string;
