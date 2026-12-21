@@ -4,6 +4,8 @@ import { useUIPreferences } from '@/context/UIPreferencesContext';
 import { ChevronDownIcon } from '@/components/icons/PanelIcons';
 import { GearIcon } from '@/components/icons/TreeIcons';
 import { activeBtn } from '@/components/editorBarStyles';
+import HoverHint, { BUTTON_HINT_DELAY_MS } from '@/components/HoverHint';
+import { THEME_COLORS_HINT } from '@/components/footerHints';
 import { THEME_OPTIONS, normalizeTheme } from '@/types/theme';
 
 interface ThemeSelectorProps {
@@ -38,27 +40,28 @@ export default function ThemeSelector({ colorsOpen, onToggleColors }: ThemeSelec
         </select>
         <ChevronDownIcon className="theme-select-chevron pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-2.5 h-2.5" />
       </div>
-      <button
-        type="button"
-        onClick={onToggleColors}
-        aria-expanded={colorsOpen}
-        aria-label={colorsOpen ? 'Hide theme colors' : 'Show theme colors'}
-        title={colorsOpen ? 'Hide theme colors' : 'Show theme colors'}
-        className={[
-          'theme-gear-btn group/gear flex items-center justify-center w-6 h-6 shrink-0',
-          'rounded border border-transparent cursor-pointer transition-colors',
-          colorsOpen ? `tree-gear-trigger-pinned ${activeBtn}` : 'tree-gear-trigger',
-        ].join(' ')}
-      >
-        <GearIcon
-          isActive={colorsOpen}
+      <HoverHint hint={THEME_COLORS_HINT} interactive showDelayMs={BUTTON_HINT_DELAY_MS}>
+        <button
+          type="button"
+          onClick={onToggleColors}
+          aria-expanded={colorsOpen}
+          aria-label={colorsOpen ? 'Hide theme colors' : 'Show theme colors'}
           className={[
-            'w-[15px] h-[15px] transition-all duration-300 ease-out',
-            // Open (clicked): filled amber and rotated, like a pinned tree gear.
-            colorsOpen ? 'tree-gear-pinned rotate-90' : 'tree-gear-closed',
+            'theme-gear-btn group/gear flex items-center justify-center w-6 h-6 shrink-0',
+            'rounded border border-transparent cursor-pointer transition-colors',
+            colorsOpen ? `tree-gear-trigger-pinned ${activeBtn}` : 'tree-gear-trigger',
           ].join(' ')}
-        />
-      </button>
+        >
+          <GearIcon
+            isActive={colorsOpen}
+            className={[
+              'w-[15px] h-[15px] transition-all duration-300 ease-out',
+              // Open (clicked): filled amber and rotated, like a pinned tree gear.
+              colorsOpen ? 'tree-gear-pinned rotate-90' : 'tree-gear-closed',
+            ].join(' ')}
+          />
+        </button>
+      </HoverHint>
     </div>
   );
 }

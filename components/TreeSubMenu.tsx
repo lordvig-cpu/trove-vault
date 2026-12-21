@@ -9,7 +9,7 @@ import { ChevronDownIcon, PanelFolderTabSvg } from '@/components/icons/PanelIcon
 import { ActionIcon, HelpCircleIcon } from '@/components/icons/LayoutIcons';
 import { HintGripIcon } from '@/components/icons/HintIcons';
 import { SearchClearIcon } from '@/components/icons/TreeIcons';
-import HoverHint, { type HintContent } from '@/components/HoverHint';
+import HoverHint, { BUTTON_HINT_DELAY_MS, type HintContent } from '@/components/HoverHint';
 import { GroupHeading, GroupOption } from '@/components/editorBarControls';
 import { useUIPreferences } from '@/context/UIPreferencesContext';
 import { useTreePanel } from '@/context/TreePanelContext';
@@ -300,9 +300,6 @@ export interface MenuActionGroup {
 
 const isGroup = (entry: MenuAction | MenuActionGroup): entry is MenuActionGroup => 'items' in entry;
 
-/** How long the pointer rests on an action before its help (or a group's options) opens, so sweeping across the bar
-    stays quiet. */
-const ACTION_HINT_DELAY_MS = 500;
 /** How long a hover-opened group's options stay after the pointer leaves, to cross the gap to them. */
 const GROUP_CLOSE_DELAY_MS = 180;
 
@@ -352,7 +349,7 @@ function MenuActionGroupButton({ group }: { group: MenuActionGroup }) {
       className="inline-flex"
       onMouseEnter={() => {
         clearTimer();
-        if (!at) timer.current = window.setTimeout(open, ACTION_HINT_DELAY_MS);
+        if (!at) timer.current = window.setTimeout(open, BUTTON_HINT_DELAY_MS);
       }}
       onMouseLeave={() => {
         clearTimer();
@@ -390,7 +387,7 @@ function MenuActionGroupButton({ group }: { group: MenuActionGroup }) {
                 <HoverHint
                   key={item.id}
                   interactive
-                  showDelayMs={ACTION_HINT_DELAY_MS}
+                  showDelayMs={BUTTON_HINT_DELAY_MS}
                   placement="side"
                   wrapperClassName="flex flex-col"
                   hint={{ title: item.label, description: item.description, action: { icon: item.icon } }}
@@ -427,7 +424,7 @@ export function MenuActionBar({ actions }: { actions: (MenuAction | MenuActionGr
       <HoverHint
         key={entry.id}
         interactive
-        showDelayMs={ACTION_HINT_DELAY_MS}
+        showDelayMs={BUTTON_HINT_DELAY_MS}
         hint={{
           title: entry.label,
           description: entry.description,

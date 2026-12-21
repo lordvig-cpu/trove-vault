@@ -251,6 +251,9 @@ export function HintBubble({
   );
 }
 
+/** `showDelayMs` for a button's help: how long the pointer rests on it before the bubble opens, so sweeping across a
+    row of buttons stays quiet. */
+export const BUTTON_HINT_DELAY_MS = 500;
 const HIDE_DELAY_MS = 150; // long enough to cross the small gap between a `?` and its bubble
 
 /**
@@ -352,6 +355,8 @@ export default function HoverHint({
         }}
         onMouseLeave={leave}
         onFocus={(e) => {
+          // A click focuses a button too; only keyboard focus opens its help at once
+          if (interactive && !e.target.matches(':focus-visible')) return;
           cancelHide();
           show(e.currentTarget);
         }}

@@ -18,6 +18,15 @@ import {
 import { useUIPreferences } from '@/context/UIPreferencesContext';
 import ThemeColorsBar from '@/components/ThemeColorsBar';
 import ThemeSelector from '@/components/ThemeSelector';
+import HoverHint, { BUTTON_HINT_DELAY_MS } from '@/components/HoverHint';
+import {
+  ANIMATIONS_HINT,
+  BOTTOM_PANEL_HINT,
+  LEFT_PANEL_HINT,
+  RIGHT_PANEL_HINT,
+  SOUND_HINT,
+  THEME_HINT,
+} from '@/components/footerHints';
 import { THEME_OPTIONS, nextTheme, type ThemeMode } from '@/types/theme';
 
 const THEME_ICONS: Record<ThemeMode, typeof ThemeDefaultIcon> = {
@@ -97,7 +106,7 @@ export default function NavigationFooter({
     cycleTheme,
   } = useUIPreferences();
 
-  const themeButtonHint = `Theme: ${THEME_OPTIONS.find((option) => option.id === theme)?.label}. Switch to ${nextTheme(theme).label}`;
+  const themeButtonLabel = `Theme: ${THEME_OPTIONS.find((option) => option.id === theme)?.label}. Switch to ${nextTheme(theme).label}`;
 
   // The theme colors bar stays hidden until the gear beside the theme pulldown is clicked.
   const [showThemeColors, setShowThemeColors] = useState(false);
@@ -159,120 +168,128 @@ export default function NavigationFooter({
         <span className="ui-muted">|</span>
 
         {/* Animated UI Transitions Toggle Button */}
-        <button
-          type="button"
-          onClick={toggleAnimations}
-          className="nav-footer-icon-btn group relative"
-          title={animationsEnabled ? 'Disable UI Animations' : 'Enable UI Animations'}
-        >
-          <AnimationsOnIcon
-            className={[
-              'nav-toggle-icon',
-              animationsEnabled 
-                ? 'nav-toggle-icon-active' 
-                : 'nav-toggle-icon-hidden-left',
-            ].join(' ')}
-          />
-          <AnimationsOffIcon
-            className={[
-              'nav-toggle-icon',
-              !animationsEnabled 
-                ? 'nav-toggle-icon-active' 
-                : 'nav-toggle-icon-hidden-right',
-            ].join(' ')}
-          />
-        </button>
+        <HoverHint hint={ANIMATIONS_HINT} interactive showDelayMs={BUTTON_HINT_DELAY_MS}>
+          <button
+            type="button"
+            onClick={toggleAnimations}
+            aria-label={animationsEnabled ? 'Disable UI Animations' : 'Enable UI Animations'}
+            className="nav-footer-icon-btn group relative"
+          >
+            <AnimationsOnIcon
+              className={[
+                'nav-toggle-icon',
+                animationsEnabled 
+                  ? 'nav-toggle-icon-active' 
+                  : 'nav-toggle-icon-hidden-left',
+              ].join(' ')}
+            />
+            <AnimationsOffIcon
+              className={[
+                'nav-toggle-icon',
+                !animationsEnabled 
+                  ? 'nav-toggle-icon-active' 
+                  : 'nav-toggle-icon-hidden-right',
+              ].join(' ')}
+            />
+          </button>
+        </HoverHint>
 
         {/* Animated Ambient Audio & Sound FX Toggle */}
-        <button
-          type="button"
-          onClick={toggleAudio}
-          className="nav-footer-icon-btn group relative"
-          title={isAudioEnabled ? 'Mute Sound FX' : 'Enable Sound FX'}
-        >
-          <AudioOnIcon
-            className={[
-              'nav-toggle-icon',
-              isAudioEnabled 
-                ? 'nav-toggle-icon-active' 
-                : 'nav-toggle-icon-hidden-left',
-            ].join(' ')}
-          />
-          <AudioOffIcon
-            className={[
-              'nav-toggle-icon',
-              !isAudioEnabled 
-                ? 'nav-toggle-icon-active' 
-                : 'nav-toggle-icon-hidden-right',
-            ].join(' ')}
-          />
-        </button>
+        <HoverHint hint={SOUND_HINT} interactive showDelayMs={BUTTON_HINT_DELAY_MS}>
+          <button
+            type="button"
+            onClick={toggleAudio}
+            aria-label={isAudioEnabled ? 'Mute Sound FX' : 'Enable Sound FX'}
+            className="nav-footer-icon-btn group relative"
+          >
+            <AudioOnIcon
+              className={[
+                'nav-toggle-icon',
+                isAudioEnabled 
+                  ? 'nav-toggle-icon-active' 
+                  : 'nav-toggle-icon-hidden-left',
+              ].join(' ')}
+            />
+            <AudioOffIcon
+              className={[
+                'nav-toggle-icon',
+                !isAudioEnabled 
+                  ? 'nav-toggle-icon-active' 
+                  : 'nav-toggle-icon-hidden-right',
+              ].join(' ')}
+            />
+          </button>
+        </HoverHint>
 
         <span className="text-border-subtle">|</span>
 
         {/* Panel Dock Controls (VS Code Style) */}
         <div className="flex items-center gap-1.5">
           {/* Toggle Left Sidebar */}
-          <button
-            type="button"
-            onClick={onToggleLeftDock}
-            title={isLeftDockOpen ? 'Hide Primary Side Bar' : 'Show Primary Side Bar'}
-            aria-label="Toggle Left Panel"
-            className={`p-1.5 rounded-lg border transition cursor-pointer flex items-center justify-center ${
-              isLeftDockOpen ? 'nav-footer-dock-btn-open' : 'nav-footer-dock-btn-closed'
-            }`}
-          >
-            <DockLeftPanelIcon className="w-4 h-4" isOpen={isLeftDockOpen} />
-          </button>
+          <HoverHint hint={LEFT_PANEL_HINT} interactive showDelayMs={BUTTON_HINT_DELAY_MS}>
+            <button
+              type="button"
+              onClick={onToggleLeftDock}
+              aria-label="Toggle Left Panel"
+              className={`p-1.5 rounded-lg border transition cursor-pointer flex items-center justify-center ${
+                isLeftDockOpen ? 'nav-footer-dock-btn-open' : 'nav-footer-dock-btn-closed'
+              }`}
+            >
+              <DockLeftPanelIcon className="w-4 h-4" isOpen={isLeftDockOpen} />
+            </button>
+          </HoverHint>
 
           {/* Toggle Bottom Panel */}
-          <button
-            type="button"
-            onClick={effectiveToggleBottom}
-            title={effectiveBottomOpen ? 'Hide Bottom Panel' : 'Show Bottom Panel'}
-            aria-label={effectiveBottomOpen ? 'Hide Bottom Panel' : 'Show Bottom Panel'}
-            className={`p-1.5 rounded-lg border transition cursor-pointer flex items-center justify-center ${
-              effectiveBottomOpen ? 'nav-footer-dock-btn-open' : 'nav-footer-dock-btn-closed'
-            }`}
-          >
-            <DockBottomPanelIcon className="w-4 h-4" isOpen={effectiveBottomOpen} />
-          </button>
+          <HoverHint hint={BOTTOM_PANEL_HINT} interactive showDelayMs={BUTTON_HINT_DELAY_MS}>
+            <button
+              type="button"
+              onClick={effectiveToggleBottom}
+              aria-label={effectiveBottomOpen ? 'Hide Bottom Panel' : 'Show Bottom Panel'}
+              className={`p-1.5 rounded-lg border transition cursor-pointer flex items-center justify-center ${
+                effectiveBottomOpen ? 'nav-footer-dock-btn-open' : 'nav-footer-dock-btn-closed'
+              }`}
+            >
+              <DockBottomPanelIcon className="w-4 h-4" isOpen={effectiveBottomOpen} />
+            </button>
+          </HoverHint>
 
           {/* Toggle Right Sidebar */}
-          <button
-            type="button"
-            onClick={onToggleRightDock}
-            title={isRightDockOpen ? 'Hide Secondary Side Bar' : 'Show Secondary Side Bar'}
-            aria-label="Toggle Right Panel"
-            className={`p-1.5 rounded-lg border transition cursor-pointer flex items-center justify-center ${
-              isRightDockOpen ? 'nav-footer-dock-btn-open' : 'nav-footer-dock-btn-closed'
-            }`}
-          >
-            <DockRightPanelIcon className="w-4 h-4" isOpen={isRightDockOpen} />
-          </button>
+          <HoverHint hint={RIGHT_PANEL_HINT} interactive showDelayMs={BUTTON_HINT_DELAY_MS}>
+            <button
+              type="button"
+              onClick={onToggleRightDock}
+              aria-label="Toggle Right Panel"
+              className={`p-1.5 rounded-lg border transition cursor-pointer flex items-center justify-center ${
+                isRightDockOpen ? 'nav-footer-dock-btn-open' : 'nav-footer-dock-btn-closed'
+              }`}
+            >
+              <DockRightPanelIcon className="w-4 h-4" isOpen={isRightDockOpen} />
+            </button>
+          </HoverHint>
         </div>
 
         {/* Theme button: shows the current theme's icon, moves on to the next one */}
-        <button
-          type="button"
-          onClick={cycleTheme}
-          aria-label={themeButtonHint}
-          className={[
-            'nav-footer-icon-btn group relative',
-            'ui-muted ui-hover-primary',
-          ].join(' ')}
-          title={themeButtonHint}
-        >
-          {THEME_OPTIONS.map(({ id, mode }) => {
-            const Icon = THEME_ICONS[mode];
-            return (
-              <Icon
-                key={id}
-                className={`nav-theme-icon ui-hover-primary ${id === theme ? 'nav-theme-icon-active' : 'nav-theme-icon-hidden'}`}
-              />
-            );
-          })}
-        </button>
+        <HoverHint hint={THEME_HINT} interactive showDelayMs={BUTTON_HINT_DELAY_MS}>
+          <button
+            type="button"
+            onClick={cycleTheme}
+            aria-label={themeButtonLabel}
+            className={[
+              'nav-footer-icon-btn group relative',
+              'ui-muted ui-hover-primary',
+            ].join(' ')}
+          >
+            {THEME_OPTIONS.map(({ id, mode }) => {
+              const Icon = THEME_ICONS[mode];
+              return (
+                <Icon
+                  key={id}
+                  className={`nav-theme-icon ui-hover-primary ${id === theme ? 'nav-theme-icon-active' : 'nav-theme-icon-hidden'}`}
+                />
+              );
+            })}
+          </button>
+        </HoverHint>
       </div>
     </footer>
   );
