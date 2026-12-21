@@ -194,8 +194,9 @@
   pointer-events: none;
 }
 
-/* The bottom panel's header also has its own divider rule under the tab row; the gapped line replaces it. */
-.primary-side-panel-header[data-tab-gap] > .tree-header-divider {
+/* The bottom panel's header also has its own divider rule under the tab row; the gapped line replaces it.
+   A side panel's rule sits under its title bar, well above the tabs, so it stays. */
+.bottom-side-panel .primary-side-panel-header[data-tab-gap] > .tree-header-divider {
   visibility: hidden;
 }
 

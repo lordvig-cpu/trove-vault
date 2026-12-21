@@ -328,6 +328,11 @@
   color: var(--text-secondary);
 }
 
+/* The rule under a panel's title bar: the bright edge at full strength */
+[data-theme='theme-oklch-horizon'] .tree-header-divider {
+  border-top-color: var(--hz-edge);
+}
+
 /* The search box's idle text and icons are quieter than the panel's own. */
 [data-theme='theme-oklch-horizon'] .tree-search-shell {
   --hz-search-ink: color-mix(in oklab, var(--oklch-blue) 78%, var(--text-fixed-white));
