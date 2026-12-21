@@ -4,7 +4,7 @@ import React from 'react';
    Navigation Header & Footer Icons (Theme, Audio/Media, Texture Filters)
    ========================================================================== */
 
-/* Theme button icons, one per theme mode. Dark: a filled frame */
+/* Theme button icons, one per theme mode. Dark: an empty frame (it reads as unlit) */
 export const ThemeDarkIcon = ({ className = '' }: { className?: string }) => (
   <svg
     className={`origin-center transition-transform duration-200 ease-out group-hover:scale-115 ${className}`}
@@ -15,7 +15,7 @@ export const ThemeDarkIcon = ({ className = '' }: { className?: string }) => (
     aria-hidden="true"
   >
     <rect x="4" y="4" width="16" height="16" rx="3" />
-    <rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor" stroke="none" />
+    <rect x="7" y="7" width="10" height="10" rx="1" strokeOpacity=".55" />
   </svg>
 );
 
@@ -35,7 +35,7 @@ export const ThemeDefaultIcon = ({ className = '' }: { className?: string }) => 
   </svg>
 );
 
-/* Light: an empty frame */
+/* Light: a filled frame */
 export const ThemeLightIcon = ({ className = '' }: { className?: string }) => (
   <svg
     className={`origin-center transition-transform duration-200 ease-out group-hover:scale-115 ${className}`}
@@ -46,7 +46,7 @@ export const ThemeLightIcon = ({ className = '' }: { className?: string }) => (
     aria-hidden="true"
   >
     <rect x="4" y="4" width="16" height="16" rx="3" />
-    <rect x="7" y="7" width="10" height="10" rx="1" strokeOpacity=".55" />
+    <rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor" stroke="none" />
   </svg>
 );
 
