@@ -7,19 +7,25 @@ import { useTreeActions } from '@/context/TreeActionsContext';
 import { useTreeActionMenu } from '@/hooks/useTreeActionMenu';
 import { ActionIcon } from '@/components/icons/LayoutIcons';
 import TreeSubMenu, { MenuActionBar } from '@/components/TreeSubMenu';
-import type { HintContent } from '@/components/HoverHint';
+import { HintRef, type HintContent } from '@/components/HoverHint';
 import { FixedNameProperties, NameProperties } from '@/components/TreeMenuProperties';
 import { InboxIcon } from '@/components/icons/GlyphIcons';
 import { FileIcon, FolderIcon } from '@/components/icons/ContentIcons';
 import { GearIcon } from '@/components/icons/TreeIcons';
-import { TrashCanIcon } from '@/components/icons/PanelIcons';
+import { EditTemplateIcon, TrashCanIcon } from '@/components/icons/PanelIcons';
 
 // Both kinds show their actions as an action bar (MenuActionBar) over their Properties. A real collection's name can be
 // edited; a category is virtual, made from a template, so its name is the template's and only shown.
 
 const CATEGORY_NAME_HINT: HintContent = {
   title: 'Category name',
-  description: 'Categories are defined by the Item Template and cannot be changed here.',
+  description: (
+    <>
+      Categories are defined by the Item Template and cannot be changed here. Use the{' '}
+      <HintRef icon={<EditTemplateIcon />}>Edit Item Template</HintRef> function instead to change the Item Template
+      name.
+    </>
+  ),
 };
 const UNCATEGORIZED_NAME_HINT: HintContent = {
   title: 'Category name',
@@ -84,7 +90,7 @@ export default function TreeCollectionActionMenu({
                       id: 'edit-template',
                       label: 'Edit item template',
                       caption: 'Manage attributes & schema',
-                      Icon: GearIcon,
+                      Icon: EditTemplateIcon,
                       onClick: () => {
                         onEditTemplate?.(Math.abs(collection.id));
                         menu.closeMenu();

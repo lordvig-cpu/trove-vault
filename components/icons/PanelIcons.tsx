@@ -296,6 +296,25 @@ export const TemplatesTabIcon = ({ className = 'w-3.5 h-3.5' }: { className?: st
   </svg>
 );
 
+/** EditTemplateIcon: the Templates tab's page layout with a pencil in place of its last block, for opening a template
+    in the editor. */
+export const EditTemplateIcon = ({ className = 'w-3.5 h-3.5' }: { className?: string }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="3" y="3" width="18" height="5.5" rx="1.5" />
+    <rect x="3" y="12" width="5.5" height="9" rx="1.5" />
+    <path d="M12 21h2.8l6.3-6.3a2 2 0 0 0-2.8-2.8L12 18.2V21Z" />
+  </svg>
+);
+
 /** LayoutTabIcon: three boxes (header + two footer columns) linked by connector lines, for the
     template editor's Layout tab (the container tree). */
 export const LayoutTabIcon = ({ className = 'w-3.5 h-3.5' }: { className?: string }) => (

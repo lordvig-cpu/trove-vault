@@ -9,8 +9,7 @@ import TreeSubMenu, { MenuActionBar } from '@/components/TreeSubMenu';
 import { NameProperties } from '@/components/TreeMenuProperties';
 import { PackageIcon } from '@/components/icons/GlyphIcons';
 import { FileIcon } from '@/components/icons/ContentIcons';
-import { GearIcon } from '@/components/icons/TreeIcons';
-import { TrashCanIcon } from '@/components/icons/PanelIcons';
+import { EditTemplateIcon, TrashCanIcon } from '@/components/icons/PanelIcons';
 
 interface TreeTemplateActionMenuProps {
   template: CollectionRecord;
@@ -67,7 +66,7 @@ export default function TreeTemplateActionMenu({
                     id: 'edit-template',
                     label: 'Edit template',
                     caption: 'Configure blueprint & fields schema',
-                    Icon: GearIcon,
+                    Icon: EditTemplateIcon,
                     onClick: () => {
                       onEditTemplate(rawTemplateId);
                       menu.closeMenu();
