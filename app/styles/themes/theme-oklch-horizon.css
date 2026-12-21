@@ -201,12 +201,13 @@
 }
 
 /* ==========================================================================
-   PAPER: the white sheet in a content card, and the inside of every flyout.
-   Both re-point the color roles their contents use, so the controls themselves need no rules of their own.
+   PAPER: the white sheet in a content card, the sheet a template layout is drawn on (the item view and the
+   editor's Preview), and the inside of every flyout.
+   All re-point the color roles their contents use, so the controls themselves need no rules of their own.
    The roles are aliases resolved on the root, so each one used inside has to be restated here.
    A flyout's title, action band and Revert / Save bar are outside this scope and stay dark.
    ========================================================================== */
-[data-theme='theme-oklch-horizon'] :is(.content-paper, .menuShellBody .childrenContainer) {
+[data-theme='theme-oklch-horizon'] :is(.content-paper, .layout-sheet, .menuShellBody .childrenContainer) {
   color-scheme: light;
   color: var(--hz-ink-soft);
 
@@ -250,6 +251,8 @@
   --primary-border-strong: var(--hz-paper-line);
   --primary-border-input-hover: var(--hz-edge);
 
+  --content-card-bg: var(--hz-paper-hi);
+  --content-card-border: var(--hz-paper-line);
   --content-border-subtle: var(--hz-paper-line);
   --content-border-strong: var(--hz-edge);
   --content-pill-bg: var(--hz-paper-hi);
@@ -297,7 +300,8 @@
   --editor-surface: var(--text-fixed-white);
   --editor-swatch-border: var(--hz-paper-line);
 
-  /* Red that holds on white */
+  /* Green and red that hold on white */
+  --tmpl-alert-success-text: oklch(from var(--status-ok) 0.48 0.12 h);
   --danger-vivid: oklch(from var(--status-danger) 0.55 c h);
   --tree-menu-danger-text: oklch(from var(--status-danger) 0.5 0.19 h);
   --content-btn-danger-text: oklch(from var(--status-danger) 0.5 0.19 h);
@@ -379,6 +383,16 @@
   border-bottom: 1px solid var(--hz-paper-line);
   border-radius: 0.5rem 0.5rem 0 0;
   background: var(--text-fixed-white);
+}
+
+/* A template layout's sheet and its steel frame. Both are shadows, not padding or a border, so the layout keeps
+   exactly the width it has in every other theme (row stacking and percentage widths depend on it). */
+[data-theme='theme-oklch-horizon'] .layout-sheet {
+  /* The default color of a shadow set in Appearance */
+  --pole-shade: var(--hz-ink-faint);
+  border-radius: 0.25rem;
+  background: var(--hz-paper);
+  box-shadow: 0 0 0 0.5rem var(--hz-paper), 0 0 0 0.75rem var(--hz-frame), 0 0 0 calc(0.75rem + 1px) var(--hz-line-strong);
 }
 
 /* Primary buttons are the amber, with navy text. */

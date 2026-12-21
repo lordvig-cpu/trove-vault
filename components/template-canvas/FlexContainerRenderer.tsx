@@ -332,6 +332,9 @@ export default function FlexContainerRenderer({
       } ${
         isRoot ? 'flex-1 flex flex-col min-h-0 w-full' : 'flex flex-col'
       } ${
+        // Unstyled unless a theme draws a sheet behind the finished layout (Cobalt Horizon's white paper).
+        isRoot && canvasMode === 'preview' ? 'layout-sheet' : ''
+      } ${
         canvasMode === 'preview'
           ? isCard
             ? 'rounded-2xl bg-[var(--content-card-bg)] border border-[var(--content-card-border)] shadow-md backdrop-blur-sm'

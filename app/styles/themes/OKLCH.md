@@ -149,10 +149,11 @@ Panels, flyout heads and toolbars are their seed mixed 70-86% into the fixed dar
 Defaults: `#02182D`, `#153C5B`, `#70A6CE`, `#34668B`, `#F7AD3A`. Surfaces are mixes of the seeds themselves, never of
 a fixed near-black like `--ember-base`, which is why the same seeds come out much darker in EmberSteel.
 
-The white areas are one scope, `:is(.content-paper, .menuShellBody .childrenContainer)`, which re-points the color
+The white areas are one scope, `:is(.content-paper, .layout-sheet, .menuShellBody .childrenContainer)`, which re-points the color
 roles used inside it to navy ink on white. If a control inside a flyout or a `.content-paper` shows light text on
 white in this theme, the role it uses is missing from that block: add it there, not as a rule for the control.
-`.content-paper` is an unstyled wrapper in every other theme.
+`.content-paper` (a wrapper in `ItemDetailView`) and `.layout-sheet` (a template layout's root in the item view and the
+editor's Preview; the edit canvas stays dark) are unstyled in every other theme.
 
 ### Five colors in Sunset Tide
 
