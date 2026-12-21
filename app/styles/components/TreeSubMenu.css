@@ -555,6 +555,12 @@
   margin: 0.75rem 0.25rem 0.55rem;
 }
 
+/* A bubble that opens with a heading has that heading's top margin (0.75rem) under its title bar, so it gets the
+   same space below its last line. One that opens with text has no extra space at either end. */
+.hoverHint .innerContent:has(> .childrenContainer > .properties-section-heading:first-child) {
+  padding-bottom: 0.75rem;
+}
+
 .hoverHint .properties-section-heading hr,
 .hoverHint .properties-section-heading h3::after {
   border-top-color: color-mix(in oklab, var(--primary-accent) 45%, transparent);
