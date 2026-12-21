@@ -15,6 +15,7 @@ import { useResizableHeight } from '@/hooks/useResizableHeight';
 import { useTabGapLine } from '@/hooks/useTabGapLine';
 import EmptyPanelDropZone from '@/components/EmptyPanelDropZone';
 import PanelContentTransition from '@/components/PanelContentTransition';
+import { HintGripIcon } from '@/components/icons/HintIcons';
 
 /** Height (px) the bottom panel opens at and resets to. */
 const DEFAULT_BOTTOM_PANEL_HEIGHT = 220;
@@ -171,7 +172,7 @@ export default function BottomPanel({
         }`}
       >
         <div className="tree-header-toolbar flex items-center justify-between gap-1 w-full shrink-0 select-none">
-          {/* Title: the drag handle while something is docked */}
+          {/* Drag Grip & Title: the drag handle while something is docked */}
           <div
             onPointerDown={occupied ? onHandlePointerDown : undefined}
             className={`flex items-center gap-1.5 flex-1 min-w-0 py-0.5 ${
@@ -179,6 +180,8 @@ export default function BottomPanel({
             }`}
             title={occupied ? 'Drag to dock content' : undefined}
           >
+            {/* Only docked content can be dragged, so an empty panel has no grip */}
+            {occupied && <HintGripIcon className="w-2 h-3 text-muted opacity-60" />}
             <span className="tree-header-title text-xs font-bold uppercase tracking-wider px-0.5 truncate">
               {panelHeading}
             </span>

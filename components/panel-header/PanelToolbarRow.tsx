@@ -9,6 +9,7 @@ import {
 } from '@/components/icons/PanelIcons';
 import { PrimarySidebarPosition } from '@/types/layout';
 import { CloseIcon } from '@/components/icons/PanelIcons';
+import { HintGripIcon } from '@/components/icons/HintIcons';
 
 interface PanelToolbarRowProps {
   hasDockedContent: boolean;
@@ -27,7 +28,7 @@ interface PanelToolbarRowProps {
   onHandlePointerDown?: (e: React.PointerEvent) => void;
 }
 
-/** The panel header's top row: title (drag it to move docked content) and the dock/move/pin/close controls. */
+/** The panel header's top row: drag grip (only while something is docked), title, and the dock/move/pin/close controls. */
 export default function PanelToolbarRow({
   hasDockedContent,
   title,
@@ -46,7 +47,7 @@ export default function PanelToolbarRow({
 }: PanelToolbarRowProps) {
   return (
     <div className="tree-header-toolbar flex items-center justify-between gap-1 w-full shrink-0 select-none">
-      {/* Title: the drag handle while something is docked */}
+      {/* Drag Grip & Title: the drag handle while something is docked */}
       <div
         onPointerDown={hasDockedContent ? onHandlePointerDown : undefined}
         className={`flex items-center gap-1.5 flex-1 min-w-0 py-0.5 ${
@@ -54,6 +55,8 @@ export default function PanelToolbarRow({
         }`}
         title={hasDockedContent ? 'Drag to dock panel' : undefined}
       >
+        {/* Only docked content can be dragged, so an empty panel has no grip */}
+        {hasDockedContent && <HintGripIcon className="w-2 h-3 text-muted opacity-60" />}
         <span className="tree-header-title text-xs font-bold uppercase tracking-wider px-0.5 truncate">
           {title || (variant === 'sidebar' ? 'PRIMARY SIDE PANEL' : 'ITEMS')}
         </span>
