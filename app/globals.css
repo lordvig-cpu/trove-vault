@@ -8,6 +8,7 @@
 @import "./styles/themes/theme-semantic.css";
 @import "./styles/themes/theme-oklch-embersteel.css";
 @import "./styles/themes/theme-oklch-aquaglass.css";
+@import "./styles/themes/theme-oklch-horizon.css";
 
 /* 2. Functional Component Stylesheets */
 @import "./styles/components/TreePrimitives.css";

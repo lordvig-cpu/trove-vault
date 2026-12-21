@@ -81,7 +81,7 @@ Known exceptions: `lib/color.ts` default seeds and `PICKER_START` in `TemplateAp
 
 ## Themes and the Background seed
 
-The footer pulldown offers three themes: Embersteel [Dark], Aquaglass [Light] and Sunset Tide [Dark]. A gear beside it shows and hides the five color pickers.
+The footer pulldown offers four themes: Embersteel [Dark], Aquaglass [Light], Sunset Tide [Dark] and Cobalt Horizon [Dark]. A gear beside it shows and hides the five color pickers.
 
 
 
@@ -93,11 +93,13 @@ The footer pulldown offers three themes: Embersteel [Dark], Aquaglass [Light] an
 - **Sunset Tide** is the original blue/orange dark theme: just the shared recipe on the seeds in
   `theme-oklch-dark.css`, with none of the files above loaded. Kept for now; it may be removed once Dark and
   Light are settled.
+- **Cobalt Horizon** (`theme-oklch-horizon.css`): a cobalt-blue dark workspace whose content sits on white
+  "paper" (see below).
 
-Both new themes reuse the shared recipe (`theme-oklch.css`) and re-state the chrome in their own file.
+These themes reuse the shared recipe (`theme-oklch.css`) and re-state the chrome in their own file.
 `DEFAULT_SEEDS` in `OklchSeedControls.tsx` mirrors every theme's default seeds for the picker display and
 must be kept in step with the CSS. Each theme saves its own seeds (`uc_oklch_*` for Sunset Tide,
-`uc_oklch_*_embersteel` for Dark, `uc_oklch_*_embersteel_light` for Light).
+`uc_oklch_*_embersteel` for Dark, `uc_oklch_*_embersteel_light` for Light, `uc_oklch_*_horizon` for Cobalt Horizon).
 
 `--oklch-bg` is optional in Sunset Tide: unset, the calibrated canvas samples (`--oklch-blue-10-15-24`,
 `--oklch-blue-8-12-20`) fall back to their blue-derived expressions (`scripts/generate-oklch-theme.mjs`
@@ -133,6 +135,24 @@ variable contract EmberSteel uses.
 | Secondary Accent | `--oklch-yellow` | default text, edges and selected states inside menus/toolbars |
 
 Panels, flyout heads and toolbars are their seed mixed 70-86% into the fixed dark `--ember-base`, so they sit just under the seed; the canvas, flyout bodies, inset wells and selected row are the seed itself. These roles were remapped to match the design mockup (sampled pixel values).
+
+### Cobalt Horizon (Dark): five colors and the paper
+
+| Picker | Seed | Drives |
+| --- | --- | --- |
+| Background | `--oklch-bg` | canvas, inset wells, badges |
+| Primary | `--oklch-primary` | side/bottom panels, header/footer bars, cards; the ink on the paper (deepened) |
+| Primary Accent | `--oklch-blue` | edges and rules, muted text; a trace of it tints the paper |
+| Secondary | `--oklch-secondary` | flyout heads, toolbars, the frame around a white sheet, the selected row |
+| Secondary Accent | `--oklch-yellow` | tabs, badges, icons, primary buttons |
+
+Defaults: `#02182D`, `#153C5B`, `#70A6CE`, `#34668B`, `#F7AD3A`. Surfaces are mixes of the seeds themselves, never of
+a fixed near-black like `--ember-base`, which is why the same seeds come out much darker in EmberSteel.
+
+The white areas are one scope, `:is(.content-paper, .menuShellBody .childrenContainer)`, which re-points the color
+roles used inside it to navy ink on white. If a control inside a flyout or a `.content-paper` shows light text on
+white in this theme, the role it uses is missing from that block: add it there, not as a rule for the control.
+`.content-paper` is an unstyled wrapper in every other theme.
 
 ### Five colors in Sunset Tide
 

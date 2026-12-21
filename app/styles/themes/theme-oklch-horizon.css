@@ -1,0 +1,484 @@
+/* Cobalt Horizon: a cobalt-blue dark workspace whose content sits on white "paper", after the design mockup.
+   It reuses the shared OKLCH recipe (theme-oklch.css) with its dark role coefficients, then re-states the chrome.
+
+   Five colors (the footer's pickers override them at runtime):
+     --oklch-bg        Background        the darkest: canvas, inset wells, badges
+     --oklch-primary   Primary           panels, bars and cards
+     --oklch-blue      Primary Accent    edges, rules, muted ink; a trace of it tints the paper
+     --oklch-secondary Secondary         raised steel: flyout heads, toolbars, card frames, selected row
+     --oklch-yellow    Secondary Accent  tabs, badges, icons, primary buttons
+   Unlike EmberSteel, nothing is mixed toward a fixed near-black: every surface is a mix of the seeds themselves,
+   so what is picked is what shows. Keep the seeds in step with DEFAULT_SEEDS in components/OklchSeedControls.tsx.
+
+   Theme files load before the component stylesheets, so a scoped rule here must be more specific than the
+   component rule it replaces, not just as specific. */
+[data-theme='theme-oklch-horizon'] {
+  --oklch-bg: rgba(2, 24, 45, 1);
+  --oklch-primary: rgba(21, 60, 91, 1);
+  --oklch-blue: rgba(112, 166, 206, 1);
+  --oklch-secondary: rgba(52, 102, 139, 1);
+  --oklch-yellow: rgba(247, 173, 58, 1);
+
+  /* Dark surfaces */
+  --hz-panel: color-mix(in oklab, var(--oklch-primary) 45%, var(--oklch-bg));
+  --hz-well: color-mix(in oklab, var(--oklch-primary) 18%, var(--oklch-bg));
+  --hz-card: color-mix(in oklab, var(--oklch-primary) 75%, var(--oklch-bg));
+  --hz-frame: color-mix(in oklab, var(--oklch-secondary) 28%, var(--oklch-primary));
+  --hz-steel: color-mix(in oklab, var(--oklch-secondary) 65%, var(--oklch-primary));
+  /* Edges: the accent, a little more vivid, for the bright outlines; quieter mixes for the rest. */
+  --hz-edge: oklch(from var(--oklch-blue) calc(l - 0.05) calc(c * 1.35) h);
+  --hz-line: color-mix(in oklab, var(--oklch-blue) 30%, var(--oklch-primary));
+  --hz-line-strong: color-mix(in oklab, var(--hz-edge) 65%, var(--oklch-primary));
+  --hz-amber-edge: color-mix(in oklab, var(--oklch-yellow) 55%, var(--oklch-bg));
+  --hz-none: linear-gradient(transparent, transparent);
+
+  /* Paper: white with a trace of the accent, and the navy ink that goes on it. */
+  --hz-paper-hi: color-mix(in oklab, var(--oklch-blue) 4%, var(--text-fixed-white));
+  --hz-paper: color-mix(in oklab, var(--oklch-blue) 14%, var(--text-fixed-white));
+  --hz-paper-lo: color-mix(in oklab, var(--oklch-blue) 28%, var(--text-fixed-white));
+  --hz-paper-line: color-mix(in oklab, var(--oklch-blue) 50%, var(--text-fixed-white));
+  --hz-paper-shadow: color-mix(in oklab, var(--oklch-primary) 28%, transparent);
+  --hz-ink: oklch(from var(--oklch-primary) 0.24 0.05 h);
+  --hz-ink-soft: oklch(from var(--oklch-primary) 0.36 0.055 h);
+  --hz-ink-faint: oklch(from var(--oklch-primary) 0.45 0.055 h);
+  --hz-ink-blue: oklch(from var(--oklch-blue) 0.46 0.11 h);
+  --hz-ink-amber: oklch(from var(--oklch-yellow) 0.52 0.125 calc(h - 12));
+
+  /* Ink on the dark surfaces */
+  --text-primary: color-mix(in oklab, var(--oklch-blue) 6%, var(--text-fixed-white));
+  --text-secondary: color-mix(in oklab, var(--oklch-blue) 28%, var(--text-fixed-white));
+  --text-muted: color-mix(in oklab, var(--oklch-blue) 52%, var(--text-fixed-white));
+  /* Menu and toolbar text is white here; amber is left to icons and selected states. */
+  --menu-ink: var(--text-fixed-white);
+  --menu-ink-soft: color-mix(in oklab, var(--oklch-blue) 34%, var(--text-fixed-white));
+
+  /* Destructive ink: the recipe rotates it from the accent, which lands on a dull pink for this seed. */
+  --content-btn-danger-bg: color-mix(in oklab, var(--danger-vivid) 22%, var(--oklch-bg));
+  --content-btn-danger-hover: color-mix(in oklab, var(--danger-vivid) 38%, var(--oklch-bg));
+  --content-btn-danger-border: color-mix(in oklab, var(--danger-vivid) 60%, var(--oklch-bg));
+  --content-btn-danger-text: var(--status-danger-tint);
+  --tree-menu-danger-text: var(--status-danger-soft);
+  --tree-menu-danger-icon: var(--status-danger-soft);
+  --tree-menu-danger-subtext: var(--status-danger-soft);
+  --tree-menu-danger-hover-text: var(--status-danger-tint);
+  --tree-menu-danger-hover-subtext: var(--status-danger-tint);
+  --nav-header-status-dot: var(--status-ok);
+  --nav-footer-status-dot: var(--status-ok);
+
+  /* Canvas: Background, lifting into Primary toward the lower right; barely any grid or watermark. */
+  --canvas-bg-primary: var(--oklch-bg);
+  --studio-grid-bg: var(--oklch-bg);
+  --studio-grid-line: color-mix(in oklab, var(--oklch-primary) 22%, transparent);
+  --studio-grid-glow-top-left-core: color-mix(in oklab, var(--oklch-primary) 30%, transparent);
+  --studio-grid-glow-top-left-edge: color-mix(in oklab, var(--oklch-primary) 10%, transparent);
+  --studio-grid-glow-bottom-right-core: color-mix(in oklab, var(--oklch-primary) 45%, transparent);
+  --studio-grid-glow-bottom-right-edge: color-mix(in oklab, var(--oklch-primary) 18%, transparent);
+  --studio-grid-glow-bottom-right-blue-core: color-mix(in oklab, var(--oklch-primary) 40%, transparent);
+  --studio-grid-glow-bottom-right-blue-edge: color-mix(in oklab, var(--oklch-primary) 14%, transparent);
+  --studio-grid-vignette: transparent;
+  --watermark-logo-opacity: 0.06;
+  --content-overlay-brightness-dim: 0.8;
+
+  /* Header and footer bars */
+  --nav-header-background: linear-gradient(180deg,
+    color-mix(in oklab, var(--oklch-primary) 85%, var(--oklch-bg)),
+    color-mix(in oklab, var(--oklch-primary) 18%, var(--oklch-bg)));
+  --nav-header-shadow: 0 1px 0 var(--shadow-black-50);
+  --nav-header-flare-bg: var(--hz-none);
+  --nav-header-texture-bg: var(--hz-none);
+  --nav-header-tab-bg-active: linear-gradient(180deg,
+    color-mix(in oklab, var(--oklch-bg) 55%, var(--pole-shade)) 35%,
+    color-mix(in oklab, var(--oklch-yellow) 24%, var(--oklch-bg)));
+  --nav-header-tab-shadow: none;
+  --nav-footer-background: linear-gradient(0deg, var(--hz-panel), var(--hz-panel));
+  --nav-footer-shadow: 0 -1px 0 var(--shadow-black-50);
+  --nav-footer-flare-bg: var(--hz-none);
+  --nav-footer-texture-bg: var(--hz-none);
+
+  /* Side and bottom panels: solid, so the white paper never shows through them. */
+  --panel-surface-bg: var(--hz-panel);
+  --card-surface-hover: var(--hz-frame);
+  --popover-surface-bg: var(--hz-well);
+  --panel-border-subtle: var(--hz-line);
+  --panel-border-strong: var(--hz-line-strong);
+  --tree-panel-bg: var(--hz-panel);
+  --tree-panel-border: var(--hz-line);
+  --tree-panel-flare-bg: var(--hz-none);
+  --tree-panel-texture-bg: var(--hz-none);
+  --right-panel-bg: var(--hz-panel);
+  --right-panel-border: var(--hz-line);
+  --right-panel-flare-bg: var(--hz-none);
+  --right-panel-texture-bg: var(--hz-none);
+
+  /* Panel tabs: steel with the amber outline when active */
+  --tree-tab-active-top: var(--oklch-secondary);
+  --tree-tab-active-mid: var(--hz-frame);
+  --tree-tab-bg-active: var(--hz-frame);
+  --tree-tab-active-bottom: var(--hz-panel);
+  --tree-tab-bg-idle: var(--hz-well);
+  --tree-tab-bg-hover: var(--hz-card);
+  --tree-tab-border-idle: var(--hz-line);
+  --tree-tab-border-hover: var(--hz-line-strong);
+  --tree-tab-text-idle: var(--text-muted);
+  --tree-tab-text-hover: var(--text-primary);
+
+  /* Tree rows, category cards and count badges */
+  --tree-item-text: var(--text-secondary);
+  --tree-item-text-hover: var(--text-primary);
+  --tree-muted: var(--text-secondary);
+  --tree-title-text: var(--text-muted);
+  --tree-action-icon: var(--text-secondary);
+  --tree-action-icon-hover: var(--text-fixed-white);
+  --tree-branch: var(--hz-line);
+  --tree-item-hover-bg: color-mix(in oklab, var(--oklch-secondary) 45%, transparent);
+  --tree-item-active-bg: color-mix(in oklab, var(--oklch-yellow) 10%, transparent);
+  --tree-item-active-border: var(--hz-amber-edge);
+  --tree-category-card-bg: linear-gradient(180deg, var(--oklch-primary), var(--hz-card));
+  --tree-category-card-border: var(--hz-line);
+  --tree-category-card-shadow: inset 0 1px 0 var(--highlight-white-10), 0 1px 3px var(--shadow-black-35);
+  --tree-category-card-hover-bg: linear-gradient(180deg, var(--hz-steel), var(--hz-frame));
+  --tree-category-card-hover-border: var(--hz-line-strong);
+  --tree-category-badge-bg: color-mix(in oklab, var(--oklch-bg) 60%, var(--pole-shade));
+  --tree-category-badge-border: var(--hz-amber-edge);
+  --tree-category-badge-text: var(--oklch-yellow);
+  --tree-search-input-bg: var(--hz-well);
+  --tree-search-input-border: var(--hz-line-strong);
+  --tree-search-placeholder: var(--text-secondary);
+  --tmpl-item-selected-bg: color-mix(in oklab, var(--oklch-yellow) 12%, var(--hz-panel));
+  --tmpl-item-selected-border: var(--hz-amber-edge);
+
+  /* Main content cards (the white sheet inside them is .content-paper, below) */
+  --content-card-bg: var(--hz-card);
+  --content-card-border: var(--hz-line-strong);
+  --content-card-shadow: 0 10px 24px -6px var(--shadow-black-50);
+  --content-border-subtle: var(--hz-line-strong);
+  --content-border-strong: var(--hz-edge);
+  --content-pill-bg: var(--hz-well);
+  --content-pill-border: var(--hz-line);
+  --content-pill-hover-bg: var(--hz-frame);
+
+  /* Flyouts, toolbars and their drop-downs: steel heads with a bright blue edge and no amber wash */
+  --flyout-glow-top: 0%;
+  --flyout-glow-outer: 0%;
+  --tree-menu-shell-bg: var(--oklch-primary);
+  --tree-menu-shell-border: var(--hz-edge);
+  --tree-menu-header-bg: var(--hz-none);
+  --tree-menu-header-border: var(--hz-line);
+  --tree-menu-header-title: var(--text-fixed-white);
+  --tree-menu-divider: var(--hz-line);
+  --tree-menu-form-bg: var(--hz-panel);
+  --tree-menu-input-bg: var(--hz-well);
+  --tree-menu-item-hover-text: var(--text-fixed-white);
+  --tree-menu-item-hover-subtext: var(--text-secondary);
+  --flyout-shell-border: var(--hz-edge);
+  --flyout-shell-glow: 0 0 14px color-mix(in oklab, var(--hz-edge) 28%, transparent), 0 14px 30px var(--shadow-black-50);
+  --flyout-head-top: var(--hz-steel);
+  --flyout-head-bottom: var(--hz-frame);
+  --flyout-tab-band: var(--hz-panel);
+  --flyout-body-top: var(--hz-paper);
+  --flyout-body-bottom: var(--hz-paper-lo);
+  --flyout-card-border: var(--hz-line);
+  --flyout-card-glow: transparent;
+  --flyout-card-glow-fade: transparent;
+  --flyout-card-base: var(--hz-card);
+  --flyout-tile-bg: var(--hz-steel);
+  --flyout-tile-border: var(--hz-line-strong);
+  --flyout-divider: var(--hz-line);
+  --flyout-title: var(--text-fixed-white);
+  --flyout-heading: var(--text-fixed-white);
+  --flyout-selected: var(--oklch-yellow);
+  --flyout-tab-active-top: color-mix(in oklab, var(--oklch-yellow) 30%, var(--hz-panel));
+  --flyout-tab-active-bottom: color-mix(in oklab, var(--oklch-yellow) 18%, var(--hz-panel));
+}
+
+/* ==========================================================================
+   PAPER: the white sheet in a content card, and the inside of every flyout.
+   Both re-point the color roles their contents use, so the controls themselves need no rules of their own.
+   The roles are aliases resolved on the root, so each one used inside has to be restated here.
+   A flyout's title, action band and Revert / Save bar are outside this scope and stay dark.
+   ========================================================================== */
+[data-theme='theme-oklch-horizon'] :is(.content-paper, .menuShellBody .childrenContainer) {
+  color-scheme: light;
+  color: var(--hz-ink-soft);
+
+  --pole-surface: var(--text-fixed-white);
+  --pole-shade: var(--hz-paper-line);
+  --pole-glint: var(--hz-ink);
+  --shadow-black-25: transparent;
+  --shadow-black-35: transparent;
+  --shadow-black-50: transparent;
+
+  --menu-ink: var(--hz-ink);
+  --menu-ink-soft: var(--hz-ink-soft);
+  --text-primary: var(--hz-ink);
+  --text-strong: var(--hz-ink);
+  --text-secondary: var(--hz-ink-soft);
+  --text-soft: var(--hz-ink-soft);
+  --text-muted: var(--hz-ink-faint);
+  --brand-primary: var(--hz-ink-blue);
+  --brand-primary-hover: var(--hz-ink);
+  --primary-accent: var(--hz-ink-blue);
+  --primary-accent-hover: var(--hz-ink);
+  --primary-accent-bright: var(--hz-ink-blue);
+  --brand-secondary-amber: var(--hz-ink-amber);
+  --secondary-accent: var(--hz-ink-amber);
+  --focus-blue: var(--hz-edge);
+
+  /* Tailwind names whose value is fixed on the root (globals.css, the plain @theme block) */
+  --color-content-primary: var(--hz-ink);
+  --color-content-secondary: var(--hz-ink-soft);
+  --color-content-muted: var(--hz-ink-faint);
+  --color-border-subtle: var(--hz-paper-line);
+  --color-border-strong: var(--hz-edge);
+  --color-surface: var(--hz-paper-hi);
+  --color-surface-hover: var(--hz-paper);
+  --color-surface-popover: var(--hz-paper);
+
+  --surface-panel: var(--hz-paper-hi);
+  --surface-canvas: var(--hz-paper-hi);
+  --surface-primary-hover: var(--hz-paper);
+  --primary-border-subtle: var(--hz-paper-line);
+  --primary-border-strong: var(--hz-paper-line);
+  --primary-border-input-hover: var(--hz-edge);
+
+  --content-border-subtle: var(--hz-paper-line);
+  --content-border-strong: var(--hz-edge);
+  --content-pill-bg: var(--hz-paper-hi);
+  --content-pill-border: var(--hz-paper-line);
+  --content-pill-hover-bg: var(--text-fixed-white);
+
+  --flyout-white: var(--hz-ink);
+  --flyout-white-soft: var(--hz-ink-soft);
+  --flyout-white-faint: color-mix(in oklab, var(--hz-ink) 45%, transparent);
+  --flyout-title: var(--hz-ink);
+  --flyout-selected: var(--hz-ink-amber);
+  --flyout-shell-border: var(--hz-paper-line);
+  --flyout-card-border: var(--hz-paper-line);
+  --flyout-card-base: var(--hz-paper-hi);
+  --flyout-divider: var(--hz-paper-line);
+  --flyout-tab-active-top: color-mix(in oklab, var(--oklch-yellow) 22%, var(--text-fixed-white));
+  --flyout-tab-active-bottom: color-mix(in oklab, var(--oklch-yellow) 38%, var(--text-fixed-white));
+  --section-card-border: var(--hz-paper-line);
+  --section-card-base: var(--hz-paper-hi);
+  --section-divider: var(--hz-paper-line);
+  --badge-ink-l: 0.45;
+
+  --secondary-tree-menu-header-title: var(--hz-ink-blue);
+  --secondary-tree-menu-input-bg: var(--text-fixed-white);
+  --tree-menu-rename-input-text: var(--hz-ink);
+  --primary-tree-menu-rename-input-border: var(--hz-paper-line);
+  --secondary-tree-menu-rename-save-text: var(--hz-ink-amber);
+  --secondary-focus-ring: 0 0 0 2px color-mix(in oklab, var(--oklch-yellow) 40%, transparent);
+  --tree-menu-item-subtext: var(--hz-ink-faint);
+  --tree-menu-item-hover-subtext: var(--hz-ink-soft);
+  --primary-tree-item-text: var(--hz-ink-soft);
+  --primary-tree-title-text: var(--hz-ink-faint);
+  --primary-tree-muted: var(--hz-ink-soft);
+  --primary-tree-branch: var(--hz-paper-line);
+  --primary-tree-category-badge-bg: var(--text-fixed-white);
+  --primary-tree-category-badge-border: var(--hz-paper-line);
+
+  --tree-filter-option-label: var(--hz-ink);
+  --tree-filter-checkbox-bg: var(--text-fixed-white);
+  --secondary-tree-filter-checkbox-border: var(--hz-edge);
+  --primary-tree-filter-badge-bg: var(--hz-paper-hi);
+  --primary-border-filter: var(--hz-paper-line);
+  --tree-filter-badge-shadow: none;
+
+  --editor-surface: var(--text-fixed-white);
+  --editor-swatch-border: var(--hz-paper-line);
+
+  /* Red that holds on white */
+  --danger-vivid: oklch(from var(--status-danger) 0.55 c h);
+  --tree-menu-danger-text: oklch(from var(--status-danger) 0.5 0.19 h);
+  --content-btn-danger-text: oklch(from var(--status-danger) 0.5 0.19 h);
+}
+
+/* --- Header --------------------------------------------------------------- */
+[data-theme='theme-oklch-horizon'] .nav-tab-active {
+  border-color: var(--hz-amber-edge);
+}
+
+[data-theme='theme-oklch-horizon'] .nav-grab-pill {
+  color: var(--text-secondary);
+  border-color: var(--hz-line-strong);
+  background: var(--hz-card);
+}
+
+/* --- Side panels ---------------------------------------------------------- */
+[data-theme='theme-oklch-horizon'] .tree-section-heading {
+  color: var(--text-secondary);
+}
+
+/* Every other item row is a shade lighter. */
+[data-theme='theme-oklch-horizon'] .tree-branch > :nth-child(even) > .tree-item:not(:hover) {
+  background: color-mix(in oklab, var(--oklch-primary) 45%, transparent);
+}
+
+/* The selected row: flat steel with an amber bar down its left edge. The border stays (transparent) so nothing
+   shifts. */
+[data-theme='theme-oklch-horizon'] .tree-item-selected,
+[data-theme='theme-oklch-horizon'] .tree-item-selected:hover {
+  background: var(--oklch-secondary);
+  border-color: transparent;
+  border-radius: 0.375rem;
+  box-shadow: inset 3px 0 0 var(--oklch-yellow);
+}
+
+[data-theme='theme-oklch-horizon'] .tree-item-selected .tree-muted {
+  color: var(--text-fixed-white);
+}
+
+/* --- Main content --------------------------------------------------------- */
+[data-theme='theme-oklch-horizon'] .content-card {
+  background: linear-gradient(180deg, var(--hz-card), color-mix(in oklab, var(--oklch-primary) 88%, var(--oklch-bg)));
+}
+
+/* A card holding a white sheet is a steel frame around it, and its title row needs no rule of its own. */
+[data-theme='theme-oklch-horizon'] .content-card:has(> .content-paper) {
+  background: linear-gradient(180deg, var(--hz-frame), var(--oklch-primary));
+}
+
+[data-theme='theme-oklch-horizon'] .content-card:has(> .content-paper) > .detail-divider {
+  border-color: transparent;
+  padding-bottom: 0;
+}
+
+[data-theme='theme-oklch-horizon'] .content-card h2.detail-muted {
+  color: var(--text-strong);
+}
+
+[data-theme='theme-oklch-horizon'] .content-paper {
+  margin-inline: -0.5rem;
+  margin-bottom: -0.5rem;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(180deg, var(--hz-paper), var(--hz-paper-hi) 45%, var(--hz-paper-lo));
+  box-shadow: 0 1px 6px var(--hz-paper-shadow);
+}
+
+[data-theme='theme-oklch-horizon'] .content-paper .content-pill {
+  background: linear-gradient(180deg, var(--hz-paper-hi), var(--hz-paper));
+  box-shadow: 0 1px 4px var(--hz-paper-shadow);
+}
+
+/* A titled column: its title is a white strip across the top of the card. */
+[data-theme='theme-oklch-horizon'] .content-paper .content-pill > .detail-heading:has(+ p) {
+  margin: -0.75rem -0.75rem 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--hz-paper-line);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--text-fixed-white);
+}
+
+/* Primary buttons are the amber, with navy text. */
+[data-theme='theme-oklch-horizon'] :is(.content-btn-primary, .item-modal-primary-button) {
+  background: var(--oklch-yellow);
+  color: var(--hz-ink);
+}
+
+[data-theme='theme-oklch-horizon'] :is(.content-btn-primary, .item-modal-primary-button):hover {
+  background: color-mix(in oklab, var(--oklch-yellow) 80%, var(--text-fixed-white));
+}
+
+/* --- Flyouts -------------------------------------------------------------- */
+[data-theme='theme-oklch-horizon'] .menuShell.menuShellHead {
+  background: linear-gradient(180deg, var(--flyout-head-top), var(--flyout-head-bottom) 2.25rem);
+}
+
+[data-theme='theme-oklch-horizon'] .menuShell.menuShellBody {
+  background: linear-gradient(180deg, var(--flyout-body-top), var(--flyout-body-bottom));
+}
+
+[data-theme='theme-oklch-horizon'] .menuShellBody .childrenContainer {
+  padding-block: 0.3125rem;
+  scrollbar-color: var(--hz-edge) transparent;
+}
+
+/* A flyout's active folder tab is a piece of the paper it opens into. */
+[data-theme='theme-oklch-horizon'] .menuTabs .menuFolderTab.tree-folder-tab-active {
+  color: var(--hz-ink);
+  text-shadow: none;
+}
+
+[data-theme='theme-oklch-horizon'] .menuTabs .menuFolderTab.tree-folder-tab-active :is(.tab-grad-top, .tab-grad-mid) {
+  stop-color: var(--hz-paper-hi);
+}
+
+/* Section cards and action rows: white cards with a pale blue edge; a steel tile with a white icon. */
+[data-theme='theme-oklch-horizon'] .childrenContainer .menuSection {
+  border-width: 1px;
+  border-radius: 0.5rem;
+  background: linear-gradient(180deg, var(--text-fixed-white), var(--hz-paper-hi));
+  box-shadow: 0 1px 4px var(--hz-paper-shadow);
+}
+
+[data-theme='theme-oklch-horizon'] .childrenContainer .actionMenuItem:not(:hover) {
+  border-color: var(--hz-paper-line);
+  background: var(--hz-paper-hi);
+}
+
+[data-theme='theme-oklch-horizon'] .childrenContainer .menuSectionIconTile {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--oklch-secondary), var(--hz-steel));
+  box-shadow: none;
+  color: var(--text-fixed-white);
+}
+
+/* Inputs and pulldowns: white wells with a blue edge. */
+[data-theme='theme-oklch-horizon'] .menuShellBody .childrenContainer :is(input[type='text'], input[type='number'], input[type='date'], input[type='search'], input:not([type]), textarea):not(.spacingInput, .colorHexInput, :hover, :focus),
+[data-theme='theme-oklch-horizon'] .childrenContainer :is(select, .colorHexField):not(:hover, :focus, :focus-within) {
+  border-color: color-mix(in oklab, var(--hz-edge) 60%, var(--text-fixed-white));
+}
+
+[data-theme='theme-oklch-horizon'] .menuShellBody .childrenContainer :is(input[type='text'], input[type='number'], input[type='date'], input[type='search'], input:not([type]), textarea):not(.spacingInput):not(.colorHexInput),
+[data-theme='theme-oklch-horizon'] .menuShellBody .childrenContainer :is(select, .colorHexField) {
+  background-color: var(--text-fixed-white);
+  color: var(--hz-ink);
+}
+
+[data-theme='theme-oklch-horizon'] .childrenContainer .unitSelect {
+  color-scheme: light;
+}
+
+/* A toggle group: a pale track, the chosen option solid steel with an amber underline. */
+[data-theme='theme-oklch-horizon'] .childrenContainer [role='group'] {
+  border-color: var(--hz-paper-line);
+  background: var(--hz-paper);
+}
+
+[data-theme='theme-oklch-horizon'] .childrenContainer [role='group'] button[class~='border-flyout-selected'] {
+  border-color: transparent;
+  background: var(--oklch-secondary);
+  box-shadow: inset 0 -2px 0 var(--oklch-yellow);
+  color: var(--text-fixed-white);
+}
+
+/* Text buttons: an action (Fill, Save) or a toggle that is on is amber with navy text; a toggle that is off, and
+   Revert, are steel with white text. */
+[data-theme='theme-oklch-horizon'] .menuShellBody .menuBtn {
+  border-color: var(--hz-edge);
+  background: linear-gradient(180deg, var(--oklch-secondary), var(--hz-steel));
+  color: var(--text-fixed-white);
+}
+
+[data-theme='theme-oklch-horizon'] .menuShellBody :is(.childrenContainer .menuBtnAction, .menuBtn[type='submit'], .menuBtn[aria-pressed='true']) {
+  border-color: var(--oklch-yellow);
+  background: var(--oklch-yellow);
+  color: var(--hz-ink);
+}
+
+[data-theme='theme-oklch-horizon'] .menuShellBody .menuBtn:not(:disabled):hover {
+  filter: brightness(1.12);
+}
+
+[data-theme='theme-oklch-horizon'] .menuShellBody .menuBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* The Revert / Save bar closes the menu in the same dark blue as the band at its top. */
+[data-theme='theme-oklch-horizon'] .menuShellBody .propertiesSaveBar {
+  border-top-color: var(--hz-line-strong);
+  background: var(--hz-card);
+}

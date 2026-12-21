@@ -176,9 +176,9 @@ export function UIPreferencesProvider({ children }: { children: React.ReactNode 
 
   const toggleTheme = () => {
     setThemeState((current) =>
-      normalizeTheme(current) === 'theme-oklch-dark'
-        ? 'theme-oklch-light'
-        : 'theme-oklch-dark'
+      normalizeTheme(current) === 'theme-oklch-light'
+        ? 'theme-oklch-dark'
+        : 'theme-oklch-light'
     );
   };
 

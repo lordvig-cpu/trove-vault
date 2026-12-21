@@ -10,7 +10,7 @@ import type { ThemePreset } from '@/types/theme';
 
 /** Seeds each theme starts from when nothing is saved. They must match the CSS defaults:
     Sunset Tide in theme-oklch-dark.css, Dark in theme-oklch-embersteel.css, Light in
-    theme-oklch-aquaglass.css. */
+    theme-oklch-aquaglass.css, Cobalt Horizon in theme-oklch-horizon.css. */
 type Seeds = { primary: string; secondary: string; background: string; primaryColor: string; secondaryColor: string };
 const DEFAULT_SEEDS: Record<ThemePreset, Seeds> = {
   'theme-oklch-dark': {
@@ -34,6 +34,20 @@ const DEFAULT_SEEDS: Record<ThemePreset, Seeds> = {
     primaryColor: '#0077FF',
     secondaryColor: '#B04900',
   },
+  'theme-oklch-horizon': {
+    primary: '#70A6CE', // edges, rules and muted ink; tints the white paper
+    secondary: '#F7AD3A', // tabs, badges, icons, primary buttons
+    background: '#02182D', // canvas and inset wells
+    primaryColor: '#153C5B', // panels, bars and cards
+    secondaryColor: '#34668B', // flyout heads, toolbars, card frames, selected row
+  },
+};
+/** Each theme saves its own seeds under its own key suffix (Sunset Tide keeps the original, bare keys). */
+const SEED_KEY_SUFFIX: Record<ThemePreset, string> = {
+  'theme-oklch-dark': '_embersteel',
+  'theme-oklch-light': '_embersteel_light',
+  'theme-oklch-sunset-tide': '',
+  'theme-oklch-horizon': '_horizon',
 };
 function defaultSeeds(theme: ThemePreset): Seeds {
   return DEFAULT_SEEDS[theme];
@@ -129,8 +143,7 @@ function HexSeedInput({ label, value, onChange, locked, onToggleLock }: {
  */
 export default function OklchSeedControls({ bare = false }: { bare?: boolean }) {
   const { theme } = useUIPreferences();
-  // Each theme saves its own seeds: Sunset Tide keeps the original keys, Dark and Light add a suffix.
-  const suffix = theme === 'theme-oklch-sunset-tide' ? '' : theme === 'theme-oklch-light' ? '_embersteel_light' : '_embersteel';
+  const suffix = SEED_KEY_SUFFIX[theme];
   // The two original seeds: --oklch-blue is the primary accent, --oklch-yellow the secondary accent.
   const [accentA, setAccentA] = useLocalStorage<string | null>(`uc_oklch_primary${suffix}`, null);
   const [accentB, setAccentB] = useLocalStorage<string | null>(`uc_oklch_secondary${suffix}`, null);

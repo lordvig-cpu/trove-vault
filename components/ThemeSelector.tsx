@@ -13,8 +13,8 @@ interface ThemeSelectorProps {
 }
 
 /**
- * Footer theme pulldown (Embersteel [Dark] / Aquaglass [Light] / Sunset Tide [Dark]) with a gear beside
- * it that shows and hides the theme's color pickers (OklchSeedControls). A native <select>: the footer
+ * Footer theme pulldown (THEME_OPTIONS in types/theme.ts) with a gear beside it
+ * that shows and hides the theme's color pickers (OklchSeedControls). A native <select>: the footer
  * clips overflow, so a custom list would need a portal and its own z-index layer, and the native list
  * already follows the theme's light/dark color-scheme.
  */
