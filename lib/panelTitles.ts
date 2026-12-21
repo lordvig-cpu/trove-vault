@@ -19,3 +19,8 @@ export function getPanelTitle(tabs: DockContent[], activeTab: DockContent, defau
   if (activeTab === 'grabbed_content') return 'GRABBED CONTENT';
   return defaultTitle;
 }
+
+/** The same name in title case ("Grabbed Content"), for use inside a sentence. */
+export function getPanelName(tabs: DockContent[], activeTab: DockContent, defaultTitle: string): string {
+  return getPanelTitle(tabs, activeTab, defaultTitle).toLowerCase().replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+}

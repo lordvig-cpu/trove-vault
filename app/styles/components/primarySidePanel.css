@@ -869,7 +869,7 @@
 }
 
 .tree-search-advanced:hover {
-  color: var(--text-fixed-white);
+  color: var(--tree-action-icon-hover);
 }
 
 .tree-search-advanced[aria-expanded='true'],

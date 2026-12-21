@@ -271,7 +271,7 @@ its display style, with label and typography).
   pinned in it floats after it closed or was docked.
 - `floatingNodeMenu.ts` — the store for that floating menu (which node, where, which tab; open / move / close).
 - `measureContainer.ts` — measures a container's rendered width/height from the canvas DOM (what a split halves).
-- `panelTitles.ts` — `getPanelTitle()`: the header title for a panel's docked tab(s).
+- `panelTitles.ts` — `getPanelTitle()`: the header title for a panel's docked tab(s); `getPanelName()`: the same in title case.
 - `storage.ts` — item photo upload/remove/validate against Supabase Storage.
 - `templateIcons.ts` — the template icon picker's quick choices and `firstGrapheme` (a typed icon keeps one character).
 - `supabase.ts` — the typed Supabase client instance.
