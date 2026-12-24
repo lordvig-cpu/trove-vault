@@ -122,7 +122,7 @@ need before changing the editor, the layout engine, the gear flyouts or the item
   `tree-category-row-active` when selected): sticky while its contents scroll, nested ones stacking under their
   parent's. These cards are quiet (`tree-category-row-quiet`, also on the Blueprint's group rows): no border
   or shadow until hovered, a selected one keeping its amber border, so a deep tree doesn't read as stacked boxes. Content rows are plain rows in the muted row text, as are the Blueprint tree's value rows and the item rows of
-  the Items / Collections / Templates trees (`tree-muted`), so every tree reads the same: cards for groups, muted rows inside.
+  the Items / Collections trees (`tree-muted`), so every tree reads the same: cards for groups, muted rows inside.
 - Layout-tree rows (everything but the Body) can be dragged to reorder: a row's top or bottom edge drops
   the node before or after it, the middle of a container row drops it inside (at the end), and the bottom
   edge of an expanded container drops it first inside. The rules are `moveNode` in `lib/layoutTree.ts`
@@ -140,12 +140,12 @@ need before changing the editor, the layout engine, the gear flyouts or the item
   off), and the Layout panel header's own eye (left of expand/collapse all; `showAllEyes` in
   `useHierarchyState.ts`, session-only) shows every row's eye while it is on. Every eye blinks when it
   changes state (`VisibilityEyeIcon.tsx`).
-- Every panel's filter menu (this one, the Blueprint tab's groups, and the Items/Collections/
-  Templates trees' collection filter) shares one convention: an empty filter array means "nothing
+- Every panel's filter menu (this one, the Blueprint tab's groups, and the Items/Collections
+  trees' collection filter) shares one convention: an empty filter array means "nothing
   excluded" and is shown as every checkbox checked, not every checkbox unchecked, because that's
   what it actually matches (everything). Each domain's toggle handler
   (`toggleHierarchyTypeFilter`/`toggleFieldTypeFilter` in `useTemplateEditor.ts`;
-  `handleToggleFilterCollection`/`handleToggleCollectionsFilter`/`handleToggleTemplatesFilter` in
+  `handleToggleFilterCollection`/`handleToggleCollectionsFilter` in
   `useTreePanels.ts`) treats an empty array as "everything currently selected" when toggling one
   off, and collapses back to empty the moment every option is checked again — so the array is never
   redundantly "all N options, written out", which would otherwise leave the "filter applied"
@@ -209,7 +209,7 @@ need before changing the editor, the layout engine, the gear flyouts or the item
   watches the panel go `inert`). A flyout that was only hover-opened just closes, at once rather than sliding out.
   One pinned open (clicked or right-clicked) carries on instead: a Layout-tree flyout as the editor's floating node
   menu, where it stood (`useFloatWhenPanelHides` in `TemplateLayoutActionMenu.tsx`, through the
-  hook's `setPanelHiddenHandler`); every other one (Items, Collections, Templates, the Blueprint tab) floats in place
+  hook's `setPanelHiddenHandler`); every other one (Items, Collections, the Blueprint tab) floats in place
   -- the same menu instance, so its unsaved Properties edits stay -- in the floating chrome (`floatingChrome`:
   drag by the title bar, close button, Escape), until closed or another menu opens. A header pulldown with a pinned
   menu is held mounted (hidden once closed, even after it is docked) until that menu closes (`lib/flyoutHold.ts`),
@@ -227,12 +227,15 @@ need before changing the editor, the layout engine, the gear flyouts or the item
   element (**Previous: <name>** / **Next: <name>**), Add container (Before / Inside / After; the Body has a
   single Add container inside), Add content (Field list / Header / Stat row) and Split container (2 / 3 columns,
   2 / 3 rows). A group made from an item template (the
-  Items tree's and the Collections tree's standalone groups, whose id is `-templateId`) opens the Template menu
-  (`TreeTemplateActionMenu`: New item, Edit template, Delete, and its name), the same as the Templates tree's rows.
+  Items tree's groups, whose id is `-templateId`) opens the Template menu (`TreeTemplateActionMenu`: New item,
+  Edit template, Delete, and its name). With no collection filter on, the Items tree lists every template, so one
+  no item uses yet shows as an empty group and is still reached there (`buildTemplateGroups` in
+  `lib/filterTreeForest.ts`; groups in name order, Uncategorized last). There is no separate Templates tree: the
+  Items tab's New Template button creates one.
   The word "category" isn't used in the UI: these groups are templates. Only the Uncategorized group (items with no
   template) has nothing to edit, so under its New item action it shows its name in a disabled field whose hover
   help says so (`FixedNameProperties`), with no Revert / Save bar. Only a Blueprint built-in, with no properties at all, still shows its one action as a labelled row (`ActionMenuItem`) under a single Actions tab.
-- The Items / Collections / Templates trees' menus are titled "Item", "Collection", "Template" (wide shell, like
+- The Items / Collections trees' menus are titled "Item", "Collection", "Template" (wide shell, like
   the template flyouts), an action bar over their Properties. Properties edits what is already saved -- creating
   stays in the actions' modals (New item, Add child item, New sub-collection).
   An item's Properties (`TreeItemProperties.tsx`) is everything the Edit Item modal edits -- name, then the
@@ -412,8 +415,8 @@ need before changing the editor, the layout engine, the gear flyouts or the item
   CRUD around them lives in `hooks/useTemplateLayoutTree.ts`, which `useTemplateEditor` composes (it
   keeps template loading, field CRUD and the localStorage/debounced-remote save).
 - `app/page.tsx` only composes: docking and panel state live in `hooks/useWorkspaceDock.ts`, the
-  Layout tree's expansion state in `hooks/useHierarchyState.ts`, the Items / Collections /
-  Templates tree state in `hooks/useTreePanels.ts`, and the tree/template panel renderers
+  Layout tree's expansion state in `hooks/useHierarchyState.ts`, the Items / Collections
+  tree state in `hooks/useTreePanels.ts`, and the tree/template panel renderers
   (`renderTreePanel`, `renderPanelBody`, `treeHeaderProps`) in `hooks/usePanelRenderers.tsx`, which
   takes those hooks' own return values as its arguments rather than their individual fields.
 - The template editor's canvas components (`ScaledCanvas`, `FlexContainerRenderer`,
@@ -443,7 +446,7 @@ need before changing the editor, the layout engine, the gear flyouts or the item
 - The template editor's status messages ("Added field ...", or an error) show as `StatusToast` at the top centre of
   the app, over the header (layer 95, `Z_INDEX.md`), not inside a panel: a close button, or it goes by itself after
   5 seconds (held while hovered). A field edit refreshes the workspace data, but the left panel's "Syncing
-  hierarchy..." banner only shows over the Items / Collections / Templates trees, never the Layout tree.
+  hierarchy..." banner only shows over the Items / Collections trees, never the Layout tree.
 - Layout persistence: localStorage on every change, plus a debounced Supabase write to
   `item_templates.layout_config` (in `.supabase/schema.sql`; the column exists in the live database, checked
   2026-10-13, so layouts are saved there too). If a remote save fails it warns once per session and the layout is

@@ -117,9 +117,9 @@ Conventions and architecture (data access, theming, template editor internals, b
   saved with Save (`useItemEditor`).
 - `TreeMenuProperties.tsx` — shared pieces of those Properties tabs: `PropertyField`, the Revert / Save `PropertiesSaveBar`,
   `NameProperties` (a collection's or template's name) and `FixedNameProperties` (the Uncategorized group's, disabled with help).
-- `TreeContent.tsx` — the shared tree view (Items/Collections/Templates), rendered per dock/flyout.
+- `TreeContent.tsx` — the shared tree view (Items/Collections), rendered per dock/flyout.
 - `TreeGearButton.tsx` — a tree row's gear (idle / hovered open / pinned looks) for every tree: Items, Collections,
-  Templates, Layout and Content.
+  Layout and Content.
 - `TreeSearchMenu.tsx` — the advanced-search popup (positioning, portal, click-outside/Escape
   close) that `SearchAndFilterSection` renders its filter UI into; reuses TreeSubMenu.css's own
   split head/body shell markup (menuShellSplit/menuShellHead/menuShellBody/headerPill/menuTabs),
@@ -225,7 +225,7 @@ its display style, with label and typography).
 - `useTreeActionMenu.ts` — a tree-gear popup's open/close/position state; broadcasts a window event
   so only one popup is open at a time.
 - `useTreeCategories.ts` — a tree's category expand/collapse state and search query.
-- `useTreePanels.ts` — the Items/Collections/Templates tree state: forests, search, category
+- `useTreePanels.ts` — the Items/Collections tree state: forests, search, category
   filters, per-panel expansion.
 - `useWorkspaceDock.ts` — which content is docked where (primary/secondary/bottom), open/pinned
   state, panel widths/height, and the slide animation when content changes sides.
@@ -268,7 +268,7 @@ its display style, with label and typography).
   canvas right-click) -- out of its tree row when the Layout tree is showing, otherwise as the floating menu.
 - `presetDialog.ts` — which pre-defined block's add dialog is open, and for which container (a tiny store the Add
   menus write and `AddPresetDialog` reads).
-- `flyoutHold.ts` — keeps a header pulldown (Items / Collections / Templates) mounted, hidden, while a gear menu
+- `flyoutHold.ts` — keeps a header pulldown (Items / Collections) mounted, hidden, while a gear menu
   pinned in it floats after it closed or was docked.
 - `floatingNodeMenu.ts` — the store for that floating menu (which node, where, which tab; open / move / close).
 - `measureContainer.ts` — measures a container's rendered width/height from the canvas DOM (what a split halves).

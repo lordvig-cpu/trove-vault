@@ -8,101 +8,66 @@ import {
   getItemRootCollectionIds,
   buildItemHierarchy,
   isDescendantOf,
+  UNCATEGORIZED_CATEGORY_ID,
 } from '@/lib/treeUtils';
 
-export type TreeTab = 'items' | 'collections' | 'templates';
+export type TreeTab = 'items' | 'collections';
 
 /**
- * Synthesizes dynamic template nodes for a given list of items,
- * partitioned by each item's assigned template blueprint.
+ * The Items tree's groups: one per item template, holding the items that use it (an item's group is its root
+ * item's template, so child items stay under their parent), plus Uncategorized Items for those with no template.
+ * Groups are in template-name order with Uncategorized last. With `includeEmpty`, a template no item uses gets
+ * an empty group too, so it can still be reached (its gear's Template menu: New item, Edit template, ...).
  */
-function buildTemplateNodesFromItems(
-  items: ItemRecord[],
-  templates: ItemTemplate[]
-): UnifiedCollectionNode[] {
-  const templateMap = new Map<number, ItemRecord[]>();
-  for (const item of items) {
-    if (item.template_id) {
-      if (!templateMap.has(item.template_id)) {
-        templateMap.set(item.template_id, []);
-      }
-      templateMap.get(item.template_id)!.push(item);
-    }
-  }
-
-  const result: UnifiedCollectionNode[] = [];
-  for (const tmpl of templates) {
-    const tmplItems = templateMap.get(tmpl.id) || [];
-    if (tmplItems.length > 0) {
-      const itemTree = buildItemHierarchy(tmplItems, null, true);
-      result.push({
-        id: -tmpl.id,
-        name: tmpl.name,
-        description: tmpl.description || `All ${tmpl.name}`,
-        icon: tmpl.icon || DEFAULT_TEMPLATE_ICON,
-        items: itemTree,
-        subCollections: [],
-      });
-    }
-  }
-  return result;
-}
-
-/**
- * Synthesizes dynamic category nodes for a given list of items,
- * partitioned by each root item's template category.
- */
-function buildCategoryNodesFromItems(
+function buildTemplateGroups(
   items: ItemRecord[],
   allItems: ItemRecord[],
-  templates: ItemTemplate[]
+  templates: ItemTemplate[],
+  includeEmpty: boolean
 ): UnifiedCollectionNode[] {
   const itemLookup = new Map(allItems.map(item => [item.id, item]));
-  const categoryMap = new Map<
-    number,
-    { meta: { id: number; name: string; icon: string }; items: ItemRecord[] }
-  >();
+  const groups = new Map<number, { meta: { id: number; name: string; icon: string }; items: ItemRecord[] }>();
 
-  for (const item of items) {
-    const rootItem = getStandaloneRootItem(item, allItems, itemLookup);
-    const categoryMeta = detectItemCategory(rootItem, templates);
-
-    if (!categoryMap.has(categoryMeta.id)) {
-      categoryMap.set(categoryMeta.id, {
-        meta: categoryMeta,
+  if (includeEmpty) {
+    for (const tmpl of templates) {
+      groups.set(-tmpl.id, {
+        meta: { id: -tmpl.id, name: tmpl.name, icon: tmpl.icon || DEFAULT_TEMPLATE_ICON },
         items: [],
       });
     }
-    categoryMap.get(categoryMeta.id)!.items.push(item);
+  }
+
+  for (const item of items) {
+    const meta = detectItemCategory(getStandaloneRootItem(item, allItems, itemLookup), templates);
+    if (!groups.has(meta.id)) groups.set(meta.id, { meta, items: [] });
+    groups.get(meta.id)!.items.push(item);
   }
 
   const result: UnifiedCollectionNode[] = [];
-
-  categoryMap.forEach(({ meta, items: catItems }) => {
-    const categoryTree = buildItemHierarchy(catItems, null, true);
-    if (categoryTree.length > 0) {
-      result.push({
-        id: meta.id,
-        name: meta.name,
-        description: `All ${meta.name}`,
-        icon: meta.icon,
-        items: categoryTree,
-        subCollections: [],
-      });
-    }
+  groups.forEach(({ meta, items: groupItems }) => {
+    const groupTree = buildItemHierarchy(groupItems, null, true);
+    if (groupTree.length === 0 && (meta.id === UNCATEGORIZED_CATEGORY_ID || !includeEmpty)) return;
+    result.push({
+      id: meta.id,
+      name: meta.name,
+      description: `All ${meta.name}`,
+      icon: meta.icon,
+      items: groupTree,
+      subCollections: [],
+    });
   });
 
-  return result;
+  return result.sort((a, b) =>
+    a.id === UNCATEGORIZED_CATEGORY_ID ? 1 : b.id === UNCATEGORIZED_CATEGORY_ID ? -1 : a.name.localeCompare(b.name)
+  );
 }
 
 /**
  * Primary Tree forest filter orchestrator:
- * - Items tab: groups items by category. If collection filters are active, only
- *   includes items existing within those filtered collection sets.
+ * - Items tab: groups items by template. With collection filters active, only the items in those collections
+ *   (and only the templates they use); with none, every template, empty ones included.
  * - Collections tab: returns collection hierarchies, pruning down to selected collections
  *   or showing all collections if no specific filter is checked.
- * - Templates tab: returns template hierarchies, pruning down to templates used by
- *   the selected collections or showing all active templates in use.
  */
 export function filterTreeForest(
   forest: UnifiedCollectionNode[],
@@ -112,45 +77,25 @@ export function filterTreeForest(
   collections: CollectionRecord[] = [],
   templates: ItemTemplate[] = []
 ): UnifiedCollectionNode[] {
-  if (activeTab === 'templates') {
-    const itemLookup = new Map(allItems.map(item => [item.id, item]));
-    const collectionLookup = new Map(collections.map(collection => [collection.id, collection]));
-    const targetItems =
-      filterCollectionIds.length > 0
-        ? allItems.filter((item) => {
-            const colIds = getItemRootCollectionIds(item, allItems, itemLookup);
-            if (colIds.length === 0) return false;
-            return colIds.some(
-              (colId) =>
-                filterCollectionIds.includes(colId) ||
-                filterCollectionIds.some((fId) => isDescendantOf(collections, colId, fId, collectionLookup))
-            );
-          })
-        : allItems;
-
-    return buildTemplateNodesFromItems(targetItems, templates);
-  }
-
   if (activeTab === 'items') {
     const itemLookup = new Map(allItems.map(item => [item.id, item]));
     const collectionLookup = new Map(collections.map(collection => [collection.id, collection]));
+    const isFiltered = filterCollectionIds.length > 0;
     // If specific collection filters are applied, only include items belonging to those collections
-    const targetItems =
-      filterCollectionIds.length > 0
-        ? allItems.filter((item) => {
-            const colIds = getItemRootCollectionIds(item, allItems, itemLookup);
-            if (colIds.length === 0) return false;
-            return colIds.some(
-              (colId) =>
-                filterCollectionIds.includes(colId) ||
-                filterCollectionIds.some((fId) => isDescendantOf(collections, colId, fId, collectionLookup))
-            );
-          })
-        : allItems;
+    const targetItems = isFiltered
+      ? allItems.filter((item) => {
+          const colIds = getItemRootCollectionIds(item, allItems, itemLookup);
+          if (colIds.length === 0) return false;
+          return colIds.some(
+            (colId) =>
+              filterCollectionIds.includes(colId) ||
+              filterCollectionIds.some((fId) => isDescendantOf(collections, colId, fId, collectionLookup))
+          );
+        })
+      : allItems;
 
-    return buildCategoryNodesFromItems(targetItems, allItems, templates);
+    return buildTemplateGroups(targetItems, allItems, templates, !isFiltered);
   }
-
 
   // Collections view: if no specific filters are checked, show all collections
   if (filterCollectionIds.length === 0) {

@@ -35,7 +35,6 @@ export function useWorkspaceDock() {
   const { isPinned, isSecondaryPinned, isBottomPinned, animationsEnabled } = useUIPreferences();
 
   const [isCollectionsFlyoutOpen, setIsCollectionsFlyoutOpen] = useState(false);
-  const [isTemplatesFlyoutOpen, setIsTemplatesFlyoutOpen] = useState(false);
   const [isPrimaryFlyoutOpen, setIsPrimaryFlyoutOpen] = useState<boolean>(false);
   const [isPrimarySidePanelOpen, setIsPrimarySidePanelOpen] = useState<boolean>(false);
   const [isSecondaryOpen, setIsSecondaryOpen] = useState<boolean>(false);
@@ -292,14 +291,12 @@ export function useWorkspaceDock() {
       if (!isDockZoneAllowed(panelId, targetZone, dockContents)) return;
 
       setIsCollectionsFlyoutOpen(false);
-      setIsTemplatesFlyoutOpen(false);
       setIsPrimaryFlyoutOpen(false);
 
       const getIncoming = (): DockContent => {
         if (
           panelId === 'items' ||
           panelId === 'collections' ||
-          panelId === 'templates' ||
           panelId === 'grabbed_content' ||
           panelId === 'template_editor' ||
           panelId === 'template_hierarchy'
@@ -352,7 +349,6 @@ export function useWorkspaceDock() {
         } else if (
           panelId === 'items' ||
           panelId === 'collections' ||
-          panelId === 'templates' ||
           panelId === 'grabbed_content' ||
           panelId === 'template_editor' ||
           panelId === 'template_hierarchy'
@@ -534,8 +530,6 @@ export function useWorkspaceDock() {
   return {
     isCollectionsFlyoutOpen,
     setIsCollectionsFlyoutOpen,
-    isTemplatesFlyoutOpen,
-    setIsTemplatesFlyoutOpen,
     isPrimaryFlyoutOpen,
     setIsPrimaryFlyoutOpen,
     isPrimarySidePanelOpen,

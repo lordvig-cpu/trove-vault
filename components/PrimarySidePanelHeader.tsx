@@ -179,14 +179,11 @@ export default function PrimarySidePanelHeader({
 }: PrimarySidePanelHeaderProps) {
   const headerId = useId();
   const isCollections = treeView === 'collections' || activeTab === 'collections' || title === 'COLLECTIONS';
-  const isTemplates = treeView === 'templates' || activeTab === 'templates' || title === 'TEMPLATES';
   const isGrabbed = activeTab === 'grabbed_content' || title === 'GRABBED CONTENT';
   const isContent = activeTab === 'template_editor' || title === 'BLUEPRINT';
   const isLayout = activeTab === 'template_hierarchy' || title === 'LAYOUT';
   const panelName = isCollections
     ? 'Collections'
-    : isTemplates
-    ? 'Templates'
     : isGrabbed
     ? 'Grabbed Content'
     : isContent
@@ -201,8 +198,6 @@ export default function PrimarySidePanelHeader({
     ? `Search Template Fields [shortcut: ${shortcutKey}]`
     : isLayout
     ? `Search Layout & Content [shortcut: ${shortcutKey}]`
-    : isTemplates
-    ? `Search Templates & Items [shortcut: ${shortcutKey}]`
     : isCollections
     ? `Search Collections & Items [shortcut: ${shortcutKey}]`
     : `Search Items [shortcut: ${shortcutKey}]`;
@@ -220,8 +215,6 @@ export default function PrimarySidePanelHeader({
       ? ['template_editor']
       : treeView === 'collections'
       ? ['collections']
-      : treeView === 'templates'
-      ? ['templates']
       : treeView === 'items'
       ? ['items']
       : variant === 'flyout'
@@ -272,7 +265,6 @@ export default function PrimarySidePanelHeader({
           isContent={isContent}
           isLayout={isLayout}
           isCollections={isCollections}
-          isTemplates={isTemplates}
           dataTreeSearchValue={treeView ?? activeTab}
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
@@ -310,7 +302,6 @@ export default function PrimarySidePanelHeader({
         reorderInfo={reorderInfo}
         panelName={panelName}
         isCollections={isCollections}
-        isTemplates={isTemplates}
         isGrabbed={isGrabbed}
         isContent={isContent}
         isLayout={isLayout}

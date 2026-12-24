@@ -229,7 +229,7 @@ export const ProhibitedIcon = ({ className = 'w-3.5 h-3.5' }: { className?: stri
   </svg>
 );
 
-/* Tree Type Tab Icons (replace the Items/Collections/Templates tab labels so a long word
+/* Tree Type Tab Icons (replace the Items/Collections tab labels so a long word
    can't stretch the tab strip wide enough to push the panel's expand/collapse/+ controls
    off-screen; the button's own `title` attribute still carries the name on hover). */
 export const ItemsTabIcon = ({ className = 'w-3.5 h-3.5' }: { className?: string }) => (
@@ -277,9 +277,9 @@ export const CollectionsTabIcon = ({ className = 'w-3.5 h-3.5' }: { className?: 
   </svg>
 );
 
-/** TemplatesTabIcon: a page layout in three blocks -- a wide header over a narrow column and a wider one --
-    for the Templates tab. */
-export const TemplatesTabIcon = ({ className = 'w-3.5 h-3.5' }: { className?: string }) => (
+/** TemplateIcon: a page layout in three blocks -- a wide header over a narrow column and a wider one --
+    for an item template (the Items tab's New Template button). */
+export const TemplateIcon = ({ className = 'w-3.5 h-3.5' }: { className?: string }) => (
   <svg
     className={className}
     viewBox="0 0 24 24"
@@ -296,7 +296,7 @@ export const TemplatesTabIcon = ({ className = 'w-3.5 h-3.5' }: { className?: st
   </svg>
 );
 
-/** EditTemplateIcon: the Templates tab's page layout with a pencil in place of its last block, for opening a template
+/** EditTemplateIcon: TemplateIcon's page layout with a pencil in place of its last block, for opening a template
     in the editor. */
 export const EditTemplateIcon = ({ className = 'w-3.5 h-3.5' }: { className?: string }) => (
   <svg

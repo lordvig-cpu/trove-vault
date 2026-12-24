@@ -23,7 +23,6 @@ interface SearchAndFilterSectionProps {
   isContent: boolean;
   isLayout: boolean;
   isCollections: boolean;
-  isTemplates: boolean;
   /** Debug marker on the search input: the tree view if set, else the active dock tab. */
   dataTreeSearchValue?: string;
   searchQuery: string;
@@ -153,7 +152,6 @@ export default function SearchAndFilterSection({
   isContent,
   isLayout,
   isCollections,
-  isTemplates,
   dataTreeSearchValue,
   searchQuery,
   onSearchChange,
@@ -287,8 +285,6 @@ export default function SearchAndFilterSection({
     ? 'Search: Filtered Collections'
     : isCollections
     ? 'Search: Collections'
-    : isTemplates
-    ? 'Search: Templates'
     : 'Search: Items';
 
   // The search box and the applied-filters toggle, the same in both header layouts (left / right docked)
@@ -301,7 +297,7 @@ export default function SearchAndFilterSection({
         data-tree-search={dataTreeSearchValue}
         data-search-position={isRight ? 'right' : 'left'}
         aria-keyshortcuts={shortcutAria}
-        aria-label={isContent ? 'Search template fields' : isLayout ? 'Search layout and content' : isTemplates ? 'Search templates and items' : isCollections ? 'Search collections and items' : 'Search items'}
+        aria-label={isContent ? 'Search template fields' : isLayout ? 'Search layout and content' : isCollections ? 'Search collections and items' : 'Search items'}
         value={searchQuery}
         onChange={(e) => onSearchChange(e.target.value)}
         onFocus={() => setIsSearchFocused(true)}

@@ -25,7 +25,7 @@ export interface UnifiedCollectionNode extends CollectionRecord {
 export interface UnifiedTreeProps {
   collection: UnifiedCollectionNode;
   depth?: number;
-  treeType?: 'items' | 'collections' | 'templates';
+  treeType?: 'items' | 'collections';
 }
 
 /* ==========================================================================

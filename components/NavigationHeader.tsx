@@ -35,11 +35,6 @@ interface NavigationHeaderProps {
   onToggleCollections?: () => void;
   onStartCollectionsDrag?: (e: React.PointerEvent) => void;
   collectionsFlyoutPanel?: React.ReactNode;
-  templatesDockedSide?: 'left' | 'right' | null;
-  isTemplatesOpen?: boolean;
-  onToggleTemplates?: () => void;
-  onStartTemplatesDrag?: (e: React.PointerEvent) => void;
-  templatesFlyoutPanel?: React.ReactNode;
   onStartGrabbedContentDrag?: (e: React.PointerEvent) => void;
   /** Width (px) a pinned primary/secondary panel takes out of the workspace, so the portaled
       template toolbar (`#template-toolbar-slot`) can center on the visible canvas, not the full
@@ -65,11 +60,6 @@ export default function NavigationHeader({
   onToggleCollections,
   onStartCollectionsDrag,
   collectionsFlyoutPanel,
-  templatesDockedSide = null,
-  isTemplatesOpen = false,
-  onToggleTemplates,
-  onStartTemplatesDrag,
-  templatesFlyoutPanel,
   onStartGrabbedContentDrag,
   leftOccupiedWidth = 0,
   rightOccupiedWidth = 0,
@@ -83,7 +73,6 @@ export default function NavigationHeader({
   const treePanels: NavTabPanel[] = [
     { name: 'Items', dockedSide: itemsDockedSide, isOpen: isPrimarySidePanelOpen ?? false, toggle: onTogglePrimarySidePanel, drag: onStartItemsDrag, flyout: unpinnedPrimaryPanel },
     { name: 'Collections', dockedSide: collectionsDockedSide, isOpen: isCollectionsOpen, toggle: onToggleCollections, drag: onStartCollectionsDrag, flyout: collectionsFlyoutPanel },
-    { name: 'Templates', dockedSide: templatesDockedSide, isOpen: isTemplatesOpen, toggle: onToggleTemplates, drag: onStartTemplatesDrag, flyout: templatesFlyoutPanel },
   ];
 
   return (
@@ -115,7 +104,7 @@ export default function NavigationHeader({
             <NavTab panel={treePanels[0]} animationsEnabled={animationsEnabled} />
           </div>
 
-          {/* Subsequent Navigation Tabs (Collections, Templates) */}
+          {/* Subsequent Navigation Tabs (Collections) */}
           <div className="flex items-center gap-2 h-full pl-2 shrink-0 relative">
             {treePanels.slice(1).map(panel => (
               <NavTab key={panel.name} panel={panel} animationsEnabled={animationsEnabled} />
@@ -186,7 +175,7 @@ export default function NavigationHeader({
 
 /* ==========================================================================
    3. NAV TAB
-   One tree panel's header tab (Items, Collections, Templates): opens its flyout or drags it to a dock.
+   One tree panel's header tab (Items, Collections): opens its flyout or drags it to a dock.
    ========================================================================== */
 
 interface NavTabPanel {

@@ -11,7 +11,7 @@ import {
   PanelFolderTabSvg,
   ItemsTabIcon,
   CollectionsTabIcon,
-  TemplatesTabIcon,
+  TemplateIcon,
   LayoutTabIcon,
   BlueprintTabIcon,
 } from '@/components/icons/PanelIcons';
@@ -53,7 +53,6 @@ interface PanelViewTabsProps {
   reorderInfo: TabReorderInfo | null;
   panelName: string;
   isCollections: boolean;
-  isTemplates: boolean;
   isGrabbed: boolean;
   isContent: boolean;
   isLayout: boolean;
@@ -82,8 +81,6 @@ function tabInfo(tab: string) {
       ? 'Items'
       : tab === 'collections'
       ? 'Collections'
-      : tab === 'templates'
-      ? 'Templates'
       : tab === 'template_editor'
       ? 'Blueprint'
       : tab === 'template_hierarchy'
@@ -94,8 +91,6 @@ function tabInfo(tab: string) {
       ? ItemsTabIcon
       : tab === 'collections'
       ? CollectionsTabIcon
-      : tab === 'templates'
-      ? TemplatesTabIcon
       : tab === 'template_hierarchy'
       ? LayoutTabIcon
       : tab === 'template_editor'
@@ -115,7 +110,6 @@ export default function PanelViewTabs({
   reorderInfo,
   panelName,
   isCollections,
-  isTemplates,
   isGrabbed,
   isContent,
   isLayout,
@@ -175,8 +169,6 @@ export default function PanelViewTabs({
         <h3>
           {isCollections
             ? 'Browse Collections'
-            : isTemplates
-            ? 'Browse Templates'
             : isGrabbed
             ? 'Grabbed Content'
             : isContent
@@ -321,19 +313,6 @@ export default function PanelViewTabs({
                   )}
                 </div>
               )
-            ) : isTemplates ? (
-              onAddNewTemplate && (
-                <ButtonHint hint={ADD_TEMPLATE_HINT}>
-                  <button
-                    type="button"
-                    onClick={onAddNewTemplate}
-                    className="tree-tab-action-btn group"
-                    aria-label="Create New Item Template"
-                  >
-                    <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
-                  </button>
-                </ButtonHint>
-              )
             ) : isCollections ? (
               onAddNewCollection && (
                 <ButtonHint hint={ADD_COLLECTION_HINT}>
@@ -350,18 +329,33 @@ export default function PanelViewTabs({
             ) : isLayout ? (
               null
             ) : (
-              onAddNewItem && (
-                <ButtonHint hint={ADD_ITEM_HINT}>
-                  <button
-                    type="button"
-                    onClick={onAddNewItem}
-                    className="tree-tab-action-btn group"
-                    aria-label="Create New Item"
-                  >
-                    <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
-                  </button>
-                </ButtonHint>
-              )
+              <>
+                {onAddNewItem && (
+                  <ButtonHint hint={ADD_ITEM_HINT}>
+                    <button
+                      type="button"
+                      onClick={onAddNewItem}
+                      className="tree-tab-action-btn group"
+                      aria-label="Create New Item"
+                    >
+                      <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
+                    </button>
+                  </ButtonHint>
+                )}
+                {/* The Items tree groups by template, so a new template is made here (there is no Templates tab) */}
+                {!isGrabbed && onAddNewTemplate && (
+                  <ButtonHint hint={ADD_TEMPLATE_HINT}>
+                    <button
+                      type="button"
+                      onClick={onAddNewTemplate}
+                      className="tree-tab-action-btn group"
+                      aria-label="Create New Item Template"
+                    >
+                      <TemplateIcon className="w-3 h-3 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
+                    </button>
+                  </ButtonHint>
+                )}
+              </>
             )}
 
             {/* Layout only: show every row's visibility eye (open eye, amber) or only on hover (slashed).

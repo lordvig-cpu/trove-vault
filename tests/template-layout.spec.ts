@@ -85,8 +85,8 @@ test.describe('Template Layout Engine', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Open TEMPLATES flyout
-    await page.locator('header button', { hasText: 'TEMPLATES' }).click();
+    // Open the Items flyout: its first group is a template (groups are in name order, Uncategorized last)
+    await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
     await page.waitForTimeout(600);
 
     // Open action menu for template and click Edit Template
@@ -170,14 +170,14 @@ test.describe('Template Layout Engine', () => {
     await page.waitForTimeout(500);
 
     // Verify paper folder tabs are rendered with SVG paths
-    const leftTab = page.locator('.primary-side-panel .tree-folder-tab');
+    const leftTab = page.locator('.primary-side-panel [role="tab"].tree-folder-tab');
     await expect(leftTab).toBeVisible();
-    await expect(leftTab.locator('svg path.tree-tab-svg-fill')).toHaveCount(1);
+    await expect(leftTab.locator('svg .tree-tab-svg-fill')).toHaveCount(1);
     await expect(leftTab).toHaveAttribute('aria-label', 'Items'); // icon-only tab
 
-    const rightTab = page.locator('.secondary-side-panel .tree-folder-tab');
+    const rightTab = page.locator('.secondary-side-panel [role="tab"].tree-folder-tab');
     await expect(rightTab).toBeVisible();
-    await expect(rightTab.locator('svg path.tree-tab-svg-fill')).toHaveCount(1);
+    await expect(rightTab.locator('svg .tree-tab-svg-fill')).toHaveCount(1);
     await expect(rightTab).toHaveAttribute('aria-label', 'Collections');
 
   });
@@ -223,11 +223,11 @@ test.describe('Template Layout Engine', () => {
     await expect(rightSearch).toBeFocused();
 
     // Now open template editor so right panel has Content search
-    const templatesNav = page.locator('header button', { hasText: 'TEMPLATES' });
-    await templatesNav.click();
+    // Items is docked left: open it and use its first group's gear (a template's)
+    await page.keyboard.press('Control+k');
     await page.waitForTimeout(500);
 
-    const gearBtn = page.locator('[aria-label="Open actions"]').first();
+    const gearBtn = page.locator('.primary-side-panel [aria-label="Open actions"]').first();
     await gearBtn.click();
     await page.waitForTimeout(400);
     await page.getByRole('button', { name: 'Edit template', exact: true }).first().click();
@@ -248,7 +248,7 @@ test.describe('Template Layout Engine', () => {
     await expect(contentSearch).toHaveValue('play_time');
   });
 
-  test('opens template editor from Items panel category gear -> Edit Item Template without error', async ({ page }) => {
+  test('opens template editor from Items panel template group gear -> Edit template without error', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
@@ -260,17 +260,17 @@ test.describe('Template Layout Engine', () => {
     await dockLeftBtn.click();
     await page.waitForTimeout(500);
 
-    // 2. Locate Board Games category row in Items tree
+    // 2. Locate the Board Games template group in the Items tree
     const categoryRow = page.locator('.primary-side-panel [title*="Board Games"]').first();
     await expect(categoryRow).toBeVisible();
 
-    // 3. Hover and click gear on Board Games category
+    // 3. Click the Board Games group's gear (the Template menu)
     const categoryGear = categoryRow.locator('[aria-label*="actions"]');
     await categoryGear.click();
     await page.waitForTimeout(400);
 
-    // 4. Click "Edit item template"
-    const editTemplateBtn = page.locator('[data-tree-menu]').getByRole('button', { name: 'Edit item template' });
+    // 4. Click "Edit template"
+    const editTemplateBtn = page.locator('[data-tree-menu]').getByRole('button', { name: 'Edit template', exact: true });
     await expect(editTemplateBtn).toBeVisible();
     await editTemplateBtn.click();
     await page.waitForTimeout(1000);

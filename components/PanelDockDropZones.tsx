@@ -52,8 +52,6 @@ export default function PanelDockDropZones({
         return 'Collections';
       case 'items':
         return 'Items';
-      case 'templates':
-        return 'Templates';
       case 'template_editor':
         return 'Blueprint';
       case 'template_hierarchy':
@@ -71,8 +69,6 @@ export default function PanelDockDropZones({
         return 'collections';
       case 'items':
         return 'items';
-      case 'templates':
-        return 'templates';
       case 'template_editor':
         return 'template_editor';
       case 'template_hierarchy':

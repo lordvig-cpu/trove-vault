@@ -13,12 +13,10 @@ test('docking a second flyout to the same side adds a tab instead of replacing t
   await page.locator('button[aria-label="Dock Collections to Left"]').click();
   await page.waitForTimeout(500);
 
-  const leftTabs = page.locator('.primary-side-panel-left .tree-folder-tab');
+  const leftTabs = page.locator('.primary-side-panel-left [role="tab"].tree-folder-tab');
   await expect(leftTabs).toHaveCount(2);
   await expect(page.locator('.primary-side-panel-left .tree-header-title')).toHaveText('COLLECTIONS');
 
-  await page.getByRole('button', { name: 'Open Templates or drag to dock in a side panel', exact: true }).click();
-  await page.locator('button[aria-label="Dock Templates to Left"]').click();
-  await page.waitForTimeout(500);
-  await expect(leftTabs).toHaveCount(3);
+  // There is no Templates tab any more: Items and Collections are the only header trees
+  await expect(page.getByRole('button', { name: 'Open Templates or drag to dock in a side panel', exact: true })).toHaveCount(0);
 });

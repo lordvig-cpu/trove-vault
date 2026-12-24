@@ -8,7 +8,7 @@ import { errorMessage } from '@/lib/errors';
 import { idleBtn, menuTextBtn } from '@/components/editorBarStyles';
 
 /* ==========================================================================
-   Pieces of the Items / Collections / Templates trees' menus' Properties, which edit something saved in the
+   Pieces of the Items / Collections trees' menus' Properties, which edit something saved in the
    database. Unlike a template flyout's properties (which apply instantly, with undo), these are saved
    together with Save -- one all-or-nothing write -- or thrown away with Revert. They wear the template
    flyouts' look: the Container Name field's label, input and buttons, and ActionMenuSection cards.

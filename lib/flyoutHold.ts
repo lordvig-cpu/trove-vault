@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
    A header pulldown (the Items / Collections / Templates flyout) normally unmounts once it closes or is
    docked. While one of its gear menus has carried on as a floating window (useTreeActionMenu), that menu
    still lives inside the pulldown's tree, so the pulldown is kept mounted -- hidden -- until the menu
-   closes. Keyed by the pulldown's name, lowercased ("items", "collections", "templates").
+   closes. Keyed by the pulldown's name, lowercased ("items", "collections").
    ========================================================================== */
 
 const held = new Map<string, number>();

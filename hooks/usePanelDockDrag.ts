@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 
-export type DockablePanelId = 'primary' | 'secondary' | 'bottom' | 'items' | 'collections' | 'templates' | 'grabbed_content' | 'template_editor' | 'template_hierarchy';
+export type DockablePanelId = 'primary' | 'secondary' | 'bottom' | 'items' | 'collections' | 'grabbed_content' | 'template_editor' | 'template_hierarchy';
 export type DockDropTargetZone =
   | 'left'
   | 'left-tab'
@@ -12,7 +12,7 @@ export type DockDropTargetZone =
   | 'right-replace'
   | 'bottom'
   | 'remove';
-export type DockContent = 'empty' | 'items' | 'collections' | 'templates' | 'grabbed_content' | 'template_editor' | 'template_hierarchy';
+export type DockContent = 'empty' | 'items' | 'collections' | 'grabbed_content' | 'template_editor' | 'template_hierarchy';
 export interface DockContents {
   primary?: DockContent;
   secondary?: DockContent;
@@ -39,7 +39,6 @@ export function isDockZoneAllowed(
   const content =
     panelId === 'items' ||
     panelId === 'collections' ||
-    panelId === 'templates' ||
     panelId === 'grabbed_content' ||
     panelId === 'template_editor' ||
     panelId === 'template_hierarchy'
@@ -210,7 +209,6 @@ export function usePanelDockDrag({ onDropPanel, contents }: UsePanelDockDragOpti
         if (
           panelId === 'items' ||
           panelId === 'collections' ||
-          panelId === 'templates' ||
           panelId === 'grabbed_content' ||
           panelId === 'template_editor' ||
           panelId === 'template_hierarchy'

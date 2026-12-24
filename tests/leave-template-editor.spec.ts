@@ -9,7 +9,7 @@ test.describe('Leaving the template editor', () => {
   });
 
   const openEditor = async (page: Page) => {
-    await page.getByRole('button', { name: 'Open Templates or drag to dock in a side panel', exact: true }).click();
+    await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
     await page.locator('aside.nav-flyout-menu .tree-category-row, aside.nav-flyout-menu .tree-category-row-active').first().click({ button: 'right' });
     await page.getByRole('button', { name: 'Edit template', exact: true }).first().click();
     await expect(page.locator('#template-toolbar-slot').getByRole('button', { name: /Custom/ }).first()).toBeVisible();

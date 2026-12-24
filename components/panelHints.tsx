@@ -11,7 +11,7 @@ import {
   LayoutTabIcon,
   PinFilledIcon,
   PinOutlineIcon,
-  TemplatesTabIcon,
+  TemplateIcon,
 } from '@/components/icons/PanelIcons';
 import {
   FilterIcon,
@@ -73,7 +73,6 @@ export const closeMenuHint = (name: string): HintContent => ({
 const TABS: Record<string, { title: string; icon: React.ReactNode; description: string }> = {
   items: { title: 'Items', icon: <ItemsTabIcon />, description: 'Your items, grouped by template.' },
   collections: { title: 'Collections', icon: <CollectionsTabIcon />, description: 'Your collections and the items in each one.' },
-  templates: { title: 'Templates', icon: <TemplatesTabIcon />, description: 'Item templates and the items that use each one.' },
   template_editor: { title: 'Blueprint', icon: <BlueprintTabIcon />, description: 'The fields of the template you are editing.' },
   template_hierarchy: { title: 'Layout', icon: <LayoutTabIcon />, description: 'The containers and content that make up the template’s layout.' },
   grabbed_content: { title: 'Grabbed Content', icon: <PackageIcon />, description: 'Sample content for trying out docking.' },
@@ -91,7 +90,11 @@ const addHint = (title: string, description: string): HintContent => ({
   description,
 });
 export const ADD_FIELD_HINT = addHint('Add Field', 'Pick a field type to add it to this template.');
-export const ADD_TEMPLATE_HINT = addHint('New Template', 'Creates an item template.');
+export const ADD_TEMPLATE_HINT: HintContent = {
+  title: 'New Template',
+  action: { icon: <TemplateIcon /> },
+  description: 'Creates an item template. It shows in the Items tree as its own group, ready for new items.',
+};
 export const ADD_COLLECTION_HINT = addHint('New Collection', 'Creates a collection.');
 export const ADD_ITEM_HINT = addHint('New Item', 'Creates an item.');
 
