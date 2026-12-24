@@ -164,7 +164,7 @@ test.describe('Template Layout Engine', () => {
     await expect(leftTab).toHaveAttribute('aria-label', 'Library');
   });
 
-  test('keyboard shortcuts: Ctrl+K targets left side search and Ctrl+L targets right side search', async ({ page }) => {
+  test('keyboard shortcuts: Ctrl+K is the global search, Ctrl+L goes through the side panels\' searches', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
@@ -177,16 +177,16 @@ test.describe('Template Layout Engine', () => {
     await page.waitForTimeout(1000);
 
     const leftSearch = page.locator('.primary-side-panel [data-search-position="left"]');
-    await expect(leftSearch).toBeVisible();
-    await expect(leftSearch).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K');
-    await expect(leftSearch).toHaveAttribute('title', /Ctrl-K/);
-
     const rightSearch = page.locator('.secondary-side-panel [data-search-position="right"]');
-    await expect(rightSearch).toBeVisible();
-    await expect(rightSearch).toHaveAttribute('aria-keyshortcuts', 'Control+L Meta+L');
-    await expect(rightSearch).toHaveAttribute('title', /Ctrl-L/);
+    for (const search of [leftSearch, rightSearch]) {
+      await expect(search).toBeVisible();
+      await expect(search).toHaveAttribute('aria-keyshortcuts', 'Control+L Meta+L');
+      await expect(search).toHaveAttribute('title', /Ctrl-L/);
+    }
 
     await page.keyboard.press('Control+k');
+    await expect(page.getByRole('combobox', { name: 'Search the Library' })).toBeFocused();
+    await page.keyboard.press('Control+l');
     await expect(leftSearch).toBeFocused();
     await page.keyboard.press('Control+l');
     await expect(rightSearch).toBeFocused();

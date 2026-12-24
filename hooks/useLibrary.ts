@@ -73,13 +73,19 @@ export function useLibrary({ allItems, allCollections, templates }: LibraryData)
   // "Select none": an id no collection has keeps the array non-empty (distinct from "show all") yet matches nothing
   const selectNoneCollectionFilter = useCallback(() => setFilterCollectionIds([NONE_COLLECTION_FILTER_ID]), []);
 
-  /** Opens the groups holding an item, a template's groups or a collection, and asks the tree to scroll to it. */
+  /** Opens the groups holding an item, a template's groups or a collection, and asks the tree to scroll to it.
+   *  When the collection filter hides it, the filter is cleared so it can show. */
   const reveal = useCallback(
     (target: LibraryRevealTarget) => {
-      expandKeys(libraryPathKeys(forest.nodes, target));
+      let nodes = forest.nodes;
+      if (filterCollectionIds.length > 0 && groupBy !== 'none' && libraryPathKeys(nodes, target).length === 0) {
+        setFilterCollectionIds([]);
+        nodes = buildLibraryForest({ groupBy, collections: allCollections, items: allItems, templates, filterCollectionIds: [] }).nodes;
+      }
+      expandKeys(libraryPathKeys(nodes, target));
       setRevealRequest({ ...target });
     },
-    [forest, expandKeys]
+    [forest, filterCollectionIds, groupBy, allCollections, allItems, templates, expandKeys]
   );
 
   return {

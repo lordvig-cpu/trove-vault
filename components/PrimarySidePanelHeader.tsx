@@ -191,9 +191,9 @@ export default function PrimarySidePanelHeader({
     : isLayout
     ? 'Layout'
     : 'Library';
-  const isRight = position === 'right';
-  const shortcutKey = isRight ? 'Ctrl-L' : 'Ctrl-K';
-  const shortcutAria = isRight ? 'Control+L Meta+L' : 'Control+K Meta+K';
+  // Ctrl+L reaches the side panels' searches (left first); Ctrl+K is the header's global search
+  const shortcutKey = 'Ctrl-L';
+  const shortcutAria = 'Control+L Meta+L';
   const searchInputTitle = isContent
     ? `Search Template Fields [shortcut: ${shortcutKey}]`
     : `Search Layout & Content [shortcut: ${shortcutKey}]`;

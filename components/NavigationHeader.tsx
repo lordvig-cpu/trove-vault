@@ -140,7 +140,9 @@ export default function NavigationHeader({
         {/* ------------------------------------------------------------------
             2.3 RIGHT SECTION: GLOBAL SEARCH, DATABASE STATUS & USER BADGE
             ------------------------------------------------------------------ */}
-        <div className="flex items-center gap-3 pr-4 relative z-10">
+        {/* z 10, raised to 86 while the search box has focus so its results dropdown covers the template toolbar
+            slot (85), like the Library flyout does */}
+        <div className="flex items-center gap-3 pr-4 relative z-10 focus-within:z-[86]">
           {search}
 
           {/* Live Supabase Connection Badge */}

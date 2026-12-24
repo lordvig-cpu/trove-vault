@@ -44,6 +44,7 @@ Local values cannot escape their parent stacking context.
 |------------|----------------------------------------|------------------------------------------------------|-----------------------------------------------|
 | 160        | Cursor-following drag badge           | LOCAL to the z=150 dock overlay                       | PanelDockDropZones.tsx / CSS                 |
 | 86         | Header nav section (logo, the Library tab and its flyout) | LOCAL to header wrapper; above the toolbar slot (85) so an open tree flyout covers the template toolbar | NavigationHeader.tsx |
+| 86         | Header right section (global search) while the search box has focus | LOCAL to header wrapper; 10 otherwise; raised so the results dropdown covers the toolbar slot (85) | NavigationHeader.tsx |
 | 85         | Top template editor toolbar slot      | LOCAL to header wrapper (thus above its 80)            | NavigationHeader.tsx; TemplateEditorContainerBar.tsx |
 | 80         | Tree flyout aside                     | LOCAL to the header nav section (86)                  | PrimarySidePanel.tsx                         |
 | 60 / 50    | Active / inactive navigation tab      | LOCAL to the header; stable on hover                  | navigationHeader.css                         |

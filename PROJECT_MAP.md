@@ -49,8 +49,10 @@ Conventions and architecture (data access, theming, template editor internals, b
   it has one, else the original detail view.
 - `MainContent.tsx` — chooses between ItemDetailView, the template editor stage, or the empty state.
 - `ModalContainers.tsx` — mounts whichever modal `useModals()` says is active.
-- `NavigationHeader.tsx` / `NavigationFooter.tsx` — the app's top bar (logo, the Library tab and its flyout) and bottom
-  status/dock bar.
+- `NavigationHeader.tsx` / `NavigationFooter.tsx` — the app's top bar (logo, the Library tab and its flyout, the global
+  search) and bottom status/dock bar.
+- `GlobalSearch.tsx` — the header's search box (Ctrl+K) and its results dropdown: Items, Collections and Templates
+  sections, arrow keys / Enter / Escape.
 - `OklchSeedControls.tsx` / `SeedColorPicker.tsx` — the footer's primary/secondary/background color pickers
   that override the three OKLCH seeds (saved per theme family).
 - `footerHints.tsx` / `headerHints.tsx` / `panelHints.tsx` — the hover-help text for the footer's icon buttons, for
@@ -249,6 +251,7 @@ its display style, with label and typography).
   Content) for its filter menu: display metadata and `hierarchyNodeCategory()`.
 - `libraryTree.ts` — the Library's groupings (pure): Collection → Template, Collection, Template or None, the
   collection filter, node keys, and the keys on the path to an item / template / collection.
+- `globalSearch.ts` — what the header search finds (pure): sectioned, ranked results with a line of detail each.
 - `itemAttributes.ts` — pure rules for how the item forms show an item's stored values: the template's fields, and
   every other value as an editable custom-field row that saves its original type while unchanged
   (`splitItemAttributes`, `rowValue`); covered by `tests/pure-helpers.spec.ts`.
@@ -295,7 +298,7 @@ direction/sizing helpers), `database.ts` (the Supabase-shaped `Database` type, h
 
 Playwright specs, run against a production build on port 3100: `workspace.spec.ts` (docking,
 preferences, keyboard shortcuts), `library-panel.spec.ts` (the Library flyout: Group by, filter, menus, docking), `library-tree.spec.ts`
-(the pure groupings in `lib/libraryTree.ts`), `template-layout.spec.ts` (the
+(the pure groupings in `lib/libraryTree.ts`), `global-search.spec.ts` (`lib/globalSearch.ts`), `template-layout.spec.ts` (the
 template editor), `template-drag-highlight.spec.ts`, `layout-tree.spec.ts` (the pure functions in
 `lib/layoutTree.ts`), `layout-content.spec.ts` (content bindings, display styles, values, styles), `layout-presets.spec.ts` (pre-defined content builders), `layout-recipes.spec.ts` (simple-template recipes and saved-layout resolution), `layout-history.spec.ts` (undo/redo history), `stacking.spec.ts` (responsive row-to-column stacking), `floating-menu.spec.ts` (gear menus floating when the Layout tree is hidden), `blueprint-groups.spec.ts` (the pure Blueprint grouping in `lib/blueprintGroups.ts`), `dock-buttons.spec.ts` (the Library flyout's Dock to Left / Right), `delete-container-confirm.spec.ts` and `leave-template-editor.spec.ts` (the two caution dialogs; need a real template, writes blocked), `data.spec.ts`, `item-images.spec.ts` (photo cleanup on item edit / delete, against a fake fetch), `pure-helpers.spec.ts` (colors, box / alignment / direction values, row mappers, tree categories and item search).
 

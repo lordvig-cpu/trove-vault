@@ -6,6 +6,8 @@ import { useCollections } from '@/hooks/useCollections';
 import { useModals } from '@/hooks/useModals';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import NavigationHeader from '@/components/NavigationHeader';
+import GlobalSearch from '@/components/GlobalSearch';
+import { getItemRootCollectionIds } from '@/lib/treeUtils';
 import NavigationFooter from '@/components/NavigationFooter';
 import MainContent from '@/components/MainContent';
 import PrimarySidePanel from '@/components/PrimarySidePanel';
@@ -42,6 +44,8 @@ const AUTO_OPEN_TEMPLATE_PANELS = false;
  *  that place). One list for the docked panels and their sliding copies alike, so a panel never loses it mid-move. */
 const SEARCHABLE_TABS: ReadonlySet<string> = new Set(['library', 'template_editor', 'template_hierarchy']);
 const hasSearchFilter = (tab: string | null | undefined) => !!tab && SEARCHABLE_TABS.has(tab);
+/** The tabs whose panel header has a search box of its own (Ctrl+L); the Library is searched from the header. */
+const SIDE_SEARCH_TABS: ReadonlySet<string> = new Set(['template_editor', 'template_hierarchy']);
 
 export default function Home() {
   /* ------------------------------------------------------------------------
@@ -56,6 +60,8 @@ export default function Home() {
     activeCollection,
     selectedItem,
     setSelectedItem,
+    selectItemWithChildren,
+    setActiveCollectionId,
     loading,
     error,
     fetchAllData,
@@ -229,6 +235,24 @@ export default function Home() {
     if (searchFocusTimer.current) clearTimeout(searchFocusTimer.current);
   }, []);
 
+  // Ctrl+K: the header's global search
+  const globalSearchRef = useRef<HTMLInputElement>(null);
+  const focusGlobalSearch = () => {
+    if (activeModal) return;
+    globalSearchRef.current?.focus();
+    globalSearchRef.current?.select();
+  };
+
+  // Ctrl+L: a side panel's own search (the Layout and Blueprint trees have one): the left one, or the right one
+  // when the left has none or already has focus. A closed panel opens for it (focusSidePanelSearch).
+  const focusNextSidePanelSearch = () => {
+    const focusedSide = (document.activeElement as HTMLElement | null)?.getAttribute('data-search-position');
+    const leftHasSearch = SIDE_SEARCH_TABS.has(primaryActiveTab);
+    const rightHasSearch = SIDE_SEARCH_TABS.has(secondaryActiveTab);
+    if (leftHasSearch && (focusedSide !== 'left' || !rightHasSearch)) focusSidePanelSearch('left');
+    else if (rightHasSearch) focusSidePanelSearch('right');
+  };
+
   const focusSidePanelSearch = (side: 'left' | 'right') => {
     if (activeModal) return;
     if (searchFocusTimer.current) clearTimeout(searchFocusTimer.current);
@@ -315,13 +339,13 @@ export default function Home() {
       key: 'k',
       ctrl: true,
       allowInInputs: true,
-      action: () => focusSidePanelSearch('left'),
+      action: focusGlobalSearch,
     },
     {
       key: 'l',
       ctrl: true,
       allowInInputs: true,
-      action: () => focusSidePanelSearch('right'),
+      action: focusNextSidePanelSearch,
     },
   ]);
 
@@ -360,6 +384,45 @@ export default function Home() {
 
   // A header flyout's dock buttons add it as a tab beside whatever that side panel already shows, never
   // replacing it; with 3 tabs there already, the button is unavailable.
+  // Shows the Library: its side panel's tab where it's docked, else its header pulldown
+  const showLibrary = () => {
+    if (primaryTabs.includes('library')) {
+      setPrimaryActiveTab('library');
+      setIsPrimarySidePanelOpen(true);
+    } else if (secondaryTabs.includes('library')) {
+      setSecondaryActiveTab('library');
+      setIsSecondaryOpen(true);
+    } else {
+      setIsPrimaryFlyoutOpen(true);
+    }
+  };
+
+  // The global search's results: an item opens on the canvas (and is revealed wherever the Library shows);
+  // a collection becomes the active one and, like a template, is shown in the Library.
+  const globalSearch = (
+    <GlobalSearch
+      inputRef={globalSearchRef}
+      items={allItems}
+      collections={allCollections}
+      templates={templates}
+      onOpenItem={(item) =>
+        leaveEditorThen(() => {
+          selectItemWithChildren(item, getItemRootCollectionIds(item, allItems)[0] ?? null);
+          library.reveal({ itemId: item.id });
+        })
+      }
+      onOpenCollection={(collection) => {
+        setActiveCollectionId(collection.id);
+        library.reveal({ collectionId: collection.id });
+        showLibrary();
+      }}
+      onOpenTemplate={(template) => {
+        library.reveal({ templateId: template.id });
+        showLibrary();
+      }}
+    />
+  );
+
   const libraryFlyoutPanel = (
     <PrimarySidePanel
       title="LIBRARY"
@@ -483,6 +546,7 @@ export default function Home() {
             libraryFlyoutPanel={libraryFlyoutPanel}
             libraryDockedSide={primaryTabs.includes('library') ? 'left' : secondaryTabs.includes('library') ? 'right' : null}
             onStartLibraryDrag={(e) => startDockDrag('library', e)}
+            search={globalSearch}
             onStartGrabbedContentDrag={(e) => startDockDrag('grabbed_content', e)}
             leftOccupiedWidth={leftOccupiedWidth}
             rightOccupiedWidth={rightOccupiedWidth}
