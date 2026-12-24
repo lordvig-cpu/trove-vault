@@ -230,8 +230,8 @@ need before changing the editor, the layout engine, the gear flyouts or the item
   Items tree's groups, whose id is `-templateId`) opens the Template menu (`TreeTemplateActionMenu`: New item,
   Edit template, Delete, and its name). With no collection filter on, the Items tree lists every template, so one
   no item uses yet shows as an empty group and is still reached there (`buildTemplateGroups` in
-  `lib/filterTreeForest.ts`; groups in name order, Uncategorized last). There is no separate Templates tree: the
-  Items tab's New Template button creates one.
+  `lib/filterTreeForest.ts`; groups in name order, Uncategorized last). There is no separate Templates tree, and no
+  New Template button: a template is meant to be made while adding an item (the New Item form, planned).
   The word "category" isn't used in the UI: these groups are templates. Only the Uncategorized group (items with no
   template) has nothing to edit, so under its New item action it shows its name in a disabled field whose hover
   help says so (`FixedNameProperties`), with no Revert / Save bar. Only a Blueprint built-in, with no properties at all, still shows its one action as a labelled row (`ActionMenuItem`) under a single Actions tab.

@@ -69,7 +69,6 @@ export default function Home() {
   const {
     activeModal,
     closeModal,
-    openTemplateManager,
     openCreateCollection,
     openCreateItem,
   } = modals;
@@ -406,7 +405,6 @@ export default function Home() {
       error={error}
       onAddNewItem={() => openCreateItem(null, null)}
       onAddNewCollection={() => openCreateCollection(null)}
-      onAddNewTemplate={() => openTemplateManager(null, undefined)}
       collections={allCollections}
       onHandlePointerDown={(e) => startDockDrag('items', e)}
       onStartTabDrag={(tab, e) => startDockDrag(tab, e)}
@@ -429,7 +427,6 @@ export default function Home() {
       error={error}
       onAddNewItem={() => openCreateItem(null, null)}
       onAddNewCollection={() => openCreateCollection(null)}
-      onAddNewTemplate={() => openTemplateManager(null, undefined)}
       collections={allCollections}
       onHandlePointerDown={(e) => startDockDrag('collections', e)}
       onStartTabDrag={(tab, e) => startDockDrag(tab, e)}
@@ -499,7 +496,6 @@ export default function Home() {
       error={error}
       onAddNewItem={() => openCreateItem(null, null)}
       onAddNewCollection={() => openCreateCollection(null)}
-      onAddNewTemplate={() => openTemplateManager(null, undefined)}
       collections={allCollections}
       onHandlePointerDown={(e) => startDockDrag('primary', e)}
       onStartTabDrag={(tab, e) => startDockDrag(tab, e)}
@@ -730,7 +726,6 @@ export default function Home() {
             onWidthChange={setSecondaryPanelWidth}
             onAddNewItem={() => openCreateItem(null, null)}
             onAddNewCollection={() => openCreateCollection(null)}
-            onAddNewTemplate={() => openTemplateManager(null, undefined)}
             collections={allCollections}
             onHandlePointerDown={(e) => startDockDrag('secondary', e)}
             onStartTabDrag={(tab, e) => startDockDrag(tab, e)}

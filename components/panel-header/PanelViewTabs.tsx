@@ -11,7 +11,6 @@ import {
   PanelFolderTabSvg,
   ItemsTabIcon,
   CollectionsTabIcon,
-  TemplateIcon,
   LayoutTabIcon,
   BlueprintTabIcon,
 } from '@/components/icons/PanelIcons';
@@ -30,7 +29,6 @@ import {
   ADD_COLLECTION_HINT,
   ADD_FIELD_HINT,
   ADD_ITEM_HINT,
-  ADD_TEMPLATE_HINT,
   EXPAND_ALL_HINT,
   ROW_EYES_HINT,
   UNPLACED_ONLY_HINT,
@@ -65,7 +63,6 @@ interface PanelViewTabsProps {
   onToggleShowUnplacedOnly?: () => void;
   /** Blueprint: adds a field of the type picked from the "+" menu. */
   onAddNewField?: (type: FieldType) => void;
-  onAddNewTemplate?: () => void;
   onAddNewCollection?: () => void;
   onAddNewItem?: () => void;
   searchQuery: string;
@@ -119,7 +116,6 @@ export default function PanelViewTabs({
   showUnplacedOnly,
   onToggleShowUnplacedOnly,
   onAddNewField,
-  onAddNewTemplate,
   onAddNewCollection,
   onAddNewItem,
   searchQuery,
@@ -329,33 +325,18 @@ export default function PanelViewTabs({
             ) : isLayout ? (
               null
             ) : (
-              <>
-                {onAddNewItem && (
-                  <ButtonHint hint={ADD_ITEM_HINT}>
-                    <button
-                      type="button"
-                      onClick={onAddNewItem}
-                      className="tree-tab-action-btn group"
-                      aria-label="Create New Item"
-                    >
-                      <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
-                    </button>
-                  </ButtonHint>
-                )}
-                {/* The Items tree groups by template, so a new template is made here (there is no Templates tab) */}
-                {!isGrabbed && onAddNewTemplate && (
-                  <ButtonHint hint={ADD_TEMPLATE_HINT}>
-                    <button
-                      type="button"
-                      onClick={onAddNewTemplate}
-                      className="tree-tab-action-btn group"
-                      aria-label="Create New Item Template"
-                    >
-                      <TemplateIcon className="w-3 h-3 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
-                    </button>
-                  </ButtonHint>
-                )}
-              </>
+              onAddNewItem && (
+                <ButtonHint hint={ADD_ITEM_HINT}>
+                  <button
+                    type="button"
+                    onClick={onAddNewItem}
+                    className="tree-tab-action-btn group"
+                    aria-label="Create New Item"
+                  >
+                    <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
+                  </button>
+                </ButtonHint>
+              )
             )}
 
             {/* Layout only: show every row's visibility eye (open eye, amber) or only on hover (slashed).

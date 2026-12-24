@@ -11,7 +11,6 @@ import {
   LayoutTabIcon,
   PinFilledIcon,
   PinOutlineIcon,
-  TemplateIcon,
 } from '@/components/icons/PanelIcons';
 import {
   FilterIcon,
@@ -90,11 +89,6 @@ const addHint = (title: string, description: string): HintContent => ({
   description,
 });
 export const ADD_FIELD_HINT = addHint('Add Field', 'Pick a field type to add it to this template.');
-export const ADD_TEMPLATE_HINT: HintContent = {
-  title: 'New Template',
-  action: { icon: <TemplateIcon /> },
-  description: 'Creates an item template. It shows in the Items tree as its own group, ready for new items.',
-};
 export const ADD_COLLECTION_HINT = addHint('New Collection', 'Creates a collection.');
 export const ADD_ITEM_HINT = addHint('New Item', 'Creates an item.');
 

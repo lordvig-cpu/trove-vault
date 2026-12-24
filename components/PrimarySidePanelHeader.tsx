@@ -42,7 +42,6 @@ export interface PrimarySidePanelHeaderProps {
   onClose: () => void;
   onAddNewItem?: () => void;
   onAddNewCollection?: () => void;
-  onAddNewTemplate?: () => void;
   collections?: CollectionRecord[];
 
   // Multi-Select Array Props
@@ -90,7 +89,6 @@ export type PanelHeaderPassThroughProps = Pick<
   | 'onSearchChange'
   | 'onAddNewItem'
   | 'onAddNewCollection'
-  | 'onAddNewTemplate'
   | 'collections'
   | 'filterCollectionIds'
   | 'onToggleFilterCollection'
@@ -155,7 +153,6 @@ export default function PrimarySidePanelHeader({
   onClose,
   onAddNewItem,
   onAddNewCollection,
-  onAddNewTemplate,
   collections = [],
   filterCollectionIds = [],
   onToggleFilterCollection = () => {},
@@ -311,7 +308,6 @@ export default function PrimarySidePanelHeader({
         showUnplacedOnly={showUnplacedOnly}
         onToggleShowUnplacedOnly={onToggleShowUnplacedOnly}
         onAddNewField={onAddNewField}
-        onAddNewTemplate={onAddNewTemplate}
         onAddNewCollection={onAddNewCollection}
         onAddNewItem={onAddNewItem}
         searchQuery={searchQuery}

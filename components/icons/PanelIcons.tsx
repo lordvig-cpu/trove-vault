@@ -277,26 +277,8 @@ export const CollectionsTabIcon = ({ className = 'w-3.5 h-3.5' }: { className?: 
   </svg>
 );
 
-/** TemplateIcon: a page layout in three blocks -- a wide header over a narrow column and a wider one --
-    for an item template (the Items tab's New Template button). */
-export const TemplateIcon = ({ className = 'w-3.5 h-3.5' }: { className?: string }) => (
-  <svg
-    className={className}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <rect x="3.5" y="3.5" width="17" height="6" rx="1.5" />
-    <rect x="3.5" y="12.5" width="5" height="8" rx="1.5" />
-    <rect x="11.5" y="12.5" width="9" height="8" rx="1.5" />
-  </svg>
-);
-
-/** EditTemplateIcon: TemplateIcon's page layout with a pencil in place of its last block, for opening a template
+/** EditTemplateIcon: a page layout in three blocks (a wide header over a narrow column and a wider one) with a
+    pencil in place of its last block, for opening a template
     in the editor. */
 export const EditTemplateIcon = ({ className = 'w-3.5 h-3.5' }: { className?: string }) => (
   <svg
