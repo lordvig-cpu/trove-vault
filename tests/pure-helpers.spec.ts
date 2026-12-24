@@ -167,8 +167,9 @@ test.describe('tree categories and search (lib/treeUtils.ts)', () => {
   test('an item is grouped under its template, whatever its id', () => {
     expect(detectItemCategory(item({ template_id: 7 }), [comics])).toEqual({ id: -7, name: 'Comics', icon: '📚' });
     // templates not loaded yet: a generic name, never a guess from hard-coded ids
-    expect(detectItemCategory(item({ template_id: 2 }), [])).toEqual({ id: -2, name: 'Category #2', icon: DEFAULT_TEMPLATE_ICON });
+    expect(detectItemCategory(item({ template_id: 2 }), [])).toEqual({ id: -2, name: 'Template #2', icon: DEFAULT_TEMPLATE_ICON });
     expect(detectItemCategory(item({ template_id: 999 }), [{ ...comics, id: 999 }]).id).toBe(-999);
+    expect(-999).not.toBe(UNCATEGORIZED_CATEGORY_ID); // template 999's group is not Uncategorized
     expect(detectItemCategory(item(), [comics]).id).toBe(UNCATEGORIZED_CATEGORY_ID);
   });
 

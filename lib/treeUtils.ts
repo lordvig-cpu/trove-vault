@@ -6,7 +6,8 @@ import { SearchScope } from '@/components/NavigationHeader';
 
 export const STANDALONE_COLLECTION_ID = 0;
 /** The Items tree's virtual category for items with no template (category ids are -templateId). */
-export const UNCATEGORIZED_CATEGORY_ID = -999;
+// Far below any -templateId, so no real template's group can share it (it was -999: template 999 collided)
+export const UNCATEGORIZED_CATEGORY_ID = Number.MIN_SAFE_INTEGER;
 
 export interface TreeSearchHighlight {
   itemId: number;
