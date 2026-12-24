@@ -54,6 +54,15 @@ function revealSelector(target: LibraryRevealTarget): string {
   return `[data-library-key="c${target.collectionId}/"]`;
 }
 
+/** The nearest ancestor that scrolls vertically (the tree's panel body). */
+function scrollParent(element: HTMLElement): HTMLElement | null {
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node);
+    if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight) return node;
+  }
+  return null;
+}
+
 export default function TreeContent({
   forest,
   activeCollectionId,
@@ -79,13 +88,19 @@ export default function TreeContent({
 }: TreeContentProps) {
   const rootRef = useRef<HTMLDivElement>(null);
 
-  // After the groups holding a revealed thing have opened (the next frames), bring its first row into view
+  // After the groups holding a revealed thing have opened (the next frames), bring its first row into view by
+  // scrolling the tree's own scroll box only: scrollIntoView would also scroll every scrollable ancestor, the
+  // main canvas included (it jumped to its bottom when the Library was docked).
   useEffect(() => {
     if (!revealRequest) return;
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
         const row = rootRef.current?.querySelector<HTMLElement>(revealSelector(revealRequest));
-        row?.scrollIntoView({ block: 'center' });
+        const scroller = row && scrollParent(row);
+        if (!row || !scroller) return;
+        const rowBox = row.getBoundingClientRect();
+        const boxBox = scroller.getBoundingClientRect();
+        scroller.scrollTop += rowBox.top - boxBox.top - (scroller.clientHeight - rowBox.height) / 2;
       });
     });
     return () => cancelAnimationFrame(frame);
