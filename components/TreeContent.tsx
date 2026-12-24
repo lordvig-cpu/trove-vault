@@ -63,6 +63,7 @@ export interface TreeContentProps {
   position?: 'left' | 'right';
   treeView?: TreeTab;
   templateIcons?: ReadonlyMap<number, string>;
+  templateItemCounts?: ReadonlyMap<number, number>;
 }
 
 /* ==========================================================================
@@ -186,6 +187,7 @@ export default function TreeContent({
   position,
   treeView,
   templateIcons,
+  templateItemCounts,
 }: TreeContentProps) {
   const effectivePosition = position ?? 'left';
 
@@ -258,6 +260,7 @@ export default function TreeContent({
     onDeleteCollection,
     onDeleteTemplate,
     onEditCollection,
+    templateItemCounts,
   };
 
   /* ------------------------------------------------------------------------
@@ -269,7 +272,7 @@ export default function TreeContent({
       {filteredForest.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-32 text-center px-4 select-none">
           <SearchGlassIcon className="w-5 h-5 mb-1" />
-          <p className="text-xs ui-muted">No categories, collections, templates, or items found</p>
+          <p className="text-xs ui-muted">No collections, templates, or items found</p>
         </div>
       ) : (
         /* Forest Root Nodes (Categories & Collections & Templates) */

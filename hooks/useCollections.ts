@@ -209,6 +209,11 @@ export function useCollections() {
       }
 
       setTemplates((prev) => prev.filter((t) => t.id !== id));
+      // The database sets its items' template_id to null (ON DELETE SET NULL); match that here so they move to
+      // Uncategorized now instead of showing under a template that no longer exists until the next reload.
+      const unlink = (item: ItemRecord) => (item.template_id === id ? { ...item, template_id: null } : item);
+      setAllItems((prev) => prev.map(unlink));
+      setSelectedItem((prev) => (prev ? unlink(prev) : prev));
     },
     []
   );

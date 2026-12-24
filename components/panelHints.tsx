@@ -71,7 +71,7 @@ export const closeMenuHint = (name: string): HintContent => ({
 });
 
 const TABS: Record<string, { title: string; icon: React.ReactNode; description: string }> = {
-  items: { title: 'Items', icon: <ItemsTabIcon />, description: 'Your items, organized by category.' },
+  items: { title: 'Items', icon: <ItemsTabIcon />, description: 'Your items, grouped by template.' },
   collections: { title: 'Collections', icon: <CollectionsTabIcon />, description: 'Your collections and the items in each one.' },
   templates: { title: 'Templates', icon: <TemplatesTabIcon />, description: 'Item templates and the items that use each one.' },
   template_editor: { title: 'Blueprint', icon: <BlueprintTabIcon />, description: 'The fields of the template you are editing.' },

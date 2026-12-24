@@ -7,7 +7,7 @@ import { useTreeSelection } from '@/context/TreeSelectionContext';
 import TreeCollectionActionMenu from '@/components/TreeCollectionActionMenu';
 import TreeTemplateActionMenu from '@/components/TreeTemplateActionMenu';
 import TreeItemActionMenu from '@/components/TreeItemActionMenu';
-import { STANDALONE_COLLECTION_ID } from '@/lib/treeUtils';
+import { STANDALONE_COLLECTION_ID, UNCATEGORIZED_CATEGORY_ID } from '@/lib/treeUtils';
 import { CollectionRecord } from '@/types/collection';
 import { ChevronDownIcon, ChevronRightIcon } from '@/components/icons/PanelIcons';
 import { FileIcon, FolderIcon } from '@/components/icons/ContentIcons';
@@ -194,7 +194,7 @@ function UnifiedTreeItem({
 }
 
 /* ==========================================================================
-   3. COLLECTION / CATEGORY / TEMPLATE ROW
+   3. COLLECTION / TEMPLATE GROUP ROW
    ========================================================================== */
 
 export default function UnifiedTree({
@@ -213,9 +213,12 @@ export default function UnifiedTree({
   const isRightSide = position === 'right';
   const [displayLimit, setDisplayLimit] = useState(CHUNK_SIZE);
 
-  const isVirtualCategory = collection.id < 0;
-  // Collection and template flyouts are the wide two-tab shell; a category's (Actions only) is the narrow one
-  const menu = useTreeActionMenu(`node-${collection.id}`, 240, position, treeType === 'templates' || !isVirtualCategory ? MENU_WIDTH_PX.xwide : MENU_WIDTH_PX.normal);
+  // A negative id is a group made from an item template (id = -template id), in any tree; Uncategorized is the
+  // one such group with no template behind it, so it keeps its own fixed menu.
+  const isUncategorized = collection.id === UNCATEGORIZED_CATEGORY_ID;
+  const isTemplateGroup = collection.id < 0 && !isUncategorized;
+  const rowKind = isTemplateGroup ? 'Template' : isUncategorized ? 'Group' : 'Collection';
+  const menu = useTreeActionMenu(`node-${collection.id}`, 240, position, MENU_WIDTH_PX.xwide);
   const effectiveCollectionId =
     collection.id === STANDALONE_COLLECTION_ID ? null : collection.id;
   const [uncontrolledOpen, setUncontrolledOpen] = useState(true);
@@ -252,7 +255,7 @@ export default function UnifiedTree({
       <div
         onClick={() => onSelectCollection(collection.id)}
         onContextMenu={menu.handleRowContextMenu}
-        title={`${treeType === 'templates' ? 'Template' : isVirtualCategory ? 'Category' : 'Collection'}: ${collection.name}`}
+        title={`${rowKind}: ${collection.name}`}
         style={{ top: `${stickyTop}px`, zIndex: stickyZIndex, ...(isRightSide ? { paddingLeft: depth * 24.5 + 44 } : {}) }}
         className={[
           'group flex items-center h-8 px-2 gap-1.5 cursor-pointer transition w-full min-w-0 tree-category-sticky-header',
@@ -274,7 +277,7 @@ export default function UnifiedTree({
             'cursor-pointer transition select-none',
             !hasChildren && 'tree-hidden pointer-events-none cursor-default',
           ].filter(Boolean).join(' ')}
-          title={localIsOpen ? 'Collapse category' : 'Expand category'}
+          title={localIsOpen ? 'Collapse' : 'Expand'}
         >
           {localIsOpen ? <ChevronDownIcon className="w-3 h-3" /> : <ChevronRightIcon className="w-3 h-3" />}
         </button>
@@ -288,7 +291,7 @@ export default function UnifiedTree({
           aria-label={collection.name}
           aria-pressed={isActiveCollection}
           onClick={event => { event.stopPropagation(); onSelectCollection(collection.id); }}
-          title={`${treeType === 'templates' ? 'Template' : isVirtualCategory ? 'Category' : 'Collection'}: ${collection.name}`}
+          title={`${rowKind}: ${collection.name}`}
           className="text-left cursor-pointer text-[13px] tracking-tight font-medium truncate shrink min-w-0"
         >
           {collection.name}
@@ -308,7 +311,7 @@ export default function UnifiedTree({
         {!isRightSide && gearElement}
       </div>
 
-      {treeType === 'templates' ? (
+      {isTemplateGroup ? (
         <TreeTemplateActionMenu
           template={collection}
           menu={menu}
@@ -317,7 +320,7 @@ export default function UnifiedTree({
       ) : (
         <TreeCollectionActionMenu
           collection={collection}
-          isVirtualCategory={isVirtualCategory}
+          isUncategorized={isUncategorized}
           menu={menu}
           position={position}
         />

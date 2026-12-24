@@ -226,9 +226,12 @@ need before changing the editor, the layout engine, the gear flyouts or the item
   or at once on a click, which pins it; Escape closes just the options. The editor menus' groups are Select
   element (**Previous: <name>** / **Next: <name>**), Add container (Before / Inside / After; the Body has a
   single Add container inside), Add content (Field list / Header / Stat row) and Split container (2 / 3 columns,
-  2 / 3 rows). A Category has nothing to edit, so under its action bar it shows
-  its name (the item template's) in a disabled field whose hover help says so (`FixedNameProperties`), with no
-  Revert / Save bar. Only a Blueprint built-in, with no properties at all, still shows its one action as a labelled row (`ActionMenuItem`) under a single Actions tab.
+  2 / 3 rows). A group made from an item template (the
+  Items tree's and the Collections tree's standalone groups, whose id is `-templateId`) opens the Template menu
+  (`TreeTemplateActionMenu`: New item, Edit template, Delete, and its name), the same as the Templates tree's rows.
+  The word "category" isn't used in the UI: these groups are templates. Only the Uncategorized group (items with no
+  template) has nothing to edit, so under its New item action it shows its name in a disabled field whose hover
+  help says so (`FixedNameProperties`), with no Revert / Save bar. Only a Blueprint built-in, with no properties at all, still shows its one action as a labelled row (`ActionMenuItem`) under a single Actions tab.
 - The Items / Collections / Templates trees' menus are titled "Item", "Collection", "Template" (wide shell, like
   the template flyouts), an action bar over their Properties. Properties edits what is already saved -- creating
   stays in the actions' modals (New item, Add child item, New sub-collection).
@@ -254,7 +257,7 @@ need before changing the editor, the layout engine, the gear flyouts or the item
   stepping: from the tree, its row's flyout; from a floating menu, the window turns into that
   element's menu where it is. Each owner says how through `LayoutNavigationProvider`
   (`context/LayoutNavigationContext.tsx`; provided by `TemplateHierarchyTree` and `FloatingNodeMenuHost`).
-- Every tree/template gear-icon flyout -- whether it's pure Actions (Item, Collection, Category,
+- Every tree/template gear-icon flyout -- whether it's pure Actions (Item, Collection, Uncategorized,
   Template) or mixes Actions with Properties (Body, a standard container, a Content-tab field) --
   is built from exactly one shared shell and CSS file, `TreeSubMenu.tsx`
   (`app/styles/components/TreeSubMenu.css`), always in `splitBody` mode: a narrow "head" card
@@ -270,8 +273,8 @@ need before changing the editor, the layout engine, the gear flyouts or the item
   a card this tall, but the original bug when a much shorter head reused the same rule), so it's
   fixed in absolute px instead. `subheader` always renders, giving the head card its band and divider
   unconditionally too -- what varies is only its *content*: a menu with properties puts its action bar there
-  (`MenuActionBar`, see above), and so does a Category row's (`TreeCollectionActionMenu.tsx`'s virtual-category
-  branch, titled "Category"); a menu with no properties (a Blueprint built-in's, `BlueprintBuiltinActionMenu`,
+  (`MenuActionBar`, see above), and so does the Uncategorized row's (`TreeCollectionActionMenu.tsx`'s
+  `isUncategorized` branch, titled "Uncategorized"); a menu with no properties (a Blueprint built-in's, `BlueprintBuiltinActionMenu`,
   titled with the value's name) shows a single Actions tab (`ActionMenuTabs`): the side panels' paper-folder tab
   (`PanelFolderTabSvg` + `.tree-folder-tab`, square with 8px top corners, a small icon and its name -- `useTabsFit`
   drops idle tabs to icons when names don't fit), standing on the bottom edge of a full-width amber-tinted dark

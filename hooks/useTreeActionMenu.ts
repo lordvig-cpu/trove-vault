@@ -33,7 +33,7 @@ export function releaseMenuPin(menuId: string) {
 /** The flyout shells' widths in px (TreeSubMenu.css, at the 16px root size): a right-docked panel's flyout opens
     leftward from the panel's edge by its width, so each row must pass the width its menu really renders at. */
 export const MENU_WIDTH_PX = {
-  /** `.menuShell`, 14rem: an Actions-only flyout (a category, a Blueprint built-in). */
+  /** `.menuShell`, 14rem: an Actions-only flyout (a Blueprint built-in). */
   normal: 224,
   /** `.menuShellXWide`, 17.5rem: the two-tab flyouts (item, collection, template, Layout container / content). */
   xwide: 280,

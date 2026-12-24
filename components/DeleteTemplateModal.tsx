@@ -7,13 +7,15 @@ import { CloseIcon, WarningIcon } from '@/components/icons/PanelIcons';
 
 interface DeleteTemplateModalProps {
   templateName: string;
+  /** How many items use the template: they are kept, and move to Uncategorized. */
+  itemCount: number;
   /** Deletes the template; a thrown error is shown in the modal and keeps it open. */
   onConfirm: () => Promise<void> | void;
   onClose: () => void;
 }
 
-/** Styled confirmation for deleting a template, shared by the tree and editor menus. */
-export default function DeleteTemplateModal({ templateName, onConfirm, onClose }: DeleteTemplateModalProps) {
+/** Styled confirmation for deleting a template, from its tree gear menu. */
+export default function DeleteTemplateModal({ templateName, itemCount, onConfirm, onClose }: DeleteTemplateModalProps) {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,7 +54,21 @@ export default function DeleteTemplateModal({ templateName, onConfirm, onClose }
           <p className="text-sm confirm-modal-item leading-relaxed">
             Are you sure you want to delete the template{' '}
             <strong className="confirm-modal-item-name">&quot;{templateName}&quot;</strong>? Its fields and
-            saved layout are removed. Items that use it are kept.
+            saved layout are removed.
+          </p>
+          <p className="text-sm confirm-modal-item leading-relaxed">
+            {itemCount === 0 ? (
+              'No items use this template.'
+            ) : (
+              <>
+                <strong className="confirm-modal-item-name">
+                  {itemCount} {itemCount === 1 ? 'item uses' : 'items use'}
+                </strong>{' '}
+                this template. {itemCount === 1 ? 'It is' : 'They are'} kept, and{' '}
+                {itemCount === 1 ? 'moves' : 'move'} to Uncategorized Items with {itemCount === 1 ? 'its' : 'their'}{' '}
+                values.
+              </>
+            )}
           </p>
         </div>
 

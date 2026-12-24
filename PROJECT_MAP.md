@@ -39,8 +39,8 @@ Conventions and architecture (data access, theming, template editor internals, b
   backdrop cancel) under `LeaveTemplateEditorModal` and `DeleteContainerModal`.
 - `DeleteContainerModal.tsx` — confirm deleting a layout container that holds anything, listing the containers and
   content inside it (`hooks/useConfirmRemoveContainer.ts`).
-- `DeleteTemplateModal.tsx` — styled confirm dialog for deleting a template (used by both the tree
-  and editor template menus).
+- `DeleteTemplateModal.tsx` — styled confirm dialog for deleting a template (from its tree gear menu), saying how
+  many items use it and that they move to Uncategorized.
 - `LeaveTemplateEditorModal.tsx` — the Save / Discard / Keep Editing `CautionModal` shown when leaving the template editor
   with unsaved layout changes (`hooks/useLeaveTemplateEditorGuard.ts`).
 - `DynamicWatermark.tsx` — the idle-state hero watermark/video on an empty main canvas.
@@ -110,12 +110,13 @@ Conventions and architecture (data access, theming, template editor internals, b
   and fields it includes (and a field list's row style), then add into the container (`lib/presetDialog.ts` opens it).
 - `TemplateManagerModal.tsx` — browse/apply/create-custom template picker (from Collections menus).
 - `TreeCollectionActionMenu.tsx` / `TreeItemActionMenu.tsx` / `TreeTemplateActionMenu.tsx` — the
-  tree-gear popup menus for a collection (or category), item, and template row: an action bar over
-  the row's Properties (a category's is just its name, disabled).
+  tree-gear popup menus for a collection (or the Uncategorized group), item, and template row -- a template row
+  being any group made from a template, in every tree: an action bar over the row's Properties (Uncategorized's is
+  just its name, disabled).
 - `TreeItemProperties.tsx` — an item flyout's Properties tab: name, Template, Photo, Fields and Custom Fields cards,
   saved with Save (`useItemEditor`).
 - `TreeMenuProperties.tsx` — shared pieces of those Properties tabs: `PropertyField`, the Revert / Save `PropertiesSaveBar`,
-  `NameProperties` (a collection's or template's name) and `FixedNameProperties` (a category's, disabled with help).
+  `NameProperties` (a collection's or template's name) and `FixedNameProperties` (the Uncategorized group's, disabled with help).
 - `TreeContent.tsx` — the shared tree view (Items/Collections/Templates), rendered per dock/flyout.
 - `TreeGearButton.tsx` — a tree row's gear (idle / hovered open / pinned looks) for every tree: Items, Collections,
   Templates, Layout and Content.

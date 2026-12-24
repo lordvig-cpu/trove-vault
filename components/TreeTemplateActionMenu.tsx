@@ -27,6 +27,7 @@ export default function TreeTemplateActionMenu({
     onEditTemplate,
     onRenameTemplate,
     onDeleteTemplate,
+    templateItemCounts,
   } = useTreeActions();
 
   const rawTemplateId = Math.abs(template.id);
@@ -98,6 +99,7 @@ export default function TreeTemplateActionMenu({
     {confirmingDelete && onDeleteTemplate && (
       <DeleteTemplateModal
         templateName={template.name}
+        itemCount={templateItemCounts?.get(rawTemplateId) ?? 0}
         onConfirm={() => onDeleteTemplate(rawTemplateId)}
         onClose={() => setConfirmingDelete(false)}
       />

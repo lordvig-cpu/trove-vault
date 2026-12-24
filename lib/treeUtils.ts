@@ -97,7 +97,7 @@ export function detectItemCategory(
     }
 
     // Fallback if templates array is empty or still fetching
-    return { id: -item.template_id, name: `Category #${item.template_id}`, icon: DEFAULT_TEMPLATE_ICON };
+    return { id: -item.template_id, name: `Template #${item.template_id}`, icon: DEFAULT_TEMPLATE_ICON };
   }
 
   // 2. Generic Fallback for unassigned items

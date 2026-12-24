@@ -1,61 +1,52 @@
 'use client';
 
 import React from 'react';
-import { UNCATEGORIZED_CATEGORY_ID } from '@/lib/treeUtils';
 import { CollectionRecord } from '@/types/collection';
 import { useTreeActions } from '@/context/TreeActionsContext';
 import { useTreeActionMenu } from '@/hooks/useTreeActionMenu';
 import { ActionIcon } from '@/components/icons/LayoutIcons';
 import TreeSubMenu, { MenuActionBar } from '@/components/TreeSubMenu';
-import { HintRef, type HintContent } from '@/components/HoverHint';
+import { type HintContent } from '@/components/HoverHint';
 import { FixedNameProperties, NameProperties } from '@/components/TreeMenuProperties';
 import { InboxIcon } from '@/components/icons/GlyphIcons';
 import { FileIcon, FolderIcon } from '@/components/icons/ContentIcons';
 import { GearIcon } from '@/components/icons/TreeIcons';
-import { EditTemplateIcon, TrashCanIcon } from '@/components/icons/PanelIcons';
+import { TrashCanIcon } from '@/components/icons/PanelIcons';
 
 // Both kinds show their actions as an action bar (MenuActionBar) over their Properties. A real collection's name can be
-// edited; a category is virtual, made from a template, so its name is the template's and only shown.
+// edited; the Uncategorized group is virtual (the items with no template), so its name is fixed and only shown. A
+// group made from a template isn't drawn here: its gear opens the Template menu (TreeTemplateActionMenu).
 
-const CATEGORY_NAME_HINT: HintContent = {
-  title: 'Category name',
-  description: (
-    <>
-      Categories are defined by the Item Template and cannot be changed here. Use the{' '}
-      <HintRef icon={<EditTemplateIcon />}>Edit Item Template</HintRef> function instead to change the Item Template
-      name.
-    </>
-  ),
-};
 const UNCATEGORIZED_NAME_HINT: HintContent = {
-  title: 'Category name',
-  description: 'This category holds the items that have no Item Template. Its name cannot be changed.',
+  title: 'Group name',
+  description:
+    'This group holds the items that have no Item Template, and its name cannot be changed. Choose a Template in an ' +
+    "item's Properties to move it into that template's group.",
 };
 
 interface TreeCollectionActionMenuProps {
   collection: CollectionRecord;
-  isVirtualCategory: boolean;
+  /** The Uncategorized group (UNCATEGORIZED_CATEGORY_ID), not a real collection. */
+  isUncategorized: boolean;
   menu: ReturnType<typeof useTreeActionMenu>;
   position?: 'left' | 'right';
 }
 
 export default function TreeCollectionActionMenu({
   collection,
-  isVirtualCategory,
+  isUncategorized,
   menu,
   position,
 }: TreeCollectionActionMenuProps) {
   const {
     onAddSubItem,
-    onEditTemplate,
     onRenameCollection,
     onDeleteCollection,
     onEditCollection,
     onAddSubCollection,
   } = useTreeActions();
 
-  if (isVirtualCategory) {
-    const isUncategorized = collection.id === UNCATEGORIZED_CATEGORY_ID;
+  if (isUncategorized) {
     return (
       <TreeSubMenu
         isOpen={menu.isMenuOpen}
@@ -68,7 +59,7 @@ export default function TreeCollectionActionMenu({
         position={position}
         splitBody
         className="menuShellXWide"
-        title="Category"
+        title="Uncategorized"
         titleIcon={<ActionIcon className="w-4 h-4" />}
         subheader={
           <MenuActionBar
@@ -76,33 +67,18 @@ export default function TreeCollectionActionMenu({
               {
                 id: 'new-item',
                 label: 'New item',
-                caption: 'Add record to this category',
+                caption: 'Create item with no template',
                 Icon: FileIcon,
                 onClick: () => {
                   onAddSubItem(collection.id, null);
                   menu.closeMenu();
                 },
               },
-              // Uncategorized has no template behind it to edit
-              ...(!isUncategorized
-                ? [
-                    {
-                      id: 'edit-template',
-                      label: 'Edit item template',
-                      caption: 'Manage attributes & schema',
-                      Icon: EditTemplateIcon,
-                      onClick: () => {
-                        onEditTemplate?.(Math.abs(collection.id));
-                        menu.closeMenu();
-                      },
-                    },
-                  ]
-                : []),
             ]}
           />
         }
       >
-        <FixedNameProperties name={collection.name} hint={isUncategorized ? UNCATEGORIZED_NAME_HINT : CATEGORY_NAME_HINT} />
+        <FixedNameProperties name={collection.name} hint={UNCATEGORIZED_NAME_HINT} />
       </TreeSubMenu>
     );
   }

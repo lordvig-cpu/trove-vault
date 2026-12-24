@@ -19,6 +19,8 @@ export interface TreeActionsContextValue {
   onDeleteTemplate?: (id: number) => Promise<void> | void;
   onEditCollection?: (collection: CollectionRecord) => void;
   onAddSubCollection?: (parentCollectionId: number) => void;
+  /** How many items use each template (by template id), counting every item, not only a tree's roots. */
+  templateItemCounts?: ReadonlyMap<number, number>;
 }
 
 const TreeActionsContext = createContext<TreeActionsContextValue | null>(null);

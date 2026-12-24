@@ -122,6 +122,15 @@ export function usePanelRenderers({
     [collections.templates]
   );
 
+  // For the Template menu's delete confirmation: how many items deleting each template affects
+  const templateItemCounts = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const item of collections.allItems) {
+      if (item.template_id) counts.set(item.template_id, (counts.get(item.template_id) ?? 0) + 1);
+    }
+    return counts;
+  }, [collections.allItems]);
+
   const handleTreeSelectItem = (item: ItemRecord, collectionId: number | null) => {
     // Clear the search in the same update so its sole match cannot override this click.
     const pattern = searchQuery.trim();
@@ -157,6 +166,7 @@ export function usePanelRenderers({
       <TreePanelContext.Provider value={{ isFlyout, isPinned: !isFlyout && (pos === 'left' ? isPinned : isSecondaryPinned) }}>
         <TreeContent
           templateIcons={templateIcons}
+          templateItemCounts={templateItemCounts}
           treeView={content === 'collections' ? 'collections' : content === 'templates' ? 'templates' : 'items'}
           unifiedForest={forest}
           searchQuery={tree.searchQuery}
