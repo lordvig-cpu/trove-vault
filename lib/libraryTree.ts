@@ -26,7 +26,7 @@ import {
 export type LibraryGroupBy = 'collection-template' | 'collection' | 'template' | 'none';
 
 export const LIBRARY_GROUP_BY_OPTIONS: { value: LibraryGroupBy; label: string }[] = [
-  { value: 'collection-template', label: 'Collection, then Template' },
+  { value: 'collection-template', label: 'Collection > Template' },
   { value: 'collection', label: 'Collection' },
   { value: 'template', label: 'Template' },
   { value: 'none', label: 'None (all items)' },

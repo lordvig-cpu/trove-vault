@@ -27,7 +27,7 @@ const items = [
 const names = (nodes: LibraryNode[]) => nodes.map((node) => node.name);
 const find = (nodes: LibraryNode[], name: string) => nodes.find((node) => node.name === name)!;
 
-test('Collection, then Template: collections hold sub-collections, then their items by template', () => {
+test('Collection > Template: collections hold sub-collections, then their items by template', () => {
   const { nodes, items: rootItems } = buildLibraryForest({ groupBy: 'collection-template', collections, items, templates });
   expect(rootItems).toEqual([]);
   expect(names(nodes)).toEqual(['Shelf', 'Attic', 'Not in a collection']);
