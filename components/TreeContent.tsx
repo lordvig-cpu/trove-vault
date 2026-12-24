@@ -115,6 +115,7 @@ export default function TreeContent({
     onSelectItem,
     position: position ?? 'left',
     templateIcons,
+    revealRequest,
   };
 
   const actionsValue: TreeActionsContextValue = {

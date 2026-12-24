@@ -3,6 +3,7 @@
 import React, { createContext, useContext } from 'react';
 import { ItemRecord } from '@/types/item';
 import type { LibraryNode } from '@/lib/libraryTree';
+import type { LibraryRevealTarget } from '@/hooks/useLibrary';
 
 export interface TreeSelectionContextValue {
   activeCollectionId: number | null;
@@ -15,6 +16,8 @@ export interface TreeSelectionContextValue {
   position?: 'left' | 'right';
   /** Each template's icon by template id, so an item row can show its template's icon. */
   templateIcons?: ReadonlyMap<number, string>;
+  /** The thing a search result asked the tree to show: a group holding that item draws enough rows to include it. */
+  revealRequest?: LibraryRevealTarget | null;
 }
 
 const TreeSelectionContext = createContext<TreeSelectionContextValue | null>(null);

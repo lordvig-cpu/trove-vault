@@ -8,6 +8,7 @@ import TreeCollectionActionMenu from '@/components/TreeCollectionActionMenu';
 import TreeTemplateActionMenu from '@/components/TreeTemplateActionMenu';
 import TreeItemActionMenu from '@/components/TreeItemActionMenu';
 import type { LibraryNode } from '@/lib/libraryTree';
+import type { LibraryRevealTarget } from '@/hooks/useLibrary';
 import { ChevronDownIcon, ChevronRightIcon } from '@/components/icons/PanelIcons';
 import { FileIcon, FolderIcon } from '@/components/icons/ContentIcons';
 import TreeGearButton from '@/components/TreeGearButton';
@@ -34,6 +35,36 @@ const NODE_KIND_LABEL: Record<LibraryNode['kind'], string> = {
    ========================================================================== */
 
 const CHUNK_SIZE = 50;
+
+/** Whether this item is the one with this id, or holds it among its sub-items. */
+function holdsItem(item: ItemRecord, itemId: number): boolean {
+  return item.id === itemId || (item.children ?? []).some((child) => holdsItem(child, itemId));
+}
+
+/** The rows to draw so a revealed item (or the row holding it) is included, rounded up to a chunk; 0 if none. */
+function revealLimit(items: ItemRecord[], revealRequest: LibraryRevealTarget | null | undefined): number {
+  if (!revealRequest || !('itemId' in revealRequest)) return 0;
+  const index = items.findIndex((item) => holdsItem(item, revealRequest.itemId));
+  return index < 0 ? 0 : Math.ceil((index + 1) / CHUNK_SIZE) * CHUNK_SIZE;
+}
+
+/**
+ * How many of a list's rows to draw: CHUNK_SIZE at first, plus a chunk per "Load more". When a search result
+ * asks to reveal an item further down the list (or one of its sub-items), the limit grows to the chunk that
+ * includes it, during render, so the row is there when the tree scrolls to it.
+ */
+function useDisplayLimit(items: ItemRecord[], revealRequest: LibraryRevealTarget | null | undefined) {
+  // A group the reveal itself opens mounts with the request already set, so the first limit allows for it too
+  const [displayLimit, setDisplayLimit] = useState(() => Math.max(CHUNK_SIZE, revealLimit(items, revealRequest)));
+  const [seenReveal, setSeenReveal] = useState(revealRequest);
+  if (revealRequest !== seenReveal) {
+    setSeenReveal(revealRequest);
+    const needed = revealLimit(items, revealRequest);
+    if (needed > displayLimit) setDisplayLimit(needed);
+  }
+  const loadMore = () => setDisplayLimit((prev) => prev + CHUNK_SIZE);
+  return { displayLimit, loadMore };
+}
 
 function TreeLoadMoreNode({
   remainingCount,
@@ -74,15 +105,15 @@ export function UnifiedTreeItem({
   collectionId: number | null;
   depth: number;
 }) {
-  const { selectedItemId, onSelectItem, position = 'left', templateIcons } = useTreeSelection();
+  const { selectedItemId, onSelectItem, position = 'left', templateIcons, revealRequest } = useTreeSelection();
   const isRightSide = position === 'right';
   const [isOpen, setIsOpen] = useState(true);
-  const [displayLimit, setDisplayLimit] = useState(CHUNK_SIZE);
   // The item flyout is the two-tab shell (menuShellXWide), which a right-docked panel opens leftward by
   const menu = useTreeActionMenu(`item-${item.id}`, 215, position, MENU_WIDTH_PX.xwide);
   const isSelected = selectedItemId === item.id;
   const effectiveIsOpen = isOpen;
   const childrenList = item.children || [];
+  const { displayLimit, loadMore } = useDisplayLimit(childrenList, revealRequest);
   const hasSubItems = childrenList.length > 0;
   const visibleChildren = childrenList.slice(0, displayLimit);
   const remainingChildren = childrenList.length - visibleChildren.length;
@@ -186,7 +217,7 @@ export function UnifiedTreeItem({
           {remainingChildren > 0 && (
             <TreeLoadMoreNode
               remainingCount={remainingChildren}
-              onLoadMore={() => setDisplayLimit((prev) => prev + CHUNK_SIZE)}
+              onLoadMore={loadMore}
             />
           )}
         </div>
@@ -206,14 +237,15 @@ export default function UnifiedTree({ node, depth = 0 }: UnifiedTreeProps) {
     onToggleNode,
     onSelectNode,
     position = 'left',
+    revealRequest,
   } = useTreeSelection();
   const isRightSide = position === 'right';
-  const [displayLimit, setDisplayLimit] = useState(CHUNK_SIZE);
 
   const menu = useTreeActionMenu(`node-${node.key}`, 240, position, MENU_WIDTH_PX.xwide);
   const isOpen = expandedKeys.has(node.key);
 
   const rawItems = node.items;
+  const { displayLimit, loadMore } = useDisplayLimit(rawItems, revealRequest);
   const hasChildren = node.children.length > 0 || rawItems.length > 0;
   const visibleItems = rawItems.slice(0, displayLimit);
   const remainingItems = rawItems.length - visibleItems.length;
@@ -328,7 +360,7 @@ export default function UnifiedTree({ node, depth = 0 }: UnifiedTreeProps) {
           {remainingItems > 0 && (
             <TreeLoadMoreNode
               remainingCount={remainingItems}
-              onLoadMore={() => setDisplayLimit((prev) => prev + CHUNK_SIZE)}
+              onLoadMore={loadMore}
             />
           )}
         </div>
