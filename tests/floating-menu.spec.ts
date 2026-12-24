@@ -16,8 +16,8 @@ async function openEditorWithLayoutHidden(page: Page) {
   });
   await page.addInitScript(() => localStorage.setItem('uc_animations_enabled', 'false'));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
-  await page.getByRole('button', { name: 'Open actions', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Open Library or drag to dock in a side panel', exact: true }).click();
+  await page.locator('[data-library-template]').first().getByRole('button', { name: 'Open actions', exact: true }).click();
   await page.getByRole('button', { name: 'Edit template', exact: true }).first().click();
   const child = page.locator('[data-container-id="root-container"] [data-container-id]').first();
   await expect(child).toBeVisible();
@@ -108,13 +108,13 @@ test('hiding the Layout panel with a pinned menu open turns it into the floating
 
 test('a menu pinned in a header pulldown floats when the pulldown closes, and the pulldown is let go when it closes', async ({ page }) => {
   await openEditorWithLayoutHidden(page); // just for the mocked data
-  await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
-  const flyout = page.locator('aside[data-flyout-panel="items"]');
+  await page.getByRole('button', { name: 'Open Library or drag to dock in a side panel', exact: true }).click();
+  const flyout = page.locator('aside[data-flyout-panel="library"]');
   await flyout.locator('[data-tree-gear]').first().click();
   const menu = page.locator('.menuShellSplit:not(.hoverHint)').last();
   const before = (await menu.boundingBox())!;
 
-  await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click(); // close the pulldown
+  await page.getByRole('button', { name: 'Open Library or drag to dock in a side panel', exact: true }).click(); // close the pulldown
   const floating = page.locator('.menuShellFloating');
   await expect(floating).toBeVisible();
   const after = (await floating.boundingBox())!;

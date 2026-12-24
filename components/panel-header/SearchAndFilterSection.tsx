@@ -12,7 +12,8 @@ import { HIERARCHY_FILTER_METAS, HierarchyFilterCategory } from '@/lib/hierarchy
 import { CloseIcon } from '@/components/icons/PanelIcons';
 import { ButtonHint } from '@/components/HoverHint';
 import { APPLIED_FILTERS_HINT, FILTERS_HINT } from '@/components/panelHints';
-import { BlueprintGroupIcon, HierarchyCategoryIcon, FolderIcon } from '@/components/icons/ContentIcons';
+import { BlueprintGroupIcon, HierarchyCategoryIcon, FolderIcon, LayoutGridIcon } from '@/components/icons/ContentIcons';
+import { DEFAULT_LIBRARY_GROUP_BY, LIBRARY_GROUP_BY_OPTIONS, isLibraryGroupBy, type LibraryGroupBy } from '@/lib/libraryTree';
 
 interface SearchAndFilterSectionProps {
   variant: 'flyout' | 'sidebar';
@@ -22,7 +23,6 @@ interface SearchAndFilterSectionProps {
   headerContainerRef: React.RefObject<HTMLDivElement | null>;
   isContent: boolean;
   isLayout: boolean;
-  isCollections: boolean;
   /** Debug marker on the search input: the tree view if set, else the active dock tab. */
   dataTreeSearchValue?: string;
   searchQuery: string;
@@ -40,6 +40,9 @@ interface SearchAndFilterSectionProps {
   onSelectNoneHierarchyTypeFilter: () => void;
   hierarchyTypeCounts: Record<string, number>;
   collections: CollectionRecord[];
+  /** The Library's grouping: it shows a Group by pulldown where the other tabs have their search box. */
+  groupBy?: LibraryGroupBy;
+  onGroupByChange?: (groupBy: LibraryGroupBy) => void;
   filterCollectionIds: number[];
   onToggleFilterCollection: (collectionId: number) => void;
   onClearCollectionFilters: () => void;
@@ -47,9 +50,10 @@ interface SearchAndFilterSectionProps {
 }
 
 /**
- * The panel header's search bar, its collapsible "Filters Applied" chip list, and the Advanced
- * Search action-menu portal (group filters for the Blueprint tab, node-category filters for
- * the Layout tab, collection filters otherwise). Owns the menu's own open/closed and focus state.
+ * The panel header's search bar (the Blueprint and Layout tabs) or Group by pulldown (the Library, which
+ * the header search finds things in), its collapsible "Filters Applied" chip list, and the filter
+ * action-menu portal (group filters for the Blueprint tab, node-category filters for the Layout tab,
+ * collection filters for the Library). Owns the menu's own open/closed and focus state.
  */
 /** The select-all / select-none row at the top of a filter menu. Nothing excluded (an empty filter) shows as
  *  checked, because it matches everything; unchecking it selects none, and checking it again (or clicking it
@@ -151,7 +155,6 @@ export default function SearchAndFilterSection({
   headerContainerRef,
   isContent,
   isLayout,
-  isCollections,
   dataTreeSearchValue,
   searchQuery,
   onSearchChange,
@@ -168,6 +171,8 @@ export default function SearchAndFilterSection({
   onSelectNoneHierarchyTypeFilter,
   hierarchyTypeCounts,
   collections,
+  groupBy = DEFAULT_LIBRARY_GROUP_BY,
+  onGroupByChange,
   filterCollectionIds,
   onToggleFilterCollection,
   onClearCollectionFilters,
@@ -175,6 +180,7 @@ export default function SearchAndFilterSection({
 }: SearchAndFilterSectionProps) {
   const { animationsEnabled } = useUIPreferences();
   const isRight = position === 'right';
+  const isLibrary = !isContent && !isLayout;
 
   const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
   const [showAppliedFilters, setShowAppliedFilters] = useState(false);
@@ -281,11 +287,7 @@ export default function SearchAndFilterSection({
     ? hasHierarchyTypeFilters
       ? 'Search: Filtered Items'
       : 'Search: Layout and Content'
-    : hasCollectionFilters
-    ? 'Search: Filtered Collections'
-    : isCollections
-    ? 'Search: Collections'
-    : 'Search: Items';
+    : 'Search';
 
   // The search box and the applied-filters toggle, the same in both header layouts (left / right docked)
   const searchInput = (
@@ -297,7 +299,7 @@ export default function SearchAndFilterSection({
         data-tree-search={dataTreeSearchValue}
         data-search-position={isRight ? 'right' : 'left'}
         aria-keyshortcuts={shortcutAria}
-        aria-label={isContent ? 'Search template fields' : isLayout ? 'Search layout and content' : isCollections ? 'Search collections and items' : 'Search items'}
+        aria-label={isContent ? 'Search template fields' : 'Search layout and content'}
         value={searchQuery}
         onChange={(e) => onSearchChange(e.target.value)}
         onFocus={() => setIsSearchFocused(true)}
@@ -319,6 +321,36 @@ export default function SearchAndFilterSection({
         </button>
       )}
     </div>
+  );
+
+  // The Library's Group by pulldown, in the search box's place (the same shell)
+  const groupBySelect = (
+    <label className="tree-group-by flex items-center gap-1.5 flex-1 min-w-0">
+      <span className="tree-group-by-label shrink-0">Group by:</span>
+      <select
+        value={groupBy}
+        onChange={(e) => {
+          if (isLibraryGroupBy(e.target.value)) onGroupByChange?.(e.target.value);
+        }}
+        className="tree-group-by-select"
+        aria-label="Group the Library by"
+      >
+        {LIBRARY_GROUP_BY_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  // The icon at the box's outer edge: a magnifying glass for a search, a grid for Group by
+  const leadIcon = isLibrary ? (
+    <LayoutGridIcon className="w-3.5 h-3.5 tree-panel-muted" />
+  ) : (
+    <SearchGlassIcon
+      className={`w-3.5 h-3.5 transition-colors duration-200 ${isSearchFocused ? 'tree-panel-primary' : 'tree-panel-muted'}`}
+      isFocused={isSearchFocused}
+    />
   );
 
   const appliedFiltersToggle = (
@@ -356,7 +388,7 @@ export default function SearchAndFilterSection({
     <>
       <div className="tree-section-heading">
         <hr aria-hidden="true" />
-        <h3>Search and Filter</h3>
+        <h3>{isLibrary ? 'Group and Filter' : 'Search and Filter'}</h3>
       </div>
       <div className="flex items-center gap-1.5 w-full">
         <div className={`tree-search-input tree-search-shell ${isRight ? 'tree-search-shell-right' : ''} relative flex-1 min-w-0 flex items-center ${searchQuery.length > 0 ? 'tree-search-input-active' : ''}`}>
@@ -386,32 +418,22 @@ export default function SearchAndFilterSection({
               {/* Applied-filter toggle beside advanced controls */}
               {isFilterActive && <div className="shrink-0 flex items-center">{appliedFiltersToggle}</div>}
 
-              {/* Search Query Input */}
-              {searchInput}
+              {/* Search Query Input (or the Library's Group by) */}
+              {isLibrary ? groupBySelect : searchInput}
 
-              {/* Right Magnifying Glass */}
+              {/* Right Magnifying Glass (or Group by's grid) */}
               <span className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center select-none">
-                <SearchGlassIcon
-                  className={`w-3.5 h-3.5 transition-colors duration-200 ${
-                    isSearchFocused ? 'tree-panel-primary' : 'tree-panel-muted'
-                  }`}
-                  isFocused={isSearchFocused}
-                />
+                {leadIcon}
               </span>
             </>
           ) : (
             <>
-              {/* Left Magnifying Glass */}
+              {/* Left Magnifying Glass (or Group by's grid) */}
               <span className="absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center select-none">
-                <SearchGlassIcon
-                  className={`w-3.5 h-3.5 transition-colors duration-200 ${
-                    isSearchFocused ? 'tree-panel-primary' : 'tree-panel-muted'
-                  }`}
-                  isFocused={isSearchFocused}
-                />
+                {leadIcon}
               </span>
 
-              {searchInput}
+              {isLibrary ? groupBySelect : searchInput}
 
               {/* Applied-filter toggle stays beside the divided advanced controls. */}
               <div className="ml-auto shrink-0 flex items-center">
@@ -582,7 +604,7 @@ export default function SearchAndFilterSection({
         position={position}
         isPinned={isPinned}
         triggerRef={triggerBtnRef}
-        title={isContent ? 'Filter Field Types' : isLayout ? 'Filter Layout Items' : 'Advanced Search'}
+        title={isContent ? 'Filter Field Types' : isLayout ? 'Filter Layout Items' : 'Filter Collections'}
         titleIcon={
           <SlidersHorizontalIcon className="w-3.5 h-3.5" isActive={true} />
         }

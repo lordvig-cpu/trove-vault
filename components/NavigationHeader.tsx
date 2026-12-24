@@ -16,25 +16,20 @@ import { useFlyoutHeld } from '@/lib/flyoutHold';
    1. TYPE DEFINITIONS & INTERFACES
    ========================================================================== */
 
-export type SearchScope = 'current' | 'all';
-
 /**
  * Props for NavigationHeader.
- * @property isPrimarySidePanelOpen - Whether the floating flyout panel is actively revealed
- * @property onTogglePrimarySidePanel - Callback toggling the flyout panel visibility
- * @property unpinnedPrimaryPanel - Pre-rendered PrimarySidePanel (flyout variant) anchored under the tab
+ * @property isLibraryOpen - Whether the Library's flyout panel is revealed
+ * @property onToggleLibrary - Toggles the Library flyout
+ * @property libraryFlyoutPanel - Pre-rendered PrimarySidePanel (flyout variant) anchored under the tab
+ * @property search - The global search box, at the header's right
  */
 interface NavigationHeaderProps {
-  isPrimarySidePanelOpen?: boolean;
-  onTogglePrimarySidePanel?: () => void;
-  unpinnedPrimaryPanel?: React.ReactNode;
-  onStartItemsDrag?: (e: React.PointerEvent) => void;
-  itemsDockedSide?: 'left' | 'right' | null;
-  collectionsDockedSide?: 'left' | 'right' | null;
-  isCollectionsOpen?: boolean;
-  onToggleCollections?: () => void;
-  onStartCollectionsDrag?: (e: React.PointerEvent) => void;
-  collectionsFlyoutPanel?: React.ReactNode;
+  isLibraryOpen?: boolean;
+  onToggleLibrary?: () => void;
+  libraryFlyoutPanel?: React.ReactNode;
+  onStartLibraryDrag?: (e: React.PointerEvent) => void;
+  libraryDockedSide?: 'left' | 'right' | null;
+  search?: React.ReactNode;
   onStartGrabbedContentDrag?: (e: React.PointerEvent) => void;
   /** Width (px) a pinned primary/secondary panel takes out of the workspace, so the portaled
       template toolbar (`#template-toolbar-slot`) can center on the visible canvas, not the full
@@ -45,21 +40,17 @@ interface NavigationHeaderProps {
 
 /* ==========================================================================
    2. MAIN COMPONENT: NavigationHeader
-   Fixed top navigation bar (h-14) hosting branding, the Items toggle tab,
-   the collection switcher, and live database status indicators.
+   Fixed top navigation bar (h-14) hosting branding, the Library tab, the global search
+   and live database status indicators.
    ========================================================================== */
 
 export default function NavigationHeader({
-  isPrimarySidePanelOpen,
-  onTogglePrimarySidePanel,
-  unpinnedPrimaryPanel,
-  onStartItemsDrag,
-  itemsDockedSide = null,
-  collectionsDockedSide = null,
-  isCollectionsOpen = false,
-  onToggleCollections,
-  onStartCollectionsDrag,
-  collectionsFlyoutPanel,
+  isLibraryOpen = false,
+  onToggleLibrary,
+  libraryFlyoutPanel,
+  onStartLibraryDrag,
+  libraryDockedSide = null,
+  search,
   onStartGrabbedContentDrag,
   leftOccupiedWidth = 0,
   rightOccupiedWidth = 0,
@@ -70,10 +61,14 @@ export default function NavigationHeader({
   const { animationsEnabled } = useUIPreferences();
 
 
-  const treePanels: NavTabPanel[] = [
-    { name: 'Items', dockedSide: itemsDockedSide, isOpen: isPrimarySidePanelOpen ?? false, toggle: onTogglePrimarySidePanel, drag: onStartItemsDrag, flyout: unpinnedPrimaryPanel },
-    { name: 'Collections', dockedSide: collectionsDockedSide, isOpen: isCollectionsOpen, toggle: onToggleCollections, drag: onStartCollectionsDrag, flyout: collectionsFlyoutPanel },
-  ];
+  const libraryPanel: NavTabPanel = {
+    name: 'Library',
+    dockedSide: libraryDockedSide,
+    isOpen: isLibraryOpen,
+    toggle: onToggleLibrary,
+    drag: onStartLibraryDrag,
+    flyout: libraryFlyoutPanel,
+  };
 
   return (
     <>
@@ -88,7 +83,7 @@ export default function NavigationHeader({
         {/* z 86: the tabs' flyouts render inside this, so it sits above the template toolbar slot (85) --
             an open flyout covers the toolbar, never the reverse. */}
         <div className="flex items-center h-full relative z-[86]">
-          {/* Brand Logo & Items Tab Anchor Zone (Pinned to Left Sidebar Width 304px / w-76) */}
+          {/* Brand Logo & Library Tab Anchor Zone (Pinned to Left Sidebar Width 304px / w-76) */}
           <div className="flex items-center justify-between h-full w-76 shrink-0 relative">
             {/* Brand Logo Anchor */}
             <div className="flex items-center gap-2 pl-4 shrink-0 relative z-20">
@@ -100,15 +95,8 @@ export default function NavigationHeader({
               />
             </div>
 
-            {/* Items Tab (Positioned cleanly at the right of the 304px boundary) */}
-            <NavTab panel={treePanels[0]} animationsEnabled={animationsEnabled} />
-          </div>
-
-          {/* Subsequent Navigation Tabs (Collections) */}
-          <div className="flex items-center gap-2 h-full pl-2 shrink-0 relative">
-            {treePanels.slice(1).map(panel => (
-              <NavTab key={panel.name} panel={panel} animationsEnabled={animationsEnabled} />
-            ))}
+            {/* Library Tab (Positioned cleanly at the right of the 304px boundary) */}
+            <NavTab panel={libraryPanel} animationsEnabled={animationsEnabled} />
           </div>
 
           {/* Quick Grabbable Content Item for Testing Bottom Docking */}
@@ -150,9 +138,11 @@ export default function NavigationHeader({
         />
 
         {/* ------------------------------------------------------------------
-            2.3 RIGHT SECTION: DATABASE STATUS & USER BADGE
+            2.3 RIGHT SECTION: GLOBAL SEARCH, DATABASE STATUS & USER BADGE
             ------------------------------------------------------------------ */}
         <div className="flex items-center gap-3 pr-4 relative z-10">
+          {search}
+
           {/* Live Supabase Connection Badge */}
           <div className="nav-live-badge">
             <span className="nav-live-dot animate-pulse" />
@@ -175,7 +165,7 @@ export default function NavigationHeader({
 
 /* ==========================================================================
    3. NAV TAB
-   One tree panel's header tab (Items, Collections): opens its flyout or drags it to a dock.
+   The Library's header tab: opens its flyout or drags it to a dock.
    ========================================================================== */
 
 interface NavTabPanel {

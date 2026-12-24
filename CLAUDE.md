@@ -26,7 +26,8 @@ commit whenever you add, remove, split or rename a file — it goes stale otherw
 
 - **Naming:** the shared tree-view UI is called "Tree" (`TreeSubMenu`, `useTreeActionMenu`,
   `tree-*` CSS classes, `--tree-*` theme variables). The old "Explorer" name is gone; do not
-  reintroduce it. The Items panel's dock id is `'items'`. The gear-icon popup shell itself is
+  reintroduce it. The one tree of collections, templates and items is the Library (dock id `'library'`); the separate Items,
+  Collections and Templates trees are gone, don't bring them back. The gear-icon popup shell itself is
   `TreeSubMenu` (not `TreeActionMenu` -- renamed because it's just as often an Actions +
   Properties menu as an Actions-only one); `useTreeActionMenu` is a separate, unrenamed hook
   (open/close/position state) that both kinds of menu call, so its name doesn't imply Actions-only.

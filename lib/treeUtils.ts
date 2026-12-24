@@ -1,51 +1,12 @@
 import { CollectionRecord } from '@/types/collection';
 import { ItemRecord } from '@/types/item';
 import { DEFAULT_TEMPLATE_ICON, ItemTemplate } from '@/types/template';
-import { UnifiedCollectionNode } from '@/components/UnifiedTree';
-import { SearchScope } from '@/components/NavigationHeader';
 
+/** The Library's "Not in a collection" group's id. */
 export const STANDALONE_COLLECTION_ID = 0;
-/** The Items tree's virtual category for items with no template (category ids are -templateId). */
+/** The Library's Uncategorized group's id: items with no template (a template's group's id is -templateId). */
 // Far below any -templateId, so no real template's group can share it (it was -999: template 999 collided)
 export const UNCATEGORIZED_CATEGORY_ID = Number.MIN_SAFE_INTEGER;
-
-export interface TreeSearchHighlight {
-  itemId: number;
-  item: ItemRecord;
-  collectionIds: Set<number>;
-  ancestorItemIds: Set<number>;
-}
-
-/** Count actual item matches, excluding ancestors retained only for context. */
-export function getSingleSearchHighlight(
-  forest: UnifiedCollectionNode[],
-  query: string
-): TreeSearchHighlight | null {
-  const trimmed = query.trim().toLowerCase();
-  if (!trimmed) return null;
-
-  const matches = new Map<number, TreeSearchHighlight>();
-  const visitItem = (item: ItemRecord, collectionId: number, ancestors: number[]) => {
-    if (itemMatchesQuery(item, trimmed)) {
-      const match = matches.get(item.id) ?? {
-        itemId: item.id,
-        item,
-        collectionIds: new Set<number>(),
-        ancestorItemIds: new Set<number>(),
-      };
-      match.collectionIds.add(collectionId);
-      ancestors.forEach((id) => match.ancestorItemIds.add(id));
-      matches.set(item.id, match);
-    }
-    item.children?.forEach((child) => visitItem(child, collectionId, [...ancestors, item.id]));
-  };
-  const visitCollection = (node: UnifiedCollectionNode) => {
-    node.items.forEach((item) => visitItem(item, node.id, []));
-    node.subCollections.forEach(visitCollection);
-  };
-  forest.forEach(visitCollection);
-  return matches.size === 1 ? matches.values().next().value! : null;
-}
 
 /**
  * Traverses parent item relationships upwards to determine all collections
@@ -125,29 +86,6 @@ export function itemMatchesQuery(item: ItemRecord, query: string): boolean {
 }
 
 /**
- * Recursively filters an item hierarchy, keeping branches that match the query.
- */
-function filterItemHierarchy(items: ItemRecord[], query: string): ItemRecord[] {
-  if (!query.trim()) return items;
-
-  const result: ItemRecord[] = [];
-
-  for (const item of items) {
-    const matchingChildren = filterItemHierarchy(item.children || [], query);
-    const selfMatches = itemMatchesQuery(item, query);
-
-    if (selfMatches || matchingChildren.length > 0) {
-      result.push({
-        ...item,
-        children: matchingChildren,
-      });
-    }
-  }
-
-  return result;
-}
-
-/**
  * Builds nested parent-child hierarchies of items based on parent_id.
  */
 export function buildItemHierarchy(items: ItemRecord[], parentId: number | null = null, includeOrphans = false): ItemRecord[] {
@@ -184,150 +122,4 @@ export function isDescendantOf(collections: CollectionRecord[], candidateId: num
     current = lookup.get(current.parent_id);
   }
   return false;
-}
-
-/**
- * Builds the complete unified tree forest:
- * 1. Explicit user collections from collections
- * 2. Standalone items partitioned dynamically into category nodes by template.
- */
-export function buildFilteredUnifiedForest(
-  collections: CollectionRecord[],
-  allItems: ItemRecord[],
-  parentCollectionId: number | null = null,
-  activeCollectionId: number | null = null,
-  searchQuery: string = '',
-  searchScope: SearchScope = 'current',
-  templates: ItemTemplate[] = []
-): UnifiedCollectionNode[] {
-  const isSearchingCurrent = searchScope === 'current' && searchQuery.trim() !== '';
-  const itemLookup = new Map(allItems.map(item => [item.id, item]));
-  const collectionLookup = new Map(collections.map(collection => [collection.id, collection]));
-  const collectionsByParent = new Map<number | null, CollectionRecord[]>();
-  const itemsByCollection = new Map<number, ItemRecord[]>();
-  const standaloneItems: ItemRecord[] = [];
-  for (const collection of collections) {
-    const parent = collection.parent_id || null;
-    const group = collectionsByParent.get(parent) ?? [];
-    group.push(collection);
-    collectionsByParent.set(parent, group);
-  }
-  for (const item of allItems) {
-    const memberships = getItemRootCollectionIds(item, allItems, itemLookup);
-    if (!memberships.length) standaloneItems.push(item);
-    for (const id of new Set(memberships)) {
-      const group = itemsByCollection.get(id) ?? [];
-      group.push(item);
-      itemsByCollection.set(id, group);
-    }
-  }
-  const ancestors = new Set<number>();
-  const buildCollections = (parent: number | null): UnifiedCollectionNode[] => {
-
-
-    // 1. Build nested user-defined collection branches
-    const forest: UnifiedCollectionNode[] = (collectionsByParent.get(parent) ?? [])
-      .filter(col => !ancestors.has(col.id))
-      .map((col) => {
-        ancestors.add(col.id);
-        const fullItemTree = buildItemHierarchy(itemsByCollection.get(col.id) ?? [], null);
-
-        const childSubCols = buildCollections(col.id);
-        ancestors.delete(col.id);
-
-        let filteredItems = fullItemTree;
-        if (isSearchingCurrent) {
-          if (
-            col.id === activeCollectionId ||
-            isDescendantOf(collections, col.id, activeCollectionId, collectionLookup)
-          ) {
-            filteredItems = filterItemHierarchy(fullItemTree, searchQuery);
-          } else {
-            filteredItems = [];
-          }
-        }
-
-        return {
-          ...col,
-          items: filteredItems,
-          subCollections: childSubCols,
-        };
-      })
-      .filter((colNode) => {
-        if (isSearchingCurrent) {
-          const belongsToActiveBranch =
-            colNode.id === activeCollectionId ||
-            isDescendantOf(collections, colNode.id, activeCollectionId, collectionLookup) ||
-            isDescendantOf(collections, activeCollectionId ?? 0, colNode.id, collectionLookup);
-
-          if (!belongsToActiveBranch) return false;
-
-          const hasMatches =
-            colNode.items.length > 0 || colNode.subCollections.length > 0;
-          return hasMatches || colNode.id === activeCollectionId;
-        }
-        return true;
-      });
-
-    return forest;
-  };
-  const forest = buildCollections(parentCollectionId);
-
-  // 2. Synthesize dynamic category nodes for standalone items (no collection membership)
-  if (parentCollectionId === null) {
-    if (standaloneItems.length > 0) {
-      // Group items under their root ancestor's detected category
-      const categoryMap = new Map<
-        number,
-        { meta: { id: number; name: string; icon: string }; items: ItemRecord[] }
-      >();
-
-      for (const item of standaloneItems) {
-        const rootItem = getStandaloneRootItem(item, allItems, itemLookup);
-        const categoryMeta = detectItemCategory(rootItem, templates);
-
-        if (!categoryMap.has(categoryMeta.id)) {
-          categoryMap.set(categoryMeta.id, {
-            meta: categoryMeta,
-            items: [],
-          });
-        }
-        categoryMap.get(categoryMeta.id)!.items.push(item);
-      }
-
-      // Generate a virtual collection node for each active category
-      categoryMap.forEach(({ meta, items }) => {
-        const categoryFullTree = buildItemHierarchy(items, null);
-        let categoryFilteredItems = categoryFullTree;
-
-        if (isSearchingCurrent) {
-          if (activeCollectionId === meta.id || activeCollectionId === null) {
-            categoryFilteredItems = filterItemHierarchy(categoryFullTree, searchQuery);
-          } else {
-            categoryFilteredItems = [];
-          }
-        }
-
-        const categoryNode: UnifiedCollectionNode = {
-          id: meta.id,
-          name: meta.name,
-          description: `All standalone ${meta.name}`,
-          icon: meta.icon,
-          items: categoryFilteredItems,
-          subCollections: [],
-        };
-
-        const shouldInclude =
-          !isSearchingCurrent ||
-          categoryNode.items.length > 0 ||
-          activeCollectionId === meta.id;
-
-        if (shouldInclude && categoryNode.items.length > 0) {
-          forest.push(categoryNode);
-        }
-      });
-    }
-  }
-
-  return forest;
 }

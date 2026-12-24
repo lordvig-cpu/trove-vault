@@ -34,7 +34,7 @@ test.describe('Template Layout Engine', () => {
     // Docking from bottom to sidebars is allowed
     expect(isDockZoneAllowed('bottom', 'left', { bottom: 'grabbed_content' })).toBe(true);
     expect(isDockZoneAllowed('bottom', 'right', { bottom: 'grabbed_content' })).toBe(true);
-    expect(isDockZoneAllowed('bottom', 'left-tab', { bottom: 'grabbed_content', primaryTabs: ['items'] })).toBe(true);
+    expect(isDockZoneAllowed('bottom', 'left-tab', { bottom: 'grabbed_content', primaryTabs: ['library'] })).toBe(true);
   });
 
   test('creates default Flexbox Container layout with root, card wrapper, and child components', async () => {
@@ -75,7 +75,7 @@ test.describe('Template Layout Engine', () => {
     // Docking template_hierarchy to sidebars (left and right)
     expect(isDockZoneAllowed('template_hierarchy', 'left')).toBe(true);
     expect(isDockZoneAllowed('template_hierarchy', 'right')).toBe(true);
-    expect(isDockZoneAllowed('template_hierarchy', 'left-tab', { primaryTabs: ['items'] })).toBe(true);
+    expect(isDockZoneAllowed('template_hierarchy', 'left-tab', { primaryTabs: ['library'] })).toBe(true);
 
     // template_hierarchy is a tree/sidebar panel, forbidden from bottom panel
     expect(isDockZoneAllowed('template_hierarchy', 'bottom')).toBe(false);
@@ -85,12 +85,12 @@ test.describe('Template Layout Engine', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Open the Items flyout: its first group is a template (groups are in name order, Uncategorized last)
-    await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
+    // Open the Library flyout and a template group's gear (the Template menu)
+    await page.getByRole('button', { name: 'Open Library or drag to dock in a side panel', exact: true }).click();
     await page.waitForTimeout(600);
 
     // Open action menu for template and click Edit Template
-    const gearBtn = page.locator('[aria-label="Open actions"]').first();
+    const gearBtn = page.locator('[data-library-template] [aria-label="Open actions"]').first();
     await gearBtn.click();
     await page.waitForTimeout(400);
     await page.getByRole('button', { name: 'Edit template', exact: true }).first().click();
@@ -128,11 +128,11 @@ test.describe('Template Layout Engine', () => {
     await expect(primaryPanel).toContainText(/LEFT SIDE PANEL is empty/i);
     await expect(primaryPanel).toContainText('Please drag-and-drop to populate it');
 
-    // Verify there are NO phantom tabs (e.g. Items) rendered
+    // Verify there are NO phantom tabs (e.g. Library) rendered
     const tabs = primaryPanel.locator('button[role="tab"]');
     await expect(tabs).toHaveCount(0);
 
-    // Verify there is NO section heading (e.g. "Browse Items")
+    // Verify there is NO section heading (e.g. "Browse Library")
     const sectionHeadings = primaryPanel.locator('.tree-section-heading');
     await expect(sectionHeadings).toHaveCount(0);
 
@@ -147,125 +147,70 @@ test.describe('Template Layout Engine', () => {
 
   });
 
-  test('renders paper folder tab SVG on docked side panels for Items and Collections', async ({ page }) => {
+  test('renders paper folder tab SVG on the docked Library tab', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Open Items flyout and dock to left
-    const itemsNavBtn = page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true });
-    await itemsNavBtn.click();
+    // Open the Library flyout and dock it to the left
+    await page.getByRole('button', { name: 'Open Library or drag to dock in a side panel', exact: true }).click();
     await page.waitForTimeout(400);
-
-    const dockLeftBtn = page.locator('button[aria-label="Dock Items to Left"]');
-    await dockLeftBtn.click();
+    await page.locator('button[aria-label="Dock Library to Left"]').click();
     await page.waitForTimeout(500);
 
-    // Open Collections flyout and dock to right
-    const collectionsNavBtn = page.getByRole('button', { name: 'Open Collections or drag to dock in a side panel', exact: true });
-    await collectionsNavBtn.click();
-    await page.waitForTimeout(400);
-
-    const dockRightBtn = page.locator('button[aria-label="Dock Collections to Right"]');
-    await dockRightBtn.click();
-    await page.waitForTimeout(500);
-
-    // Verify paper folder tabs are rendered with SVG paths
+    // Verify the paper folder tab is rendered with SVG paths
     const leftTab = page.locator('.primary-side-panel [role="tab"].tree-folder-tab');
     await expect(leftTab).toBeVisible();
     await expect(leftTab.locator('svg .tree-tab-svg-fill')).toHaveCount(1);
-    await expect(leftTab).toHaveAttribute('aria-label', 'Items'); // icon-only tab
-
-    const rightTab = page.locator('.secondary-side-panel [role="tab"].tree-folder-tab');
-    await expect(rightTab).toBeVisible();
-    await expect(rightTab.locator('svg .tree-tab-svg-fill')).toHaveCount(1);
-    await expect(rightTab).toHaveAttribute('aria-label', 'Collections');
-
+    await expect(leftTab).toHaveAttribute('aria-label', 'Library');
   });
 
   test('keyboard shortcuts: Ctrl+K targets left side search and Ctrl+L targets right side search', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // 1. Dock Items to left panel
-    const itemsNavBtn = page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true });
-    await itemsNavBtn.click();
+    // Edit a template from the Library: Layout opens on the left, Blueprint on the right, each with its search
+    await page.getByRole('button', { name: 'Open Library or drag to dock in a side panel', exact: true }).click();
+    await page.waitForTimeout(600);
+    await page.locator('[data-library-template] [aria-label="Open actions"]').first().click();
     await page.waitForTimeout(400);
-    const dockLeftBtn = page.locator('button[aria-label="Dock Items to Left"]');
-    await dockLeftBtn.click();
-    await page.waitForTimeout(500);
+    await page.getByRole('button', { name: 'Edit template', exact: true }).first().click();
+    await page.waitForTimeout(1000);
 
-    // 2. Dock Collections to right panel
-    const collectionsNavBtn = page.getByRole('button', { name: 'Open Collections or drag to dock in a side panel', exact: true });
-    await collectionsNavBtn.click();
-    await page.waitForTimeout(400);
-    const dockRightBtn = page.locator('button[aria-label="Dock Collections to Right"]');
-    await dockRightBtn.click();
-    await page.waitForTimeout(500);
-
-    // Verify left search has Ctrl-K shortcut
     const leftSearch = page.locator('.primary-side-panel [data-search-position="left"]');
     await expect(leftSearch).toBeVisible();
     await expect(leftSearch).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K');
     await expect(leftSearch).toHaveAttribute('title', /Ctrl-K/);
 
-    // Verify right search has Ctrl-L shortcut
     const rightSearch = page.locator('.secondary-side-panel [data-search-position="right"]');
     await expect(rightSearch).toBeVisible();
     await expect(rightSearch).toHaveAttribute('aria-keyshortcuts', 'Control+L Meta+L');
     await expect(rightSearch).toHaveAttribute('title', /Ctrl-L/);
 
-    // Press Ctrl+K -> Left search gets focused
     await page.keyboard.press('Control+k');
     await expect(leftSearch).toBeFocused();
-
-    // Press Ctrl+L -> Right search gets focused
     await page.keyboard.press('Control+l');
     await expect(rightSearch).toBeFocused();
 
-    // Now open template editor so right panel has Content search
-    // Items is docked left: open it and use its first group's gear (a template's)
-    await page.keyboard.press('Control+k');
-    await page.waitForTimeout(500);
-
-    const gearBtn = page.locator('.primary-side-panel [aria-label="Open actions"]').first();
-    await gearBtn.click();
-    await page.waitForTimeout(400);
-    await page.getByRole('button', { name: 'Edit template', exact: true }).first().click();
-    await page.waitForTimeout(1000);
-
-    // In template editor: right panel has Content search with Ctrl-L
-    const contentSearch = page.locator('.secondary-side-panel [data-search-position="right"]');
-    await expect(contentSearch).toBeVisible();
-    await expect(contentSearch).toHaveAttribute('aria-keyshortcuts', 'Control+L Meta+L');
-    await expect(contentSearch).toHaveAttribute('title', /Ctrl-L/);
-
-    // Press Ctrl+L -> Content search gets focused
-    await page.keyboard.press('Control+l');
-    await expect(contentSearch).toBeFocused();
-
-    // Type a query in right search
     await page.keyboard.type('play_time');
-    await expect(contentSearch).toHaveValue('play_time');
+    await expect(rightSearch).toHaveValue('play_time');
   });
 
-  test('opens template editor from Items panel template group gear -> Edit template without error', async ({ page }) => {
+  test('opens template editor from a Library template group gear -> Edit template without error', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // 1. Dock Items to left panel
-    const itemsNavBtn = page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true });
-    await itemsNavBtn.click();
+    // 1. Dock the Library to the left panel
+    await page.getByRole('button', { name: 'Open Library or drag to dock in a side panel', exact: true }).click();
     await page.waitForTimeout(400);
-    const dockLeftBtn = page.locator('button[aria-label="Dock Items to Left"]');
-    await dockLeftBtn.click();
+    await page.locator('button[aria-label="Dock Library to Left"]').click();
     await page.waitForTimeout(500);
 
-    // 2. Locate the Board Games template group in the Items tree
-    const categoryRow = page.locator('.primary-side-panel [title*="Board Games"]').first();
+    // 2. Locate a Board Games template group in the Library
+    const categoryRow = page.locator('.primary-side-panel [data-library-template]', { hasText: 'Board Games' }).first();
     await expect(categoryRow).toBeVisible();
 
     // 3. Click the Board Games group's gear (the Template menu)
-    const categoryGear = categoryRow.locator('[aria-label*="actions"]');
+    const categoryGear = categoryRow.locator('[aria-label="Open actions"]').first();
     await categoryGear.click();
     await page.waitForTimeout(400);
 

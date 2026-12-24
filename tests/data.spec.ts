@@ -1,9 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { fetchAllPages } from '../lib/fetchAllPages';
-import { buildItemHierarchy, buildFilteredUnifiedForest, getItemRootCollectionIds, getStandaloneRootItem } from '../lib/treeUtils';
-import { filterTreeForest } from '../lib/filterTreeForest';
+import { buildItemHierarchy, getItemRootCollectionIds, getStandaloneRootItem } from '../lib/treeUtils';
 import type { ItemRecord } from '../types/item';
-import type { ItemTemplate } from '../types/template';
 
 const item = (id: number, parent_id: number | null = null, collection_ids: number[] = []): ItemRecord => ({ id, parent_id, collection_ids, name: `Item ${id}`, attributes: {} });
 
@@ -31,37 +29,11 @@ test('indexed hierarchy preserves ordering and optionally promotes missing paren
   expect(buildItemHierarchy(items, 1).map(node => node.id)).toEqual([3, 2]);
 });
 
-test('membership inheritance, multi-collection items and standalone grouping survive indexing', () => {
+// The Library's groupings (multi-collection items, children with their root item) are in library-tree.spec.ts
+test('membership inheritance: a child item is in its root item\'s collections', () => {
   const items = [item(1, null, [10, 20]), item(2, 1), item(3)];
-  const collections = [{ id: 10, name: 'A', parent_id: null }, { id: 20, name: 'B', parent_id: 10 }];
-  const forest = buildFilteredUnifiedForest(collections, items);
   expect(getItemRootCollectionIds(items[1], items)).toEqual([10, 20]);
-  expect(forest[0].items[0].children?.[0].id).toBe(2);
-  expect(forest[0].subCollections[0].items[0].id).toBe(1);
-  expect(forest.find(node => node.id < 0)?.items[0].id).toBe(3);
-  const categories = filterTreeForest(forest, [10], 'items', items, collections, []);
-  expect(categories.flatMap(node => node.items.map(item => item.id))).toEqual([1]);
-});
-
-test('Items tree groups: every template, empty ones too, in name order with Uncategorized last', () => {
-  const tmpl = (id: number, name: string): ItemTemplate => ({ id, name, icon: '📦', description: null, is_system_preset: false });
-  const templates = [tmpl(1, 'Zines'), tmpl(2, 'Board games'), tmpl(3, 'Comics')];
-  const items = [
-    { ...item(1, null, [10]), template_id: 1 },
-    { ...item(2, 1), template_id: 3 }, // a child stays in its root item's group (Zines), not its own template's
-    item(3),
-  ];
-  const collections = [{ id: 10, name: 'A', parent_id: null }];
-  const forest = buildFilteredUnifiedForest(collections, items);
-
-  const all = filterTreeForest(forest, [], 'items', items, collections, templates);
-  expect(all.map(group => group.name)).toEqual(['Board games', 'Comics', 'Zines', 'Uncategorized Items']);
-  expect(all.find(group => group.name === 'Comics')?.items).toEqual([]);
-  expect(all.find(group => group.name === 'Zines')?.items[0].children?.[0].id).toBe(2);
-
-  // A collection filter narrows to the templates its items use: no empty groups then
-  const filtered = filterTreeForest(forest, [10], 'items', items, collections, templates);
-  expect(filtered.map(group => group.name)).toEqual(['Zines']);
+  expect(getItemRootCollectionIds(items[2], items)).toEqual([]);
 });
 
 test('malformed parent cycles terminate', () => {

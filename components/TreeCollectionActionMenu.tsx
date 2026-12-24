@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { CollectionRecord } from '@/types/collection';
+import type { LibraryNode } from '@/lib/libraryTree';
 import { useTreeActions } from '@/context/TreeActionsContext';
 import { useTreeActionMenu } from '@/hooks/useTreeActionMenu';
 import { ActionIcon } from '@/components/icons/LayoutIcons';
@@ -13,9 +13,10 @@ import { FileIcon, FolderIcon } from '@/components/icons/ContentIcons';
 import { GearIcon } from '@/components/icons/TreeIcons';
 import { TrashCanIcon } from '@/components/icons/PanelIcons';
 
-// Both kinds show their actions as an action bar (MenuActionBar) over their Properties. A real collection's name can be
-// edited; the Uncategorized group is virtual (the items with no template), so its name is fixed and only shown. A
-// group made from a template isn't drawn here: its gear opens the Template menu (TreeTemplateActionMenu).
+// Every kind shows its actions as an action bar (MenuActionBar) over its Properties. A real collection's name can be
+// edited; the Uncategorized group (items with no template) and "Not in a collection" are virtual, so their names are
+// fixed and only shown. A group made from a template isn't drawn here: its gear opens the Template menu
+// (TreeTemplateActionMenu).
 
 const UNCATEGORIZED_NAME_HINT: HintContent = {
   title: 'Group name',
@@ -23,18 +24,22 @@ const UNCATEGORIZED_NAME_HINT: HintContent = {
     'This group holds the items that have no Item Template, and its name cannot be changed. Choose a Template in an ' +
     "item's Properties to move it into that template's group.",
 };
+const NO_COLLECTION_NAME_HINT: HintContent = {
+  title: 'Group name',
+  description:
+    'This group holds the items that are in no collection, and its name cannot be changed. Add an item to a ' +
+    'collection to move it there.',
+};
 
 interface TreeCollectionActionMenuProps {
-  collection: CollectionRecord;
-  /** The Uncategorized group (UNCATEGORIZED_CATEGORY_ID), not a real collection. */
-  isUncategorized: boolean;
+  /** A collection, the Uncategorized group or "Not in a collection" (not a template's group). */
+  node: LibraryNode;
   menu: ReturnType<typeof useTreeActionMenu>;
   position?: 'left' | 'right';
 }
 
 export default function TreeCollectionActionMenu({
-  collection,
-  isUncategorized,
+  node,
   menu,
   position,
 }: TreeCollectionActionMenuProps) {
@@ -46,7 +51,9 @@ export default function TreeCollectionActionMenu({
     onAddSubCollection,
   } = useTreeActions();
 
-  if (isUncategorized) {
+  const { collection } = node;
+  if (node.kind !== 'collection' || !collection) {
+    const isUncategorized = node.kind === 'uncategorized';
     return (
       <TreeSubMenu
         isOpen={menu.isMenuOpen}
@@ -59,7 +66,7 @@ export default function TreeCollectionActionMenu({
         position={position}
         splitBody
         className="menuShellXWide"
-        title="Uncategorized"
+        title={isUncategorized ? 'Uncategorized' : 'Not in a collection'}
         titleIcon={<ActionIcon className="w-4 h-4" />}
         subheader={
           <MenuActionBar
@@ -67,10 +74,11 @@ export default function TreeCollectionActionMenu({
               {
                 id: 'new-item',
                 label: 'New item',
-                caption: 'Create item with no template',
+                caption: isUncategorized ? 'Create item with no template' : 'Create item in no collection',
                 Icon: FileIcon,
                 onClick: () => {
-                  onAddSubItem(collection.id, null);
+                  // Uncategorized: no template (in its collection, if any); "Not in a collection": the usual template
+                  onAddSubItem(node.collectionId, null, isUncategorized ? null : undefined);
                   menu.closeMenu();
                 },
               },
@@ -78,7 +86,7 @@ export default function TreeCollectionActionMenu({
           />
         }
       >
-        <FixedNameProperties name={collection.name} hint={UNCATEGORIZED_NAME_HINT} />
+        <FixedNameProperties name={node.name} hint={isUncategorized ? UNCATEGORIZED_NAME_HINT : NO_COLLECTION_NAME_HINT} />
       </TreeSubMenu>
     );
   }

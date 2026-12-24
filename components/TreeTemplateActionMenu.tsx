@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import DeleteTemplateModal from '@/components/DeleteTemplateModal';
-import { CollectionRecord } from '@/types/collection';
+import type { LibraryNode } from '@/lib/libraryTree';
 import { useTreeActions } from '@/context/TreeActionsContext';
 import { useTreeActionMenu } from '@/hooks/useTreeActionMenu';
 import TreeSubMenu, { MenuActionBar } from '@/components/TreeSubMenu';
@@ -12,13 +12,14 @@ import { FileIcon } from '@/components/icons/ContentIcons';
 import { EditTemplateIcon, TrashCanIcon } from '@/components/icons/PanelIcons';
 
 interface TreeTemplateActionMenuProps {
-  template: CollectionRecord;
+  /** A template's group (kind 'template'), in a collection or not. */
+  node: LibraryNode;
   menu: ReturnType<typeof useTreeActionMenu>;
   position?: 'left' | 'right';
 }
 
 export default function TreeTemplateActionMenu({
-  template,
+  node,
   menu,
   position,
 }: TreeTemplateActionMenuProps) {
@@ -30,7 +31,7 @@ export default function TreeTemplateActionMenu({
     templateItemCounts,
   } = useTreeActions();
 
-  const rawTemplateId = Math.abs(template.id);
+  const rawTemplateId = node.templateId ?? Math.abs(node.id);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   return (
@@ -54,10 +55,10 @@ export default function TreeTemplateActionMenu({
             {
               id: 'new-item',
               label: 'New item',
-              caption: 'Create item with this template',
+              caption: node.collectionId === null ? 'Create item with this template' : 'Create item with this template, in this collection',
               Icon: FileIcon,
               onClick: () => {
-                onAddSubItem(-rawTemplateId, null);
+                onAddSubItem(node.collectionId, null, rawTemplateId);
                 menu.closeMenu();
               },
             },
@@ -94,11 +95,11 @@ export default function TreeTemplateActionMenu({
         />
       }
     >
-      <NameProperties name={template.name} onSave={(nextName) => onRenameTemplate?.(rawTemplateId, nextName)} />
+      <NameProperties name={node.name} onSave={(nextName) => onRenameTemplate?.(rawTemplateId, nextName)} />
     </TreeSubMenu>
     {confirmingDelete && onDeleteTemplate && (
       <DeleteTemplateModal
-        templateName={template.name}
+        templateName={node.name}
         itemCount={templateItemCounts?.get(rawTemplateId) ?? 0}
         onConfirm={() => onDeleteTemplate(rawTemplateId)}
         onClose={() => setConfirmingDelete(false)}

@@ -4,12 +4,11 @@ import { useMemo } from 'react';
 import { ItemRecord } from '@/types/item';
 import { DEFAULT_TEMPLATE_ICON } from '@/types/template';
 import { DockContent } from '@/hooks/usePanelDockDrag';
-import { TreeTab } from '@/lib/filterTreeForest';
-import { itemMatchesQuery } from '@/lib/treeUtils';
+import type { LibraryNode } from '@/lib/libraryTree';
 import { PackageIcon } from '@/components/icons/GlyphIcons';
 import { useCollections } from '@/hooks/useCollections';
 import { useModals } from '@/hooks/useModals';
-import { useTreePanels } from '@/hooks/useTreePanels';
+import { useLibrary } from '@/hooks/useLibrary';
 import { useHierarchyState } from '@/hooks/useHierarchyState';
 import { useTemplateEditor } from '@/hooks/useTemplateEditor';
 import TreeContent from '@/components/TreeContent';
@@ -24,20 +23,20 @@ import { hierarchyNodeCategory } from '@/lib/hierarchyFilterMetas';
 
 type CollectionsApi = ReturnType<typeof useCollections>;
 type ModalsApi = ReturnType<typeof useModals>;
-type TreePanelsApi = ReturnType<typeof useTreePanels>;
+type LibraryApi = ReturnType<typeof useLibrary>;
 type HierarchyApi = ReturnType<typeof useHierarchyState>;
 type TemplateEditorApi = ReturnType<typeof useTemplateEditor>;
 
 interface UsePanelRenderersOptions {
   collections: CollectionsApi;
   modals: ModalsApi;
-  treePanels: TreePanelsApi;
+  library: LibraryApi;
   hierarchy: HierarchyApi;
   templateEditor: TemplateEditorApi;
   isPinned: boolean;
   isSecondaryPinned: boolean;
-  setIsPrimaryFlyoutOpen: (open: boolean) => void;
-  setIsCollectionsFlyoutOpen: (open: boolean) => void;
+  /** Opens or closes the Library's header pulldown. */
+  setIsLibraryFlyoutOpen: (open: boolean) => void;
   /** Runs `next` after leaving the template editor, asking about unsaved layout changes first
       (useLeaveTemplateEditorGuard); just runs it when the editor isn't open. */
   leaveEditorThen: (next: () => void, options?: { closeEditor?: boolean }) => void;
@@ -53,13 +52,12 @@ interface UsePanelRenderersOptions {
 export function usePanelRenderers({
   collections,
   modals,
-  treePanels,
+  library,
   hierarchy,
   templateEditor,
   isPinned,
   isSecondaryPinned,
-  setIsPrimaryFlyoutOpen,
-  setIsCollectionsFlyoutOpen,
+  setIsLibraryFlyoutOpen,
   leaveEditorThen,
   requestRemoveContainer,
 }: UsePanelRenderersOptions) {
@@ -74,27 +72,6 @@ export function usePanelRenderers({
     fetchAllData,
   } = collections;
   const { openCreateItem, openCreateCollection, openTemplateManager, openDeleteCollection, openEditItem, openDeleteItem } = modals;
-  const {
-    activeSearchPanel,
-    setActiveSearchPanel,
-    filteredForest,
-    collectionsForest,
-    collectionsTree,
-    searchQuery,
-    setSearchQuery,
-    expandedCategoryIds,
-    handleToggleCategory,
-    isAnyCategoryExpanded,
-    handleToggleAllCategories,
-    collectionsFilterIds,
-    setCollectionsFilterIds,
-    filterCollectionIds,
-    handleToggleFilterCollection,
-    handleClearCollectionFilters,
-    handleSelectNoneFilterCollection,
-    handleToggleCollectionsFilter,
-    handleSelectNoneCollectionsFilter,
-  } = treePanels;
   const {
     hierarchyExpandedIds,
     hierarchyNodeCount,
@@ -123,16 +100,6 @@ export function usePanelRenderers({
     return counts;
   }, [collections.allItems]);
 
-  const handleTreeSelectItem = (item: ItemRecord, collectionId: number | null) => {
-    // Clear the search in the same update so its sole match cannot override this click.
-    const pattern = searchQuery.trim();
-    if (pattern && !itemMatchesQuery(item, pattern)) {
-      setSearchQuery('');
-    }
-    selectItemWithChildren(item, collectionId);
-    setIsPrimaryFlyoutOpen(false);
-  };
-
   const handleTriggerEditItem = (item: ItemRecord, collectionId: number | null) => {
     setActiveCollectionId(collectionId);
     openEditItem(item, collectionId);
@@ -143,70 +110,56 @@ export function usePanelRenderers({
     openDeleteItem(item, collectionId);
   };
 
-  const closeTreeFlyout = (content: 'items' | 'collections') => {
-    if (content === 'collections') setIsCollectionsFlyoutOpen(false);
-    else setIsPrimaryFlyoutOpen(false);
+  // A collection's row makes it the active collection (and closes the pulldown, like picking an item); any other
+  // group's row (a template's, Uncategorized, "Not in a collection") just opens or closes it.
+  const handleSelectNode = (node: LibraryNode) => {
+    if (node.kind === 'collection') {
+      setActiveCollectionId(node.id);
+      setIsLibraryFlyoutOpen(false);
+    } else {
+      library.toggleKey(node.key);
+    }
   };
 
-  // Renders one of the two tree views (Items, Collections) wired up for wherever it's
-  // docked: its own forest/search/expansion state, and the selection/CRUD handlers every tree needs.
-  const renderTreePanel = (pos: 'left' | 'right', content: 'items' | 'collections' = 'items', isFlyout = false) => {
-    const tree = content === 'collections' ? collectionsTree : { searchQuery, expandedCategoryIds, handleToggleCategory };
-    const forest = content === 'collections' ? collectionsForest : filteredForest;
-    return (
-      <TreePanelContext.Provider value={{ isFlyout, isPinned: !isFlyout && (pos === 'left' ? isPinned : isSecondaryPinned) }}>
-        <TreeContent
-          templateIcons={templateIcons}
-          templateItemCounts={templateItemCounts}
-          treeView={content}
-          unifiedForest={forest}
-          searchQuery={tree.searchQuery}
-          activeCollectionId={activeCollectionId}
-          selectedItemId={selectedItem?.id || null}
-          expandedCategoryIds={tree.expandedCategoryIds}
-          onToggleCategory={tree.handleToggleCategory}
-          onSelectCollection={(colId) => {
-            setActiveSearchPanel(content);
-            setActiveCollectionId(colId);
-            closeTreeFlyout(content);
-          }}
-          onSelectItem={(item, collectionId) => {
-            setActiveSearchPanel(content);
-            leaveEditorThen(() => {
-              if (content === 'collections') {
-                selectItemWithChildren(item, collectionId);
-                closeTreeFlyout(content);
-              } else handleTreeSelectItem(item, collectionId);
-            });
-          }}
-          // A search narrowed to one item loads it by itself (TreeContent's effect) -- but never while the
-          // template editor is open: only a deliberate click leaves the editor (through leaveEditorThen). Passed
-          // as the stable selectItemWithChildren, not a fresh closure, so that effect doesn't re-run every render.
-          onSelectSearchResult={
-            activeSearchPanel === content && !templateEditor.isEditing ? selectItemWithChildren : undefined
-          }
-          onAddSubItem={openCreateItem}
-          onAddSubCollection={openCreateCollection}
-          onEditTemplate={(templateId: number) => {
-            setIsCollectionsFlyoutOpen(false);
-            setIsPrimaryFlyoutOpen(false);
-            const validId = Math.abs(templateId);
-            if (!validId || validId === templateEditor.editingTemplateId) return;
-            // Another template takes over the open editor, so the editor stays open for it
-            leaveEditorThen(() => void templateEditor.startEditing(validId), { closeEditor: false });
-          }}
-          onEditCollection={(col) => openTemplateManager(col.id, col.name)}
-          onDeleteCollection={openDeleteCollection}
-          onDeleteTemplate={deleteTemplate}
-          onItemSaved={(collectionId) => void fetchAllData(collectionId)}
-          onDeleteItem={handleTriggerDeleteItem}
-          onRenameCollection={renameCollection}
-          onRenameTemplate={renameTemplate}
-          position={pos}
-        />
-      </TreePanelContext.Provider>
-    );
-  };
+  // Renders the Library tree wired up for wherever it shows (its pulldown or a side panel): the one Library state,
+  // and the selection/CRUD handlers every row needs.
+  const renderTreePanel = (pos: 'left' | 'right', isFlyout = false) => (
+    <TreePanelContext.Provider value={{ isFlyout, isPinned: !isFlyout && (pos === 'left' ? isPinned : isSecondaryPinned) }}>
+      <TreeContent
+        templateIcons={templateIcons}
+        templateItemCounts={templateItemCounts}
+        forest={library.forest}
+        activeCollectionId={activeCollectionId}
+        selectedItemId={selectedItem?.id || null}
+        expandedKeys={library.expandedKeys}
+        onToggleNode={library.toggleKey}
+        onSelectNode={handleSelectNode}
+        revealRequest={library.revealRequest}
+        onSelectItem={(item, collectionId) => {
+          leaveEditorThen(() => {
+            selectItemWithChildren(item, collectionId);
+            setIsLibraryFlyoutOpen(false);
+          });
+        }}
+        onAddSubItem={openCreateItem}
+        onAddSubCollection={openCreateCollection}
+        onEditTemplate={(templateId: number) => {
+          setIsLibraryFlyoutOpen(false);
+          if (!templateId || templateId === templateEditor.editingTemplateId) return;
+          // Another template takes over the open editor, so the editor stays open for it
+          leaveEditorThen(() => void templateEditor.startEditing(templateId), { closeEditor: false });
+        }}
+        onEditCollection={(col) => openTemplateManager(col.id, col.name)}
+        onDeleteCollection={openDeleteCollection}
+        onDeleteTemplate={deleteTemplate}
+        onItemSaved={(collectionId) => void fetchAllData(collectionId)}
+        onDeleteItem={handleTriggerDeleteItem}
+        onRenameCollection={renameCollection}
+        onRenameTemplate={renameTemplate}
+        position={pos}
+      />
+    </TreePanelContext.Provider>
+  );
 
   // The container a Blueprint row's Place: action puts things into (the editor's active container), by name
   const placeTargetName = () => {
@@ -217,10 +170,10 @@ export function usePanelRenderers({
   // Renders whatever a docked tab holds, tree views included: the template editor's Blueprint tab,
   // properties panel, layout palette and Layout tree, or the grabbed-content placeholder.
   const renderPanelBody = (content: DockContent, pos: 'left' | 'right' | 'bottom') => {
-    if (content === 'items' || content === 'collections') {
-      return renderTreePanel(pos === 'bottom' ? 'left' : pos, content);
+    if (content === 'library') {
+      return renderTreePanel(pos === 'bottom' ? 'left' : pos);
     }
-    // These tabs never appear in a flyout (only items/collections get a dedicated one
+    // These tabs never appear in a flyout (only the Library gets a dedicated one
     // above), but they do live in the sidebar's pinned vs. unpinned-open states, which their own
     // gear/action menus (useTreeActionMenu) need to know to pick a z-index above the panel's.
     const panelContext = {
@@ -307,11 +260,9 @@ export function usePanelRenderers({
   };
 
   // The props PrimarySidePanelHeader/SecondarySidePanelHeader need for whatever content a docked
-  // tab holds: which search/filter state to read and write (per-tab-type: Items, Collections
-  // and the Blueprint tab's own field tree each keep their own), and the expand-all state.
-  // Spread onto the header with {...treeHeaderProps(content)}.
+  // tab holds: the Library's Group by and collection filter, or the Blueprint / Layout tab's own search and
+  // filters, and the expand-all state. Spread onto the header with {...treeHeaderProps(content)}.
   const treeHeaderProps = (content: DockContent) => {
-    const isCollections = content === 'collections';
     const isContent = content === 'template_editor';
     const isLayout = content === 'template_hierarchy';
 
@@ -332,51 +283,25 @@ export function usePanelRenderers({
       walk(hierarchyRoot);
     }
 
-    const isEmpty = content === 'empty';
-
     return {
-      treeView: (isEmpty ? undefined : isCollections ? 'collections' : 'items') as TreeTab,
-      activeTab: (isEmpty
-        ? 'empty'
-        : isContent
-        ? 'template_editor'
-        : isLayout
-        ? 'template_hierarchy'
-        : isCollections
-        ? 'collections'
-        : content) as TreeTab | DockContent,
-      searchQuery: isContent
-        ? templateEditor.fieldSearchQuery
-        : isLayout
-        ? templateEditor.hierarchySearchQuery
-        : isCollections
-        ? collectionsTree.searchQuery
-        : searchQuery,
+      activeTab: content,
+      searchQuery: isContent ? templateEditor.fieldSearchQuery : isLayout ? templateEditor.hierarchySearchQuery : '',
       onSearchChange: (query: string) => {
-        if (isContent) {
-          templateEditor.setFieldSearchQuery(query);
-        } else if (isLayout) {
-          templateEditor.setHierarchySearchQuery(query);
-        } else {
-          setActiveSearchPanel(isCollections ? 'collections' : 'items');
-          if (isCollections) collectionsTree.setSearchQuery(query);
-          else setSearchQuery(query);
-        }
+        if (isContent) templateEditor.setFieldSearchQuery(query);
+        else if (isLayout) templateEditor.setHierarchySearchQuery(query);
       },
+      groupBy: library.groupBy,
+      onGroupByChange: library.setGroupBy,
       isAnyCategoryExpanded: isContent
         ? templateEditor.collapsedBlueprintGroups.size < BLUEPRINT_GROUPS.length
         : isLayout
         ? isAllHierarchyExpanded
-        : isCollections
-        ? collectionsTree.isAnyCategoryExpanded
-        : isAnyCategoryExpanded,
+        : library.isAnyExpanded,
       onToggleAllCategories: isContent
         ? templateEditor.toggleAllBlueprintGroups
         : isLayout
         ? toggleAllHierarchy
-        : isCollections
-        ? collectionsTree.handleToggleAllCategories
-        : handleToggleAllCategories,
+        : library.toggleAll,
       hierarchyNodeCount: isLayout ? hierarchyNodeCount : undefined,
       // Layout only: the header eye that shows every row's visibility eye.
       showAllEyes: isLayout ? showAllEyes : undefined,
@@ -384,10 +309,10 @@ export function usePanelRenderers({
       // Blueprint only: the header check that hides what is already placed
       showUnplacedOnly: isContent ? templateEditor.showUnplacedOnly : undefined,
       onToggleShowUnplacedOnly: isContent ? templateEditor.toggleShowUnplacedOnly : undefined,
-      filterCollectionIds: isCollections ? collectionsFilterIds : filterCollectionIds,
-      onToggleFilterCollection: isCollections ? handleToggleCollectionsFilter : handleToggleFilterCollection,
-      onClearCollectionFilters: isCollections ? () => setCollectionsFilterIds([]) : handleClearCollectionFilters,
-      onSelectNoneCollectionFilter: isCollections ? handleSelectNoneCollectionsFilter : handleSelectNoneFilterCollection,
+      filterCollectionIds: library.filterCollectionIds,
+      onToggleFilterCollection: library.toggleFilterCollection,
+      onClearCollectionFilters: library.clearCollectionFilters,
+      onSelectNoneCollectionFilter: library.selectNoneCollectionFilter,
       filterFieldTypes: templateEditor.filterFieldTypes,
       onToggleFilterFieldType: templateEditor.toggleFieldTypeFilter,
       onClearFieldTypeFilters: templateEditor.clearFieldTypeFilters,
@@ -407,7 +332,6 @@ export function usePanelRenderers({
   };
 
   return {
-    handleTreeSelectItem,
     handleTriggerEditItem,
     handleTriggerDeleteItem,
     renderTreePanel,

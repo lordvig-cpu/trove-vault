@@ -1,15 +1,12 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { fetchWorkspaceData } from '@/lib/data/workspace';
 import { renameCollection as saveCollectionName } from '@/lib/data/collections';
 import { renameTemplate as saveTemplateName, deleteTemplate as removeTemplate } from '@/lib/data/templates';
 import { CollectionRecord } from '@/types/collection';
 import { ItemRecord } from '@/types/item';
-import {
-  buildItemHierarchy,
-  buildFilteredUnifiedForest,
-} from '@/lib/treeUtils';
+import { buildItemHierarchy } from '@/lib/treeUtils';
 import { ItemTemplate } from '@/types/template';
 
 /* ==========================================================================
@@ -114,26 +111,6 @@ export function useCollections() {
     };
   }, [fetchAllData]);
 
-  /* ==========================================================================
-     SEARCH & TREE MEMOIZATION
-     ========================================================================== */
-
-  /**
-   * Memoized Unified Forest
-   * Combines user-curated collections and dynamic taxonomy categories.
-   */
-  const unifiedForest = useMemo(() => {
-    return buildFilteredUnifiedForest(
-      allCollections,
-      allItems,
-      null,
-      activeCollectionId,
-      '',
-      'current',
-      templates
-    );
-  }, [allCollections, allItems, activeCollectionId, templates]);
-
   const activeCollection = allCollections.find((c) => c.id === activeCollectionId) || null;
 
   /* ==========================================================================
@@ -231,7 +208,6 @@ export function useCollections() {
     renameCollection,
     renameTemplate,
     deleteTemplate,
-    unifiedForest,
     loading,
     error,
     fetchAllData,

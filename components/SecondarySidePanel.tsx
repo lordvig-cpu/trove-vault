@@ -13,7 +13,6 @@ import { SecondarySidebarPosition } from '@/types/layout';
 import EmptyPanelDropZone from '@/components/EmptyPanelDropZone';
 import PanelContentTransition from '@/components/PanelContentTransition';
 import PrimarySidePanelHeader, { type PanelHeaderPassThroughProps } from '@/components/PrimarySidePanelHeader';
-import { TreeTab } from '@/lib/filterTreeForest';
 import { DockContent } from '@/hooks/usePanelDockDrag';
 
 /* ==========================================================================
@@ -42,8 +41,7 @@ interface SecondarySidePanelProps extends PanelHeaderPassThroughProps {
   showSearchFilter?: boolean;
 
   // Header and Search Filter Props (active when a tree panel is docked)
-  treeView?: TreeTab;
-  activeTab?: TreeTab | DockContent;
+  activeTab?: DockContent;
   onTabChange?: (tab: DockContent) => void;
   tabs?: DockContent[];
   isAnyCategoryExpanded?: boolean;
@@ -81,7 +79,6 @@ export default function SecondarySidePanel({
   reservedWidth = 0,
   onWidthChange,
   children,
-  treeView,
   activeTab,
   onTabChange,
   tabs,
@@ -244,7 +241,6 @@ export default function SecondarySidePanel({
           onTogglePosition={onTogglePosition}
           moveTooltip={moveTooltip}
           canMove={canMove}
-          treeView={treeView}
           activeTab={activeTab}
           onTabChange={onTabChange}
           tabs={tabs}

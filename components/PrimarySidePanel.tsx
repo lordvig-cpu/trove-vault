@@ -12,7 +12,6 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
 } from '@/components/icons/PanelIcons';
-import { TreeTab } from '@/lib/filterTreeForest';
 import { PrimarySidebarPosition } from '@/types/layout';
 import EmptyPanelDropZone from '@/components/EmptyPanelDropZone';
 import PanelContentTransition from '@/components/PanelContentTransition';
@@ -42,8 +41,7 @@ interface PrimarySidePanelProps extends PanelHeaderPassThroughProps {
   onOpen?: () => void;
   onClose: () => void;
   onTogglePin?: () => void;
-  treeView?: TreeTab;
-  activeTab?: TreeTab | DockContent;
+  activeTab?: DockContent;
   onTabChange?: (tab: DockContent) => void;
   tabs?: DockContent[];
   isAnyCategoryExpanded?: boolean;
@@ -79,7 +77,6 @@ export default function PrimarySidePanel({
   onOpen,
   onClose,
   onTogglePin,
-  treeView,
   activeTab,
   onTabChange,
   tabs,
@@ -131,7 +128,7 @@ export default function PrimarySidePanel({
     animationsEnabled,
     variant
   );
-  const flyoutKey = (title || 'items').toLowerCase();
+  const flyoutKey = (title || 'library').toLowerCase();
   const isFlyoutHeld = useFlyoutHeld(flyoutKey);
 
   const transitionClass =
@@ -216,7 +213,6 @@ export default function PrimarySidePanel({
         canMove={canMove}
         onDock={onDock}
         canDock={canDock}
-        treeView={treeView}
         activeTab={activeTab}
         onTabChange={onTabChange}
         tabs={tabs}

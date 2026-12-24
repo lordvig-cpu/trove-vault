@@ -2,7 +2,7 @@
 
 import { useId, useRef } from 'react';
 import { CollectionRecord } from '@/types/collection';
-import { TreeTab } from '@/lib/filterTreeForest';
+import type { LibraryGroupBy } from '@/lib/libraryTree';
 import { PrimarySidebarPosition } from '@/types/layout';
 import { DockContent, TabReorderInfo } from '@/hooks/usePanelDockDrag';
 import type { BlueprintGroupId } from '@/lib/blueprintGroups';
@@ -30,8 +30,7 @@ export interface PrimarySidePanelHeaderProps {
   onDock?: (position: 'left' | 'right') => void;
   /** Whether that side's panel has room for this content as a tab (false: its dock button is unavailable). */
   canDock?: (position: 'left' | 'right') => boolean;
-  treeView?: TreeTab;
-  activeTab?: TreeTab | DockContent;
+  activeTab?: DockContent;
   onTabChange?: (tab: DockContent) => void;
   tabs?: DockContent[];
   searchQuery?: string;
@@ -43,6 +42,10 @@ export interface PrimarySidePanelHeaderProps {
   onAddNewItem?: () => void;
   onAddNewCollection?: () => void;
   collections?: CollectionRecord[];
+
+  // The Library's grouping (its Group by pulldown, where other tabs have their search box)
+  groupBy?: LibraryGroupBy;
+  onGroupByChange?: (groupBy: LibraryGroupBy) => void;
 
   // Multi-Select Array Props
   filterCollectionIds?: number[];
@@ -90,6 +93,8 @@ export type PanelHeaderPassThroughProps = Pick<
   | 'onAddNewItem'
   | 'onAddNewCollection'
   | 'collections'
+  | 'groupBy'
+  | 'onGroupByChange'
   | 'filterCollectionIds'
   | 'onToggleFilterCollection'
   | 'onClearCollectionFilters'
@@ -134,8 +139,7 @@ export default function PrimarySidePanelHeader({
   canMove = true,
   onDock,
   canDock,
-  treeView,
-  activeTab = 'items',
+  activeTab = 'library',
   onTabChange,
   tabs,
   searchQuery = '',
@@ -154,6 +158,8 @@ export default function PrimarySidePanelHeader({
   onAddNewItem,
   onAddNewCollection,
   collections = [],
+  groupBy,
+  onGroupByChange,
   filterCollectionIds = [],
   onToggleFilterCollection = () => {},
   onClearCollectionFilters = () => {},
@@ -175,29 +181,22 @@ export default function PrimarySidePanelHeader({
   reorderInfo = null,
 }: PrimarySidePanelHeaderProps) {
   const headerId = useId();
-  const isCollections = treeView === 'collections' || activeTab === 'collections' || title === 'COLLECTIONS';
   const isGrabbed = activeTab === 'grabbed_content' || title === 'GRABBED CONTENT';
   const isContent = activeTab === 'template_editor' || title === 'BLUEPRINT';
   const isLayout = activeTab === 'template_hierarchy' || title === 'LAYOUT';
-  const panelName = isCollections
-    ? 'Collections'
-    : isGrabbed
+  const panelName = isGrabbed
     ? 'Grabbed Content'
     : isContent
     ? 'Blueprint'
     : isLayout
     ? 'Layout'
-    : 'Items';
+    : 'Library';
   const isRight = position === 'right';
   const shortcutKey = isRight ? 'Ctrl-L' : 'Ctrl-K';
   const shortcutAria = isRight ? 'Control+L Meta+L' : 'Control+K Meta+K';
   const searchInputTitle = isContent
     ? `Search Template Fields [shortcut: ${shortcutKey}]`
-    : isLayout
-    ? `Search Layout & Content [shortcut: ${shortcutKey}]`
-    : isCollections
-    ? `Search Collections & Items [shortcut: ${shortcutKey}]`
-    : `Search Items [shortcut: ${shortcutKey}]`;
+    : `Search Layout & Content [shortcut: ${shortcutKey}]`;
 
   const displayedTabs: DockContent[] =
     tabs !== undefined
@@ -210,12 +209,8 @@ export default function PrimarySidePanelHeader({
       ? ['template_hierarchy']
       : activeTab === 'template_editor'
       ? ['template_editor']
-      : treeView === 'collections'
-      ? ['collections']
-      : treeView === 'items'
-      ? ['items']
-      : variant === 'flyout'
-      ? ['items', 'collections']
+      : activeTab === 'library' || variant === 'flyout'
+      ? ['library']
       : [];
 
   const headerContainerRef = useRef<HTMLDivElement>(null);
@@ -261,8 +256,7 @@ export default function PrimarySidePanelHeader({
           headerContainerRef={headerContainerRef}
           isContent={isContent}
           isLayout={isLayout}
-          isCollections={isCollections}
-          dataTreeSearchValue={treeView ?? activeTab}
+          dataTreeSearchValue={activeTab}
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
           searchInputTitle={searchInputTitle}
@@ -278,6 +272,8 @@ export default function PrimarySidePanelHeader({
           onSelectNoneHierarchyTypeFilter={onSelectNoneHierarchyTypeFilter}
           hierarchyTypeCounts={hierarchyTypeCounts}
           collections={collections}
+          groupBy={groupBy}
+          onGroupByChange={onGroupByChange}
           filterCollectionIds={filterCollectionIds}
           onToggleFilterCollection={onToggleFilterCollection}
           onClearCollectionFilters={onClearCollectionFilters}
@@ -298,7 +294,6 @@ export default function PrimarySidePanelHeader({
         isDragging={isDragging}
         reorderInfo={reorderInfo}
         panelName={panelName}
-        isCollections={isCollections}
         isGrabbed={isGrabbed}
         isContent={isContent}
         isLayout={isLayout}

@@ -12,8 +12,8 @@ test('nested container drag highlights clear on drop and cancellation', async ({
       : table === 'items' ? [{ id: 1, name: 'Example', template_id: 1, parent_id: null, attributes: {} }] : [] });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
-  await page.getByRole('button', { name: 'Open actions', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Open Library or drag to dock in a side panel', exact: true }).click();
+  await page.locator('[data-library-template]').first().getByRole('button', { name: 'Open actions', exact: true }).click();
   await page.getByRole('button', { name: 'Edit template', exact: true }).first().click();
   const root = page.locator('[data-container-id="root-container"]');
   const child = root.locator('[data-container-id]').first();

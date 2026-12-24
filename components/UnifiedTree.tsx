@@ -7,8 +7,7 @@ import { useTreeSelection } from '@/context/TreeSelectionContext';
 import TreeCollectionActionMenu from '@/components/TreeCollectionActionMenu';
 import TreeTemplateActionMenu from '@/components/TreeTemplateActionMenu';
 import TreeItemActionMenu from '@/components/TreeItemActionMenu';
-import { STANDALONE_COLLECTION_ID, UNCATEGORIZED_CATEGORY_ID } from '@/lib/treeUtils';
-import { CollectionRecord } from '@/types/collection';
+import type { LibraryNode } from '@/lib/libraryTree';
 import { ChevronDownIcon, ChevronRightIcon } from '@/components/icons/PanelIcons';
 import { FileIcon, FolderIcon } from '@/components/icons/ContentIcons';
 import TreeGearButton from '@/components/TreeGearButton';
@@ -17,16 +16,18 @@ import TreeGearButton from '@/components/TreeGearButton';
    1. TYPE DEFINITIONS & INTERFACES
    ========================================================================== */
 
-export interface UnifiedCollectionNode extends CollectionRecord {
-  items: ItemRecord[];
-  subCollections: UnifiedCollectionNode[];
+export interface UnifiedTreeProps {
+  node: LibraryNode;
+  depth?: number;
 }
 
-export interface UnifiedTreeProps {
-  collection: UnifiedCollectionNode;
-  depth?: number;
-  treeType?: 'items' | 'collections';
-}
+/** What a group row is called in its tooltip. */
+const NODE_KIND_LABEL: Record<LibraryNode['kind'], string> = {
+  collection: 'Collection',
+  template: 'Template',
+  uncategorized: 'Group',
+  'no-collection': 'Group',
+};
 
 /* ==========================================================================
    2. ITEM ROW
@@ -64,7 +65,7 @@ function TreeLoadMoreNode({
   );
 }
 
-function UnifiedTreeItem({
+export function UnifiedTreeItem({
   item,
   collectionId,
   depth = 0,
@@ -73,17 +74,17 @@ function UnifiedTreeItem({
   collectionId: number | null;
   depth: number;
 }) {
-  const { selectedItemId, searchHighlight, onSelectItem, position = 'left', templateIcons } = useTreeSelection();
+  const { selectedItemId, onSelectItem, position = 'left', templateIcons } = useTreeSelection();
   const isRightSide = position === 'right';
   const [isOpen, setIsOpen] = useState(true);
   const [displayLimit, setDisplayLimit] = useState(CHUNK_SIZE);
   // The item flyout is the two-tab shell (menuShellXWide), which a right-docked panel opens leftward by
   const menu = useTreeActionMenu(`item-${item.id}`, 215, position, MENU_WIDTH_PX.xwide);
-  const isSelected = (searchHighlight?.itemId ?? selectedItemId) === item.id;
-  const effectiveIsOpen = isOpen || !!searchHighlight?.ancestorItemIds.has(item.id);
+  const isSelected = selectedItemId === item.id;
+  const effectiveIsOpen = isOpen;
   const childrenList = item.children || [];
   const hasSubItems = childrenList.length > 0;
-  const visibleChildren = searchHighlight ? childrenList : childrenList.slice(0, displayLimit);
+  const visibleChildren = childrenList.slice(0, displayLimit);
   const remainingChildren = childrenList.length - visibleChildren.length;
   // The item's template icon (user data), or a plain file icon for an item with no template
   const typeIcon = (item.template_id != null && templateIcons?.get(item.template_id)) || <FileIcon className="w-3.5 h-3.5" />;
@@ -100,6 +101,7 @@ function UnifiedTreeItem({
         onClick={() => onSelectItem(item, collectionId)}
         onContextMenu={menu.handleRowContextMenu}
         title={item.name}
+        data-tree-item-id={item.id}
         style={isRightSide ? { paddingLeft: depth * 24.5 + 44 } : undefined}
         className={[
           'group relative flex items-center h-7 px-1.5 gap-1.5 rounded-md cursor-pointer transition w-full min-w-0',
@@ -194,54 +196,37 @@ function UnifiedTreeItem({
 }
 
 /* ==========================================================================
-   3. COLLECTION / TEMPLATE GROUP ROW
+   3. GROUP ROW: a collection, a template's group, Uncategorized or "Not in a collection"
    ========================================================================== */
 
-export default function UnifiedTree({
-  collection,
-  depth = 0,
-  treeType = 'items',
-}: UnifiedTreeProps) {
+export default function UnifiedTree({ node, depth = 0 }: UnifiedTreeProps) {
   const {
     activeCollectionId,
-    searchHighlight,
-    expandedCategoryIds,
-    onToggleCategory,
-    onSelectCollection,
+    expandedKeys,
+    onToggleNode,
+    onSelectNode,
     position = 'left',
   } = useTreeSelection();
   const isRightSide = position === 'right';
   const [displayLimit, setDisplayLimit] = useState(CHUNK_SIZE);
 
-  // A negative id is a group made from an item template (id = -template id), in any tree; Uncategorized is the
-  // one such group with no template behind it, so it keeps its own fixed menu.
-  const isUncategorized = collection.id === UNCATEGORIZED_CATEGORY_ID;
-  const isTemplateGroup = collection.id < 0 && !isUncategorized;
-  const rowKind = isTemplateGroup ? 'Template' : isUncategorized ? 'Group' : 'Collection';
-  const menu = useTreeActionMenu(`node-${collection.id}`, 240, position, MENU_WIDTH_PX.xwide);
-  const effectiveCollectionId =
-    collection.id === STANDALONE_COLLECTION_ID ? null : collection.id;
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(true);
-  const localIsOpen = expandedCategoryIds?.has(collection.id) ?? uncontrolledOpen;
+  const menu = useTreeActionMenu(`node-${node.key}`, 240, position, MENU_WIDTH_PX.xwide);
+  const isOpen = expandedKeys.has(node.key);
 
-  const rawItems = collection.items || [];
-  const rawSubCollections = collection.subCollections || [];
-  const hasChildren = rawSubCollections.length > 0 || rawItems.length > 0;
-  const visibleItems = searchHighlight ? rawItems : rawItems.slice(0, displayLimit);
+  const rawItems = node.items;
+  const hasChildren = node.children.length > 0 || rawItems.length > 0;
+  const visibleItems = rawItems.slice(0, displayLimit);
   const remainingItems = rawItems.length - visibleItems.length;
 
-  const isActiveCollection = searchHighlight
-    ? searchHighlight.collectionIds.has(collection.id)
-    : activeCollectionId === collection.id;
+  const isActiveCollection = node.kind === 'collection' && activeCollectionId === node.id;
   const stickyTop = depth * 28;
   const stickyZIndex = 20 - depth;
+  const rowTitle = `${NODE_KIND_LABEL[node.kind]}: ${node.name}`;
 
   const handleToggle = (event: React.MouseEvent) => {
     event.stopPropagation();
     event.preventDefault();
-    const nextState = !localIsOpen;
-    setUncontrolledOpen(nextState);
-    onToggleCategory?.(collection.id, nextState);
+    onToggleNode(node.key, !isOpen);
   };
 
   const gearElement = (
@@ -253,9 +238,11 @@ export default function UnifiedTree({
   return (
     <div className="select-none text-[13px] font-sans w-full min-w-0 flex flex-col">
       <div
-        onClick={() => onSelectCollection(collection.id)}
+        onClick={() => onSelectNode(node)}
         onContextMenu={menu.handleRowContextMenu}
-        title={`${rowKind}: ${collection.name}`}
+        title={rowTitle}
+        data-library-key={node.key}
+        data-library-template={node.templateId ?? undefined}
         style={{ top: `${stickyTop}px`, zIndex: stickyZIndex, ...(isRightSide ? { paddingLeft: depth * 24.5 + 44 } : {}) }}
         className={[
           'group flex items-center h-8 px-2 gap-1.5 cursor-pointer transition w-full min-w-0 tree-category-sticky-header',
@@ -268,7 +255,7 @@ export default function UnifiedTree({
 
         <button
           type="button"
-          aria-expanded={hasChildren ? localIsOpen : undefined}
+          aria-expanded={hasChildren ? isOpen : undefined}
           disabled={!hasChildren}
           onClick={handleToggle}
           className={[
@@ -277,56 +264,47 @@ export default function UnifiedTree({
             'cursor-pointer transition select-none',
             !hasChildren && 'tree-hidden pointer-events-none cursor-default',
           ].filter(Boolean).join(' ')}
-          title={localIsOpen ? 'Collapse' : 'Expand'}
+          title={isOpen ? 'Collapse' : 'Expand'}
         >
-          {localIsOpen ? <ChevronDownIcon className="w-3 h-3" /> : <ChevronRightIcon className="w-3 h-3" />}
+          {isOpen ? <ChevronDownIcon className="w-3 h-3" /> : <ChevronRightIcon className="w-3 h-3" />}
         </button>
 
         <span className="w-4 h-4 flex items-center justify-center text-sm tree-category-icon shrink-0 select-none">
-          {collection.icon || <FolderIcon className="w-3.5 h-3.5" />}
+          {node.icon || <FolderIcon className="w-3.5 h-3.5" />}
         </span>
 
         <button
           type="button"
-          aria-label={collection.name}
+          aria-label={node.name}
           aria-pressed={isActiveCollection}
-          onClick={event => { event.stopPropagation(); onSelectCollection(collection.id); }}
-          title={`${rowKind}: ${collection.name}`}
+          onClick={event => { event.stopPropagation(); onSelectNode(node); }}
+          title={rowTitle}
           className="text-left cursor-pointer text-[13px] tracking-tight font-medium truncate shrink min-w-0"
         >
-          {collection.name}
+          {node.name}
         </button>
 
-        {collection.items?.length ? (
+        {node.itemCount > 0 && (
           <span
-            title={`${collection.items.length} ${collection.items.length === 1 ? 'item' : 'items'}`}
+            title={`${node.itemCount} ${node.itemCount === 1 ? 'item' : 'items'}`}
             className={`tree-badge px-2 py-0.5 rounded-full text-[10.5px] font-mono shrink-0 select-none ${
               isRightSide ? 'ml-auto' : ''
             }`}
           >
-            {collection.items.length}
+            {node.itemCount}
           </span>
-        ) : null}
+        )}
 
         {!isRightSide && gearElement}
       </div>
 
-      {isTemplateGroup ? (
-        <TreeTemplateActionMenu
-          template={collection}
-          menu={menu}
-          position={position}
-        />
+      {node.kind === 'template' ? (
+        <TreeTemplateActionMenu node={node} menu={menu} position={position} />
       ) : (
-        <TreeCollectionActionMenu
-          collection={collection}
-          isUncategorized={isUncategorized}
-          menu={menu}
-          position={position}
-        />
+        <TreeCollectionActionMenu node={node} menu={menu} position={position} />
       )}
 
-      {localIsOpen && hasChildren && (
+      {isOpen && hasChildren && (
         <div className={`tree-branch space-y-0.5 my-0.5 flex flex-col min-w-0 relative ${isRightSide ? '' : 'border-l ml-[13.5px] pl-2.5'}`}>
           {/* See the matching comment in UnifiedTreeItem above. */}
           {isRightSide && (
@@ -336,19 +314,14 @@ export default function UnifiedTree({
               style={{ left: depth * 24.5 + 52.5 }}
             />
           )}
-          {rawSubCollections.map((subCollection) => (
-            <UnifiedTree
-              key={`col-${subCollection.id}`}
-              collection={subCollection}
-              depth={depth + 1}
-              treeType={treeType}
-            />
+          {node.children.map((child) => (
+            <UnifiedTree key={child.key} node={child} depth={depth + 1} />
           ))}
           {visibleItems.map((item) => (
             <UnifiedTreeItem
               key={`item-${item.id}`}
               item={item}
-              collectionId={effectiveCollectionId}
+              collectionId={node.collectionId}
               depth={depth + 1}
             />
           ))}

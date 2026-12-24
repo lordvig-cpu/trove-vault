@@ -229,27 +229,8 @@ export const ProhibitedIcon = ({ className = 'w-3.5 h-3.5' }: { className?: stri
   </svg>
 );
 
-/* Tree Type Tab Icons (replace the Items/Collections tab labels so a long word
-   can't stretch the tab strip wide enough to push the panel's expand/collapse/+ controls
-   off-screen; the button's own `title` attribute still carries the name on hover). */
-export const ItemsTabIcon = ({ className = 'w-3.5 h-3.5' }: { className?: string }) => (
-  <svg
-    className={className}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M12 3.5 18.5 7.2 12 10.9 5.5 7.2 12 3.5Z" />
-    <path d="M5.5 7.2v9.6L12 20.5v-9.6" />
-    <path d="M18.5 7.2v9.6L12 20.5" />
-  </svg>
-);
-
-export const CollectionsTabIcon = ({ className = 'w-3.5 h-3.5' }: { className?: string }) => (
+/** LibraryTabIcon: three stacked cubes (collections of things), for the Library tab. */
+export const LibraryTabIcon = ({ className = 'w-3.5 h-3.5' }: { className?: string }) => (
   <svg
     className={className}
     viewBox="0 0 24 24"

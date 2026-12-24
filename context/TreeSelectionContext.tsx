@@ -2,15 +2,15 @@
 
 import React, { createContext, useContext } from 'react';
 import { ItemRecord } from '@/types/item';
-import type { TreeSearchHighlight } from '@/lib/treeUtils';
+import type { LibraryNode } from '@/lib/libraryTree';
 
 export interface TreeSelectionContextValue {
-  searchHighlight?: TreeSearchHighlight | null;
   activeCollectionId: number | null;
   selectedItemId: number | null;
-  expandedCategoryIds?: Set<number>;
-  onToggleCategory?: (id: number, expand: boolean) => void;
-  onSelectCollection: (id: number) => void;
+  /** The open groups, by node key. */
+  expandedKeys: Set<string>;
+  onToggleNode: (key: string, expand?: boolean) => void;
+  onSelectNode: (node: LibraryNode) => void;
   onSelectItem: (item: ItemRecord, collectionId: number | null) => void;
   position?: 'left' | 'right';
   /** Each template's icon by template id, so an item row can show its template's icon. */

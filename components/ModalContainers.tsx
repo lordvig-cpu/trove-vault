@@ -115,6 +115,7 @@ export default function ModalContainers({
               : (!i.collection_ids || i.collection_ids.length === 0 || i.collection_id === null)
           )}
           initialParentId={activeModal.parentItemId || null}
+          templateId={activeModal.templateId}
         />
       )}
 

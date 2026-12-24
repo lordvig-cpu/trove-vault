@@ -22,6 +22,9 @@ interface CreateItemModalProps {
   collectionId: number | null;
   availableParents: ItemRecord[];
   initialParentId?: number | null;
+  /** The template to start with: a template id, null for none, or undefined for the usual (the parent's, else the
+      first template). */
+  templateId?: number | null;
 }
 
 function flattenItems(items: ItemRecord[], depth = 0): { id: number; label: string }[] {
@@ -48,27 +51,32 @@ export default function CreateItemModal({
   collectionId,
   availableParents,
   initialParentId = null,
+  templateId,
 }: CreateItemModalProps) {
   const form = useItemForm('create');
-  const { loadTemplates, applyTemplate } = form;
+  const { loadTemplates, applyTemplate, clearTemplate } = form;
 
   /* ------------------------------------------------------------------------
      2.1 TEMPLATE FETCHING & AUTO-MATCHING
-     Auto-detects template matching the category context (negative IDs) or
-     inherits template from a parent item record.
+     Starts with the template it was opened with (a template's group's New item), none (Uncategorized's), or
+     inherits the parent item's.
      ------------------------------------------------------------------------ */
   useEffect(() => {
     async function loadTemplatesAndFields() {
       if (!isOpen) return;
 
       const fullTemplates = await loadTemplates();
+      // Opened for items with no template (the Uncategorized group's New item)
+      if (templateId === null) {
+        clearTemplate(false);
+        return;
+      }
       if (fullTemplates.length === 0) return;
 
-      // 1. Check if launched from a dynamic virtual category (negative ID, e.g. -2 for Comics)
+      // 1. Opened from a template's group: that template
       let targetTemplate: ItemTemplate | undefined;
-      if (collectionId !== null && collectionId < 0) {
-        const targetId = Math.abs(collectionId);
-        targetTemplate = fullTemplates.find((t) => t.id === targetId);
+      if (templateId !== undefined) {
+        targetTemplate = fullTemplates.find((t) => t.id === templateId);
       }
 
       // 2. Check if launched as a sub-item, inheriting from parent if available
@@ -84,7 +92,7 @@ export default function CreateItemModal({
     }
 
     loadTemplatesAndFields();
-  }, [isOpen, collectionId, initialParentId, availableParents, loadTemplates, applyTemplate]);
+  }, [isOpen, templateId, initialParentId, availableParents, loadTemplates, applyTemplate, clearTemplate]);
 
   if (!isOpen) return null;
 
@@ -111,7 +119,7 @@ export default function CreateItemModal({
   };
 
   const flatItemList = flattenItems(availableParents);
-  const isStandalone = collectionId === null || collectionId < 0;
+  const isStandalone = collectionId === null;
 
   /* ------------------------------------------------------------------------
      2.3 RENDER

@@ -48,10 +48,8 @@ export default function PanelDockDropZones({
 
   const getPanelContentName = (content: DockContent) => {
     switch (content) {
-      case 'collections':
-        return 'Collections';
-      case 'items':
-        return 'Items';
+      case 'library':
+        return 'Library';
       case 'template_editor':
         return 'Blueprint';
       case 'template_hierarchy':
@@ -65,10 +63,8 @@ export default function PanelDockDropZones({
 
   const getIncomingContent = (id: DockablePanelId): DockContent => {
     switch (id) {
-      case 'collections':
-        return 'collections';
-      case 'items':
-        return 'items';
+      case 'library':
+        return 'library';
       case 'template_editor':
         return 'template_editor';
       case 'template_hierarchy':

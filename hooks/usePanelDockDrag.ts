@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 
-export type DockablePanelId = 'primary' | 'secondary' | 'bottom' | 'items' | 'collections' | 'grabbed_content' | 'template_editor' | 'template_hierarchy';
+export type DockablePanelId = 'primary' | 'secondary' | 'bottom' | 'library' | 'grabbed_content' | 'template_editor' | 'template_hierarchy';
 export type DockDropTargetZone =
   | 'left'
   | 'left-tab'
@@ -12,7 +12,7 @@ export type DockDropTargetZone =
   | 'right-replace'
   | 'bottom'
   | 'remove';
-export type DockContent = 'empty' | 'items' | 'collections' | 'grabbed_content' | 'template_editor' | 'template_hierarchy';
+export type DockContent = 'empty' | 'library' | 'grabbed_content' | 'template_editor' | 'template_hierarchy';
 export interface DockContents {
   primary?: DockContent;
   secondary?: DockContent;
@@ -37,8 +37,7 @@ export function isDockZoneAllowed(
 ): boolean {
   if (!panelId || !targetZone) return false;
   const content =
-    panelId === 'items' ||
-    panelId === 'collections' ||
+    panelId === 'library' ||
     panelId === 'grabbed_content' ||
     panelId === 'template_editor' ||
     panelId === 'template_hierarchy'
@@ -207,8 +206,7 @@ export function usePanelDockDrag({ onDropPanel, contents }: UsePanelDockDragOpti
         // Detect if dragging a tab and cursor is currently over a tab strip area
         let currentReorderInfo: TabReorderInfo | null = null;
         if (
-          panelId === 'items' ||
-          panelId === 'collections' ||
+          panelId === 'library' ||
           panelId === 'grabbed_content' ||
           panelId === 'template_editor' ||
           panelId === 'template_hierarchy'

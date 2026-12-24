@@ -22,7 +22,7 @@ export type ActiveModal =
   | { type: 'template_manager'; collectionId?: number | null; collectionName?: string; templateId?: number | null }
   | { type: 'delete_collection'; collection: CollectionRecord }
   | { type: 'create_collection'; parentCollectionId?: number | null }
-  | { type: 'create_item'; collectionId: number | null; parentItemId?: number | null }
+  | { type: 'create_item'; collectionId: number | null; parentItemId?: number | null; templateId?: number | null }
   | { type: 'edit_item'; item: ItemRecord; collectionId: number | null }
   | { type: 'delete_item'; item: ItemRecord; collectionId: number | null }
   | null;
@@ -67,8 +67,8 @@ export function useModals() {
    * Opens the creation dialog to add a new item (collectionId can be null for standalone items).
    */
   const openCreateItem = useCallback(
-    (collectionId: number | null, parentItemId: number | null = null) => {
-      setActiveModal({ type: 'create_item', collectionId, parentItemId });
+    (collectionId: number | null, parentItemId: number | null = null, templateId?: number | null) => {
+      setActiveModal({ type: 'create_item', collectionId, parentItemId, templateId });
     },
     []
   );

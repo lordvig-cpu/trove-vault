@@ -8,8 +8,10 @@ import { ItemRecord } from '@/types/item';
     above the trees so the menus read what they need instead of receiving it prop by prop. Handlers
     marked optional are only supplied where that action applies (callers use `?.`). */
 export interface TreeActionsContextValue {
-  onAddSubItem: (collectionId: number | null, parentItemId?: number | null) => void;
-  onEditTemplate?: (categoryId: number) => void;
+  /** New item: in a collection (or none), under a parent item, and with a template (a number), none (null) or
+      the usual one (undefined: the parent's, else the first). */
+  onAddSubItem: (collectionId: number | null, parentItemId?: number | null, templateId?: number | null) => void;
+  onEditTemplate?: (templateId: number) => void;
   onDeleteItem: (item: ItemRecord, collectionId: number | null) => void;
   /** After an item flyout's Properties saved the item: refresh the workspace data. */
   onItemSaved?: (collectionId: number | null) => void;

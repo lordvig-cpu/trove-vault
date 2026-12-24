@@ -922,3 +922,31 @@
   z-index: 40 !important;
 }
 
+
+/* The Library's Group by pulldown, in the search box's place (SearchAndFilterSection) */
+.tree-group-by-label {
+  font-size: 0.6875rem;
+  color: var(--primary-tree-search-placeholder);
+  white-space: nowrap;
+}
+
+.tree-group-by-select {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--secondary-accent);
+  cursor: pointer;
+}
+
+.tree-group-by-select:hover {
+  color: var(--text-strong);
+}
+
+.tree-group-by-select option {
+  background-color: var(--surface-panel);
+  color: var(--text-strong);
+}

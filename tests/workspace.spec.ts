@@ -92,13 +92,13 @@ test.fixme('tree rows and action menus are usable from the keyboard', async ({ p
     return route.fulfill({ json: from ? [] : rows });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Open Library or drag to dock in a side panel', exact: true }).click();
   const row = page.getByRole('button', { name: 'Keyboard item', exact: true });
   await row.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Keyboard item', exact: true })).toBeVisible();
   // Selecting an item intentionally closes the unpinned items flyout.
-  await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Open Library or drag to dock in a side panel', exact: true }).click();
   await expect(row).toHaveAttribute('aria-pressed', 'true');
   const actions = row.locator('..').getByRole('button', { name: 'Open actions' });
   await actions.focus();
@@ -148,7 +148,7 @@ test('right-clicking a tree row opens its gear menu pinned; Shift+right-click ke
     return route.fulfill({ json: Number(url.searchParams.get('offset') ?? 0) ? [] : rows });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Open Library or drag to dock in a side panel', exact: true }).click();
   const row = page.locator('.tree-item', { hasText: 'Context item' });
   const menu = page.locator('[data-tree-menu]:not([inert])');
 

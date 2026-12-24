@@ -1,15 +1,14 @@
 import type { HintContent } from '@/components/HoverHint';
 import { UserIcon } from '@/components/icons/ContentIcons';
 import { PackageIcon } from '@/components/icons/GlyphIcons';
-import { CollectionsTabIcon, ItemsTabIcon } from '@/components/icons/PanelIcons';
+import { LibraryTabIcon } from '@/components/icons/PanelIcons';
 
 /* Hover help for the header bar: the panel tabs, the Grab Item pill and the account badge. */
 
-export type HeaderTabName = 'Items' | 'Collections';
+export type HeaderTabName = 'Library';
 
 const TABS: Record<HeaderTabName, { icon: React.ReactNode; holds: string }> = {
-  Items: { icon: <ItemsTabIcon />, holds: 'Browse, search and add items, grouped by template.' },
-  Collections: { icon: <CollectionsTabIcon />, holds: 'Browse your collections and the items in each one.' },
+  Library: { icon: <LibraryTabIcon />, holds: 'Browse and add your collections, templates and items.' },
 };
 
 /** A tab's help. Clicking or dragging the tab does nothing while its panel is docked, so that version says where it is. */

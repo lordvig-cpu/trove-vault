@@ -49,7 +49,8 @@ Conventions and architecture (data access, theming, template editor internals, b
   it has one, else the original detail view.
 - `MainContent.tsx` — chooses between ItemDetailView, the template editor stage, or the empty state.
 - `ModalContainers.tsx` — mounts whichever modal `useModals()` says is active.
-- `NavigationHeader.tsx` / `NavigationFooter.tsx` — the app's top bar and bottom status/dock bar.
+- `NavigationHeader.tsx` / `NavigationFooter.tsx` — the app's top bar (logo, the Library tab and its flyout) and bottom
+  status/dock bar.
 - `OklchSeedControls.tsx` / `SeedColorPicker.tsx` — the footer's primary/secondary/background color pickers
   that override the three OKLCH seeds (saved per theme family).
 - `footerHints.tsx` / `headerHints.tsx` / `panelHints.tsx` — the hover-help text for the footer's icon buttons, for
@@ -117,7 +118,7 @@ Conventions and architecture (data access, theming, template editor internals, b
   saved with Save (`useItemEditor`).
 - `TreeMenuProperties.tsx` — shared pieces of those Properties tabs: `PropertyField`, the Revert / Save `PropertiesSaveBar`,
   `NameProperties` (a collection's or template's name) and `FixedNameProperties` (the Uncategorized group's, disabled with help).
-- `TreeContent.tsx` — the shared tree view (Items/Collections), rendered per dock/flyout.
+- `TreeContent.tsx` — the Library tree view (a `LibraryForest`), rendered per dock/flyout; scrolls a revealed row into view.
 - `TreeGearButton.tsx` — a tree row's gear (idle / hovered open / pinned looks) for every tree: Items, Collections,
   Layout and Content.
 - `TreeSearchMenu.tsx` — the advanced-search popup (positioning, portal, click-outside/Escape
@@ -129,7 +130,8 @@ Conventions and architecture (data access, theming, template editor internals, b
   styled from `TreeSubMenu.css`. `MenuActionBar` shows a menu's actions as icon buttons (and grouped pulldowns)
   on the band under its title, over its Properties; `ActionMenuTabs` is left for
   the single Actions tab of a Blueprint built-in's menu, whose action stays a labelled row.
-- `UnifiedTree.tsx` — the recursive tree-row renderer `TreeContent` builds on.
+- `UnifiedTree.tsx` — the Library's rows: a group (collection, template, Uncategorized, Not in a collection) with its
+  menu, and `UnifiedTreeItem` for an item and its children.
 - `editorBarStyles.ts` — shared Tailwind class strings for the template editor toolbar's buttons.
 
 ## components/icons/
@@ -156,7 +158,7 @@ Shared pieces of the Create/Edit item modals, driven by `hooks/useItemForm.ts`:
 
 `PrimarySidePanelHeader.tsx`'s three row sections: `PanelToolbarRow.tsx` (drag grip, title,
 dock/move/pin/close), `SearchAndFilterSection.tsx` (search bar, applied-filter chips, the advanced
-search/filter menu), `PanelViewTabs.tsx` (paper folder view tabs, add/expand-all actions).
+search/filter menu; the Library's Group by pulldown in the search box's place), `PanelViewTabs.tsx` (paper folder view tabs, add/expand-all actions).
 
 ## components/template-canvas/
 
@@ -224,9 +226,9 @@ its display style, with label and typography).
   measures a hidden copy of the tabs against the space they have (`PanelViewTabs`, a flyout's `ActionMenuTabs`).
 - `useTreeActionMenu.ts` — a tree-gear popup's open/close/position state; broadcasts a window event
   so only one popup is open at a time.
-- `useTreeCategories.ts` — a tree's category expand/collapse state and search query.
-- `useTreePanels.ts` — the Items/Collections tree state: forests, search, category
-  filters, per-panel expansion.
+- `useLibrary.ts` — the Library tree's state: Group by (remembered), collection filter, the forest, expansion, and
+  revealing an item / template / collection (opens its path and asks the tree to scroll to it).
+- `useTreeExpansion.ts` — expand/collapse by node key, opening every new key as it appears.
 - `useWorkspaceDock.ts` — which content is docked where (primary/secondary/bottom), open/pinned
   state, panel widths/height, and the slide animation when content changes sides.
 
@@ -243,10 +245,10 @@ its display style, with label and typography).
 - `fetchAllPages.ts` — pages through a Supabase query until it's exhausted.
 - `blueprintGroups.ts` — the Blueprint tree's groups (pure): grouping, search, group filter, missing-only, group counts
   and moving a field within its group.
-- `filterTreeForest.ts` — builds the dynamic template-category nodes merged into the unified forest,
-  and the forest search/filter logic.
 - `hierarchyFilterMetas.ts` — the Layout tree's three node categories (Layout/Content/Pre-defined
   Content) for its filter menu: display metadata and `hierarchyNodeCategory()`.
+- `libraryTree.ts` — the Library's groupings (pure): Collection → Template, Collection, Template or None, the
+  collection filter, node keys, and the keys on the path to an item / template / collection.
 - `itemAttributes.ts` — pure rules for how the item forms show an item's stored values: the template's fields, and
   every other value as an editable custom-field row that saves its original type while unchanged
   (`splitItemAttributes`, `rowValue`); covered by `tests/pure-helpers.spec.ts`.
@@ -268,7 +270,7 @@ its display style, with label and typography).
   canvas right-click) -- out of its tree row when the Layout tree is showing, otherwise as the floating menu.
 - `presetDialog.ts` — which pre-defined block's add dialog is open, and for which container (a tiny store the Add
   menus write and `AddPresetDialog` reads).
-- `flyoutHold.ts` — keeps a header pulldown (Items / Collections) mounted, hidden, while a gear menu
+- `flyoutHold.ts` — keeps a header pulldown (the Library) mounted, hidden, while a gear menu
   pinned in it floats after it closed or was docked.
 - `floatingNodeMenu.ts` — the store for that floating menu (which node, where, which tab; open / move / close).
 - `measureContainer.ts` — measures a container's rendered width/height from the canvas DOM (what a split halves).
@@ -279,7 +281,7 @@ its display style, with label and typography).
 - `treeMenuDim.ts` — the store of tree gear submenus open (hovered or pinned); while any is, the canvas is dimmed and blurred
   like it is behind a header pulldown (`isBlurred` in `app/page.tsx`). While a template is edited, a Layout-tree node's
   menu (which changes the canvas live) doesn't dim it; every other menu still does.
-- `treeUtils.ts` — shared tree helpers (the standalone-collection sentinel id, search highlighting,
+- `treeUtils.ts` — shared tree helpers (the Not-in-a-collection and Uncategorized sentinel ids, item hierarchy,
   item-matches-query).
 
 ## types/
@@ -292,9 +294,10 @@ direction/sizing helpers), `database.ts` (the Supabase-shaped `Database` type, h
 ## tests/
 
 Playwright specs, run against a production build on port 3100: `workspace.spec.ts` (docking,
-preferences, keyboard shortcuts), `collections-panel.spec.ts`, `template-layout.spec.ts` (the
+preferences, keyboard shortcuts), `library-panel.spec.ts` (the Library flyout: Group by, filter, menus, docking), `library-tree.spec.ts`
+(the pure groupings in `lib/libraryTree.ts`), `template-layout.spec.ts` (the
 template editor), `template-drag-highlight.spec.ts`, `layout-tree.spec.ts` (the pure functions in
-`lib/layoutTree.ts`), `layout-content.spec.ts` (content bindings, display styles, values, styles), `layout-presets.spec.ts` (pre-defined content builders), `layout-recipes.spec.ts` (simple-template recipes and saved-layout resolution), `layout-history.spec.ts` (undo/redo history), `stacking.spec.ts` (responsive row-to-column stacking), `floating-menu.spec.ts` (gear menus floating when the Layout tree is hidden), `blueprint-groups.spec.ts` (the pure Blueprint grouping in `lib/blueprintGroups.ts`), `dock-buttons.spec.ts` (a header flyout's Dock to Left / Right), `delete-container-confirm.spec.ts` and `leave-template-editor.spec.ts` (the two caution dialogs; need a real template, writes blocked), `data.spec.ts`, `item-images.spec.ts` (photo cleanup on item edit / delete, against a fake fetch), `pure-helpers.spec.ts` (colors, box / alignment / direction values, row mappers, tree categories and item search).
+`lib/layoutTree.ts`), `layout-content.spec.ts` (content bindings, display styles, values, styles), `layout-presets.spec.ts` (pre-defined content builders), `layout-recipes.spec.ts` (simple-template recipes and saved-layout resolution), `layout-history.spec.ts` (undo/redo history), `stacking.spec.ts` (responsive row-to-column stacking), `floating-menu.spec.ts` (gear menus floating when the Layout tree is hidden), `blueprint-groups.spec.ts` (the pure Blueprint grouping in `lib/blueprintGroups.ts`), `dock-buttons.spec.ts` (the Library flyout's Dock to Left / Right), `delete-container-confirm.spec.ts` and `leave-template-editor.spec.ts` (the two caution dialogs; need a real template, writes blocked), `data.spec.ts`, `item-images.spec.ts` (photo cleanup on item edit / delete, against a fake fetch), `pure-helpers.spec.ts` (colors, box / alignment / direction values, row mappers, tree categories and item search).
 
 ## Root & config
 

@@ -71,7 +71,7 @@ export default function PanelToolbarRow({
           {/* Only docked content can be dragged, so an empty panel has no grip */}
           {hasDockedContent && <HintGripIcon className="w-2 h-3 text-muted opacity-60" />}
           <span className="tree-header-title text-xs font-bold uppercase tracking-wider px-0.5 truncate">
-            {title || (variant === 'sidebar' ? `${position} side panel` : 'ITEMS')}
+            {title || (variant === 'sidebar' ? `${position} side panel` : 'LIBRARY')}
           </span>
         </ButtonHint>
       </div>
@@ -114,7 +114,7 @@ export default function PanelToolbarRow({
           </ButtonHint>
         )}
 
-        {/* Items docks into either sidebar, as a tab beside what is already there; pinning belongs to the sidebars. */}
+        {/* The Library docks into either sidebar, as a tab beside what is already there; pinning belongs to the sidebars. */}
         {variant === 'flyout' && onDock && (
           <>
             {(['left', 'right'] as const).map((side) => {

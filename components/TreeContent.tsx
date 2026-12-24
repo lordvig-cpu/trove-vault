@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo } from 'react';
-import UnifiedTree, { UnifiedCollectionNode } from '@/components/UnifiedTree';
+import React, { useEffect, useRef } from 'react';
+import UnifiedTree, { UnifiedTreeItem } from '@/components/UnifiedTree';
 import {
   TreeActionsProvider,
   TreeActionsContextValue,
@@ -12,46 +12,28 @@ import {
 } from '@/context/TreeSelectionContext';
 import { ItemRecord } from '@/types/item';
 import { CollectionRecord } from '@/types/collection';
-import { getSingleSearchHighlight, STANDALONE_COLLECTION_ID } from '@/lib/treeUtils';
-import { TreeTab } from '@/lib/filterTreeForest';
+import type { LibraryForest, LibraryNode } from '@/lib/libraryTree';
+import type { LibraryRevealTarget } from '@/hooks/useLibrary';
 import { SearchGlassIcon } from '@/components/icons/TreeIcons';
 
 /* ==========================================================================
-   1. TYPE DEFINITIONS & INTERFACES
+   The Library tree view (rendered per dock / flyout): its groups (UnifiedTree), or with grouping 'none' its
+   items, plus the selection and gear-menu actions every row reads from context. It has no search of its own:
+   the header search finds things, and revealing a result (`revealRequest`) scrolls this tree to it.
    ========================================================================== */
 
-/**
- * Props for the TreeContent tree container.
- * @property unifiedForest - Hierarchical tree data combining categories, collections, and items
- * @property searchQuery - Filter string supplied from the parent LeftSidePanel search bar
- * @property activeCollectionId - ID of the currently selected collection or category node
- * @property selectedItemId - ID of the currently active item record displayed on canvas
- * @property expandedCategoryIds - Set tracking open category/collection IDs from useTreeCategories hook
- * @property onToggleCategory - Callback toggling accordion expansion state for a category or collection node
- * @property onSelectCollection - Callback selecting an active root or sub-collection node
- * @property onSelectItem - Callback selecting an item (accepts nullable collectionId for standalone items)
- * @property onAddSubItem - Triggers create-item modal under a specific parent category, collection, or item
- * @property onAddSubCollection - Optional callback to create a nested sub-collection
- * @property onEditTemplate - Optional callback to open category schema editor
- * @property onEditCollection - Optional callback to open collection editing dialog
- * @property onDeleteCollection - Callback prompting collection deletion modal confirmation
- * @property onRenameCollection - Saves a collection's new name (its flyout's Properties)
- * @property onItemSaved - Refreshes the data after an item flyout's Properties saved the item
- * @property onDeleteItem - Callback prompting item deletion modal confirmation
- * @property treeView - Current view mode ('items' | 'collections')
- */
 export interface TreeContentProps {
-  unifiedForest: UnifiedCollectionNode[];
-  searchQuery?: string;
+  forest: LibraryForest;
   activeCollectionId: number | null;
   selectedItemId: number | null;
-  expandedCategoryIds?: Set<number>;
-  onToggleCategory?: (id: number, expand: boolean) => void;
-  onSelectCollection: (id: number) => void;
+  expandedKeys: Set<string>;
+  onToggleNode: (key: string, expand?: boolean) => void;
+  onSelectNode: (node: LibraryNode) => void;
   onSelectItem: (item: ItemRecord, collectionId: number | null) => void;
-  onSelectSearchResult?: (item: ItemRecord, collectionId: number | null) => void;
-  onAddSubItem: (collectionId: number | null, parentItemId?: number | null) => void;
-  onEditTemplate?: (categoryId: number) => void;
+  /** Scrolls the tree to this (its groups are opened by useLibrary.reveal). */
+  revealRequest?: LibraryRevealTarget | null;
+  onAddSubItem: (collectionId: number | null, parentItemId?: number | null, templateId?: number | null) => void;
+  onEditTemplate?: (templateId: number) => void;
   onItemSaved?: (collectionId: number | null) => void;
   onDeleteItem: (item: ItemRecord, collectionId: number | null) => void;
   onRenameCollection?: (id: number, nextName: string) => Promise<void> | void;
@@ -61,120 +43,26 @@ export interface TreeContentProps {
   onEditCollection?: (collection: CollectionRecord) => void;
   onAddSubCollection?: (parentCollectionId: number) => void;
   position?: 'left' | 'right';
-  treeView?: TreeTab;
   templateIcons?: ReadonlyMap<number, string>;
   templateItemCounts?: ReadonlyMap<number, number>;
 }
 
-/* ==========================================================================
-   2. RECURSIVE SEARCH & FILTERING UTILITIES
-   ========================================================================== */
-
-/**
- * Recursively filters items and their nested child records against the active search query.
- * Checks both item title and any custom attribute values.
- * Preserves the ancestor chain if any descendant record matches the search query.
- */
-function filterItem(
-  item: ItemRecord,
-  query: string
-): { item: ItemRecord; hasMatch: boolean } {
-  const nameMatches = item.name.toLowerCase().includes(query);
-
-  let attributeMatches = false;
-  if (item.attributes) {
-    for (const [key, value] of Object.entries(item.attributes)) {
-      if (
-        key.toLowerCase().includes(query) ||
-        String(value).toLowerCase().includes(query)
-      ) {
-        attributeMatches = true;
-        break;
-      }
-    }
-  }
-
-  let matchingChildren: ItemRecord[] = [];
-
-  // Recurse into child items
-  if (item.children && item.children.length > 0) {
-    const childResults = item.children.map((child) => filterItem(child, query));
-    matchingChildren = childResults
-      .filter((r) => r.hasMatch)
-      .map((r) => r.item);
-  }
-
-  const hasMatch = nameMatches || attributeMatches || matchingChildren.length > 0;
-
-  return {
-    item: {
-      ...item,
-      children: matchingChildren.length > 0 ? matchingChildren : item.children,
-    },
-    hasMatch,
-  };
+/** The row a reveal scrolls to. */
+function revealSelector(target: LibraryRevealTarget): string {
+  if ('itemId' in target) return `[data-tree-item-id="${target.itemId}"]`;
+  if ('templateId' in target) return `[data-library-template="${target.templateId}"]`;
+  return `[data-library-key="c${target.collectionId}/"]`;
 }
-
-/**
- * Recursively filters a category/collection node, its sub-collections, and contained items.
- * Populates autoExpandSet with IDs of every node enclosing a match so search results
- * are automatically revealed in the tree without requiring manual expansion clicks.
- */
-function filterCollection(
-  node: UnifiedCollectionNode,
-  query: string,
-  autoExpandSet: Set<number>
-): UnifiedCollectionNode | null {
-  const nodeMatches = node.name.toLowerCase().includes(query);
-
-  // 1. Filter direct items
-  const matchingItems: ItemRecord[] = [];
-  for (const item of node.items || []) {
-    const result = filterItem(item, query);
-    if (nodeMatches || result.hasMatch) {
-      matchingItems.push(nodeMatches ? item : result.item);
-    }
-  }
-
-  // 2. Filter nested sub-collections
-  const matchingSubCollections: UnifiedCollectionNode[] = [];
-  for (const subCol of node.subCollections || []) {
-    const filteredSub = filterCollection(subCol, query, autoExpandSet);
-    if (filteredSub) matchingSubCollections.push(filteredSub);
-  }
-
-  const hasMatch =
-    nodeMatches ||
-    matchingItems.length > 0 ||
-    matchingSubCollections.length > 0;
-
-  if (hasMatch) {
-    // Record node ID to force expansion while search is active
-    autoExpandSet.add(node.id);
-    return {
-      ...node,
-      items: matchingItems,
-      subCollections: matchingSubCollections,
-    };
-  }
-
-  return null;
-}
-
-/* ==========================================================================
-   3. MAIN COMPONENT: TreeContent
-   ========================================================================== */
 
 export default function TreeContent({
-  unifiedForest,
-  searchQuery = '',
+  forest,
   activeCollectionId,
   selectedItemId,
-  expandedCategoryIds,
-  onToggleCategory,
-  onSelectCollection,
+  expandedKeys,
+  onToggleNode,
+  onSelectNode,
   onSelectItem,
-  onSelectSearchResult,
+  revealRequest,
   onAddSubItem,
   onEditTemplate,
   onItemSaved,
@@ -184,69 +72,33 @@ export default function TreeContent({
   onRenameTemplate,
   onDeleteTemplate,
   onEditCollection,
+  onAddSubCollection,
   position,
-  treeView,
   templateIcons,
   templateItemCounts,
 }: TreeContentProps) {
-  const effectivePosition = position ?? 'left';
+  const rootRef = useRef<HTMLDivElement>(null);
 
-  /* ------------------------------------------------------------------------
-     3.1 SEARCH MEMOIZATION & AUTO-EXPAND CALCULATION
-     Filters forest nodes whenever tree data or search text changes.
-     Constructs searchExpandedIds containing all parent paths leading to matches.
-     ------------------------------------------------------------------------ */
-  const { filteredForest, searchExpandedIds } = useMemo(() => {
-    const trimmed = searchQuery.trim().toLowerCase();
-    if (!trimmed) {
-      return { filteredForest: unifiedForest, searchExpandedIds: null };
-    }
-
-    const autoExpand = new Set<number>();
-    const results: UnifiedCollectionNode[] = [];
-
-    for (const node of unifiedForest) {
-      const filtered = filterCollection(node, trimmed, autoExpand);
-      if (filtered) results.push(filtered);
-    }
-
-    return { filteredForest: results, searchExpandedIds: autoExpand };
-  }, [unifiedForest, searchQuery]);
-
-  /* ------------------------------------------------------------------------
-     3.2 MERGED ACCORDION EXPANSION STATE
-     When actively filtering, merges user-expanded categories with auto-expanded
-     search result paths so existing user state is restored when search clears.
-     ------------------------------------------------------------------------ */
-  const effectiveExpandedIds = searchExpandedIds
-    ? new Set([...(expandedCategoryIds || []), ...searchExpandedIds])
-    : expandedCategoryIds;
-
-  const searchHighlight = useMemo(
-    () => getSingleSearchHighlight(filteredForest, searchQuery),
-    [filteredForest, searchQuery]
-  );
-
-  // Load the sole match without invoking click behavior that closes the flyout.
+  // After the groups holding a revealed thing have opened (the next frames), bring its first row into view
   useEffect(() => {
-    if (!searchHighlight || searchHighlight.itemId === selectedItemId || !onSelectSearchResult) return;
-
-    const collectionId = searchHighlight.collectionIds.values().next().value;
-    onSelectSearchResult(
-      searchHighlight.item,
-      collectionId === STANDALONE_COLLECTION_ID ? null : collectionId ?? null
-    );
-  }, [searchHighlight, selectedItemId, onSelectSearchResult]);
+    if (!revealRequest) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const row = rootRef.current?.querySelector<HTMLElement>(revealSelector(revealRequest));
+        row?.scrollIntoView({ block: 'center' });
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [revealRequest]);
 
   const selectionValue: TreeSelectionContextValue = {
-    searchHighlight,
     activeCollectionId,
     selectedItemId,
-    expandedCategoryIds: effectiveExpandedIds,
-    onToggleCategory,
-    onSelectCollection,
+    expandedKeys,
+    onToggleNode,
+    onSelectNode,
     onSelectItem,
-    position: effectivePosition,
+    position: position ?? 'left',
     templateIcons,
   };
 
@@ -260,30 +112,27 @@ export default function TreeContent({
     onDeleteCollection,
     onDeleteTemplate,
     onEditCollection,
+    onAddSubCollection,
     templateItemCounts,
   };
 
-  /* ------------------------------------------------------------------------
-     3.3 TREE HIERARCHY RENDERING & EMPTY STATES
-     ------------------------------------------------------------------------ */
+  const isEmpty = forest.nodes.length === 0 && forest.items.length === 0;
+
   return (
-    <div className="flex flex-col w-full min-w-0">
-      {/* Zero Results Feedback State */}
-      {filteredForest.length === 0 ? (
+    <div ref={rootRef} className="flex flex-col w-full min-w-0">
+      {isEmpty ? (
         <div className="flex flex-col items-center justify-center h-32 text-center px-4 select-none">
           <SearchGlassIcon className="w-5 h-5 mb-1" />
-          <p className="text-xs ui-muted">No collections, templates, or items found</p>
+          <p className="text-xs ui-muted">No collections, templates, or items to show</p>
         </div>
       ) : (
-        /* Forest Root Nodes (Categories & Collections & Templates) */
         <TreeActionsProvider value={actionsValue}>
           <TreeSelectionProvider value={selectionValue}>
-            {filteredForest.map((node) => (
-              <UnifiedTree
-                key={`root-col-${node.id}`}
-                collection={node}
-                treeType={treeView}
-              />
+            {forest.nodes.map((node) => (
+              <UnifiedTree key={node.key} node={node} />
+            ))}
+            {forest.items.map((item) => (
+              <UnifiedTreeItem key={`item-${item.id}`} item={item} collectionId={item.collection_id ?? null} depth={0} />
             ))}
           </TreeSelectionProvider>
         </TreeActionsProvider>

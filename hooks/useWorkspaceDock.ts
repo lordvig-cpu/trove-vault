@@ -34,7 +34,6 @@ interface SlidingContentState {
 export function useWorkspaceDock() {
   const { isPinned, isSecondaryPinned, isBottomPinned, animationsEnabled } = useUIPreferences();
 
-  const [isCollectionsFlyoutOpen, setIsCollectionsFlyoutOpen] = useState(false);
   const [isPrimaryFlyoutOpen, setIsPrimaryFlyoutOpen] = useState<boolean>(false);
   const [isPrimarySidePanelOpen, setIsPrimarySidePanelOpen] = useState<boolean>(false);
   const [isSecondaryOpen, setIsSecondaryOpen] = useState<boolean>(false);
@@ -219,7 +218,6 @@ export function useWorkspaceDock() {
     setIsPrimarySidePanelOpen(true);
     setIsSecondaryOpen(true);
     setIsPrimaryFlyoutOpen(false);
-    setIsCollectionsFlyoutOpen(false);
 
     if (!animationsEnabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (from === 'left') {
@@ -290,13 +288,11 @@ export function useWorkspaceDock() {
       if (slidingState) return;
       if (!isDockZoneAllowed(panelId, targetZone, dockContents)) return;
 
-      setIsCollectionsFlyoutOpen(false);
       setIsPrimaryFlyoutOpen(false);
 
       const getIncoming = (): DockContent => {
         if (
-          panelId === 'items' ||
-          panelId === 'collections' ||
+          panelId === 'library' ||
           panelId === 'grabbed_content' ||
           panelId === 'template_editor' ||
           panelId === 'template_hierarchy'
@@ -347,8 +343,7 @@ export function useWorkspaceDock() {
         } else if (panelId === 'bottom') {
           setBottomPanelContent('empty');
         } else if (
-          panelId === 'items' ||
-          panelId === 'collections' ||
+          panelId === 'library' ||
           panelId === 'grabbed_content' ||
           panelId === 'template_editor' ||
           panelId === 'template_hierarchy'
@@ -528,8 +523,6 @@ export function useWorkspaceDock() {
   } = usePanelDockDrag({ onDropPanel: handleDropPanel, contents: dockContents });
 
   return {
-    isCollectionsFlyoutOpen,
-    setIsCollectionsFlyoutOpen,
     isPrimaryFlyoutOpen,
     setIsPrimaryFlyoutOpen,
     isPrimarySidePanelOpen,

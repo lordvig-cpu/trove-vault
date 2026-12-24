@@ -9,13 +9,13 @@ test.describe('Leaving the template editor', () => {
   });
 
   const openEditor = async (page: Page) => {
-    await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
-    await page.locator('aside.nav-flyout-menu .tree-category-row, aside.nav-flyout-menu .tree-category-row-active').first().click({ button: 'right' });
+    await page.getByRole('button', { name: 'Open Library or drag to dock in a side panel', exact: true }).click();
+    await page.locator('aside.nav-flyout-menu [data-library-template]').first().click({ button: 'right' });
     await page.getByRole('button', { name: 'Edit template', exact: true }).first().click();
     await expect(page.locator('#template-toolbar-slot').getByRole('button', { name: /Custom/ }).first()).toBeVisible();
   };
   const clickAnItem = async (page: Page) => {
-    await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
+    await page.getByRole('button', { name: 'Open Library or drag to dock in a side panel', exact: true }).click();
     await page.locator('aside.nav-flyout-menu .tree-item').first().click();
   };
   const editorOpen = (page: Page) => page.locator('#template-toolbar-slot-bottom').getByRole('button', { name: 'Save' });
@@ -57,7 +57,7 @@ test.describe('Leaving the template editor', () => {
     }
   });
 
-  test('a search narrowed to one item does not leave the editor by itself (no prompt, no loop)', async ({ page }) => {
+  test('regrouping the Library does not leave the editor by itself (no prompt, no loop)', async ({ page }) => {
     const pageErrors: string[] = [];
     page.on('pageerror', (e) => pageErrors.push(e.message));
     await page.goto('/');
@@ -65,9 +65,11 @@ test.describe('Leaving the template editor', () => {
     await openEditor(page);
     await page.locator('#template-toolbar-slot').getByRole('button', { name: /Custom/ }).first().click();
 
-    await page.getByRole('button', { name: 'Open Items or drag to dock in a side panel', exact: true }).click();
-    const firstItem = (await page.locator('aside.nav-flyout-menu .tree-item').first().innerText()).trim();
-    await page.locator('aside.nav-flyout-menu input[placeholder^="Search"]').first().fill(firstItem);
+    await page.getByRole('button', { name: 'Open Library or drag to dock in a side panel', exact: true }).click();
+    const groupBy = page.locator('aside.nav-flyout-menu').getByRole('combobox', { name: 'Group the Library by' });
+    await groupBy.selectOption('none');
+    await page.waitForTimeout(400);
+    await groupBy.selectOption('collection-template');
     await page.waitForTimeout(800);
 
     await expect(page.getByRole('alertdialog')).toHaveCount(0);

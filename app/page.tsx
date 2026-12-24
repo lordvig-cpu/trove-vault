@@ -18,7 +18,7 @@ import DynamicWatermark from '@/components/DynamicWatermark';
 import { useTemplateEditor } from '@/hooks/useTemplateEditor';
 import { useWorkspaceDock } from '@/hooks/useWorkspaceDock';
 import { useHierarchyState } from '@/hooks/useHierarchyState';
-import { useTreePanels } from '@/hooks/useTreePanels';
+import { useLibrary } from '@/hooks/useLibrary';
 import { usePanelRenderers } from '@/hooks/usePanelRenderers';
 import { useLeaveTemplateEditorGuard } from '@/hooks/useLeaveTemplateEditorGuard';
 import LeaveTemplateEditorModal from '@/components/LeaveTemplateEditorModal';
@@ -38,9 +38,9 @@ import { getPanelName, getPanelTitle } from '@/lib/panelTitles';
  */
 const AUTO_OPEN_TEMPLATE_PANELS = false;
 
-/** Whether a docked tab's panel header shows the search box. One list for the docked panels and their
- *  sliding copies alike, so a panel never loses its search box mid-move. */
-const SEARCHABLE_TABS: ReadonlySet<string> = new Set(['items', 'collections', 'template_editor', 'template_hierarchy']);
+/** Whether a docked tab's panel header shows the search box (the Library's shows its Group by and filter in
+ *  that place). One list for the docked panels and their sliding copies alike, so a panel never loses it mid-move. */
+const SEARCHABLE_TABS: ReadonlySet<string> = new Set(['library', 'template_editor', 'template_hierarchy']);
 const hasSearchFilter = (tab: string | null | undefined) => !!tab && SEARCHABLE_TABS.has(tab);
 
 export default function Home() {
@@ -56,7 +56,6 @@ export default function Home() {
     activeCollection,
     selectedItem,
     setSelectedItem,
-    unifiedForest,
     loading,
     error,
     fetchAllData,
@@ -74,10 +73,9 @@ export default function Home() {
   } = modals;
 
   /* ------------------------------------------------------------------------
-     3. TREE TABS, FILTERS & TREE STATE
+     3. THE LIBRARY TREE (grouping, collection filter, expansion)
      ------------------------------------------------------------------------ */
-  const treePanels = useTreePanels({ unifiedForest, allItems, allCollections, templates });
-  const { searchQuery, setSearchQuery, setActiveSearchPanel } = treePanels;
+  const library = useLibrary({ allItems, allCollections, templates });
 
   /* ------------------------------------------------------------------------
      4. GLOBAL UI & LAYOUT PREFERENCES
@@ -99,8 +97,6 @@ export default function Home() {
      ------------------------------------------------------------------------ */
   const [isLogoHovered, setIsLogoHovered] = useState<boolean>(false);
   const {
-    isCollectionsFlyoutOpen,
-    setIsCollectionsFlyoutOpen,
     isPrimaryFlyoutOpen,
     setIsPrimaryFlyoutOpen,
     isPrimarySidePanelOpen,
@@ -238,21 +234,10 @@ export default function Home() {
     if (searchFocusTimer.current) clearTimeout(searchFocusTimer.current);
 
     if (side === 'left') {
-      const activeLeftContent = isCollectionsFlyoutOpen
-        ? 'collections'
-        : isPrimaryFlyoutOpen
-        ? 'items'
-        : primaryActiveTab;
-      if (activeLeftContent === 'items' || activeLeftContent === 'collections') {
-        setActiveSearchPanel(activeLeftContent);
-      }
-      if (!isPrimarySidePanelOpen && !isPrimaryFlyoutOpen && !isCollectionsFlyoutOpen) {
+      if (!isPrimarySidePanelOpen && !isPrimaryFlyoutOpen) {
         setIsPrimarySidePanelOpen(true);
       }
     } else {
-      if (secondaryActiveTab === 'items' || secondaryActiveTab === 'collections') {
-        setActiveSearchPanel(secondaryActiveTab);
-      }
       if (!isSecondaryOpen) {
         setIsSecondaryOpen(true);
       }
@@ -287,16 +272,6 @@ export default function Home() {
 
         if (activeModal) {
           closeModal();
-          return;
-        }
-
-        if (isCollectionsFlyoutOpen) {
-          setIsCollectionsFlyoutOpen(false);
-          return;
-        }
-
-        if (searchQuery.trim().length > 0) {
-          setSearchQuery('');
           return;
         }
 
@@ -372,13 +347,12 @@ export default function Home() {
   } = usePanelRenderers({
     collections,
     modals,
-    treePanels,
+    library,
     hierarchy,
     templateEditor,
     isPinned,
     isSecondaryPinned,
-    setIsPrimaryFlyoutOpen,
-    setIsCollectionsFlyoutOpen,
+    setIsLibraryFlyoutOpen: setIsPrimaryFlyoutOpen,
     leaveEditorThen,
     requestRemoveContainer,
   });
@@ -386,52 +360,26 @@ export default function Home() {
 
   // A header flyout's dock buttons add it as a tab beside whatever that side panel already shows, never
   // replacing it; with 3 tabs there already, the button is unavailable.
-  const dockAsTabProps = (content: 'items' | 'collections') => ({
-    onDock: (side: 'left' | 'right') => handleDropPanel(content, side === 'left' ? 'left-tab' : 'right-tab'),
-    canDock: (side: 'left' | 'right') => canDockAsTab(content, side),
-  });
-
-  const itemsFlyoutPanel = (
+  const libraryFlyoutPanel = (
     <PrimarySidePanel
-      title="ITEMS"
-      {...treeHeaderProps('items')}
+      title="LIBRARY"
+      {...treeHeaderProps('library')}
       hasDockedContent
       variant="flyout"
       position="left"
       isOpen={isPrimaryFlyoutOpen}
       onClose={() => setIsPrimaryFlyoutOpen(false)}
-      {...dockAsTabProps('items')}
+      onDock={(side) => handleDropPanel('library', side === 'left' ? 'left-tab' : 'right-tab')}
+      canDock={(side) => canDockAsTab('library', side)}
       loading={loading}
       error={error}
       onAddNewItem={() => openCreateItem(null, null)}
       onAddNewCollection={() => openCreateCollection(null)}
       collections={allCollections}
-      onHandlePointerDown={(e) => startDockDrag('items', e)}
+      onHandlePointerDown={(e) => startDockDrag('library', e)}
       onStartTabDrag={(tab, e) => startDockDrag(tab, e)}
     >
-      {renderTreePanel('left', 'items', true)}
-    </PrimarySidePanel>
-  );
-
-  const collectionsFlyoutPanel = (
-    <PrimarySidePanel
-      title="COLLECTIONS"
-      {...treeHeaderProps('collections')}
-      hasDockedContent
-      variant="flyout"
-      position="left"
-      isOpen={isCollectionsFlyoutOpen}
-      onClose={() => setIsCollectionsFlyoutOpen(false)}
-      {...dockAsTabProps('collections')}
-      loading={loading}
-      error={error}
-      onAddNewItem={() => openCreateItem(null, null)}
-      onAddNewCollection={() => openCreateCollection(null)}
-      collections={allCollections}
-      onHandlePointerDown={(e) => startDockDrag('collections', e)}
-      onStartTabDrag={(tab, e) => startDockDrag(tab, e)}
-    >
-      {renderTreePanel('left', 'collections', true)}
+      {renderTreePanel('left', true)}
     </PrimarySidePanel>
   );
 
@@ -492,7 +440,7 @@ export default function Home() {
       onWidthChange={setPrimaryPanelWidth}
       // "Syncing hierarchy..." is about the Items / Collections trees; a workspace refresh (after a
       // field edit, say) must not flash it over the Layout tree or another tab it says nothing about
-      loading={loading && (primaryActiveTab === 'items' || primaryActiveTab === 'collections')}
+      loading={loading && primaryActiveTab === 'library'}
       error={error}
       onAddNewItem={() => openCreateItem(null, null)}
       onAddNewCollection={() => openCreateCollection(null)}
@@ -530,16 +478,11 @@ export default function Home() {
         {/* Tier 1: Top Navigation Header */}
         <div className="shrink-0 relative z-[80]">
           <NavigationHeader
-            isPrimarySidePanelOpen={isPrimaryFlyoutOpen}
-            onTogglePrimarySidePanel={() => { setIsCollectionsFlyoutOpen(false); setIsPrimaryFlyoutOpen(!isPrimaryFlyoutOpen); }}
-            unpinnedPrimaryPanel={itemsFlyoutPanel}
-            collectionsFlyoutPanel={collectionsFlyoutPanel}
-            isCollectionsOpen={isCollectionsFlyoutOpen}
-            onToggleCollections={() => { setIsPrimaryFlyoutOpen(false); setIsCollectionsFlyoutOpen(!isCollectionsFlyoutOpen); }}
-            collectionsDockedSide={primaryTabs.includes('collections') ? 'left' : secondaryTabs.includes('collections') ? 'right' : null}
-            onStartCollectionsDrag={e => startDockDrag('collections', e)}
-            itemsDockedSide={primaryTabs.includes('items') ? 'left' : secondaryTabs.includes('items') ? 'right' : null}
-            onStartItemsDrag={(e) => startDockDrag('items', e)}
+            isLibraryOpen={isPrimaryFlyoutOpen}
+            onToggleLibrary={() => setIsPrimaryFlyoutOpen(!isPrimaryFlyoutOpen)}
+            libraryFlyoutPanel={libraryFlyoutPanel}
+            libraryDockedSide={primaryTabs.includes('library') ? 'left' : secondaryTabs.includes('library') ? 'right' : null}
+            onStartLibraryDrag={(e) => startDockDrag('library', e)}
             onStartGrabbedContentDrag={(e) => startDockDrag('grabbed_content', e)}
             leftOccupiedWidth={leftOccupiedWidth}
             rightOccupiedWidth={rightOccupiedWidth}
@@ -591,7 +534,6 @@ export default function Home() {
               activeCollectionId={activeCollectionId}
               isBlurred={
                 isPrimaryFlyoutOpen ||
-                isCollectionsFlyoutOpen ||
                 // An open tree submenu dims the canvas too -- while editing a template, only one that doesn't edit
                 // the canvas (a Layout-tree node's menu changes it live, so it stays clear: lib/treeMenuDim.ts)
                 treeMenuDim

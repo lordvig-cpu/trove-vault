@@ -9,8 +9,7 @@ import {
 } from '@/components/icons/TreeIcons';
 import {
   PanelFolderTabSvg,
-  ItemsTabIcon,
-  CollectionsTabIcon,
+  LibraryTabIcon,
   LayoutTabIcon,
   BlueprintTabIcon,
 } from '@/components/icons/PanelIcons';
@@ -20,15 +19,14 @@ import { useTabsFit } from '@/hooks/useTabsFit';
 import { PrimarySidebarPosition } from '@/types/layout';
 import VisibilityEyeIcon from '@/components/VisibilityEyeIcon';
 import { activeIconColor } from '@/components/editorBarStyles';
-import { CheckIcon } from '@/components/icons/GlyphIcons';
-import { FieldTypeIcon } from '@/components/icons/ContentIcons';
+import { CheckIcon, PackageIcon } from '@/components/icons/GlyphIcons';
+import { FieldTypeIcon, FolderIcon } from '@/components/icons/ContentIcons';
 import { BLUEPRINT_GROUPS } from '@/lib/blueprintGroups';
 import type { FieldType } from '@/types/field';
 import { ButtonHint } from '@/components/HoverHint';
 import {
-  ADD_COLLECTION_HINT,
   ADD_FIELD_HINT,
-  ADD_ITEM_HINT,
+  ADD_LIBRARY_HINT,
   EXPAND_ALL_HINT,
   ROW_EYES_HINT,
   UNPLACED_ONLY_HINT,
@@ -50,7 +48,6 @@ interface PanelViewTabsProps {
   isDragging: boolean;
   reorderInfo: TabReorderInfo | null;
   panelName: string;
-  isCollections: boolean;
   isGrabbed: boolean;
   isContent: boolean;
   isLayout: boolean;
@@ -61,7 +58,7 @@ interface PanelViewTabsProps {
   /** Blueprint only: the header check that hides rows already placed in the layout, and its toggle. */
   showUnplacedOnly?: boolean;
   onToggleShowUnplacedOnly?: () => void;
-  /** Blueprint: adds a field of the type picked from the "+" menu. */
+  /** Blueprint: adds a field of the type picked from the "+" menu (the Library's "+" offers New Item and New Collection). */
   onAddNewField?: (type: FieldType) => void;
   onAddNewCollection?: () => void;
   onAddNewItem?: () => void;
@@ -74,20 +71,16 @@ interface PanelViewTabsProps {
 /** A view tab's name and icon (none for Grabbed Content). */
 function tabInfo(tab: string) {
   const tabLabel =
-    tab === 'items'
-      ? 'Items'
-      : tab === 'collections'
-      ? 'Collections'
+    tab === 'library'
+      ? 'Library'
       : tab === 'template_editor'
       ? 'Blueprint'
       : tab === 'template_hierarchy'
       ? 'Layout'
       : 'Grabbed Content';
   const TabIcon =
-    tab === 'items'
-      ? ItemsTabIcon
-      : tab === 'collections'
-      ? CollectionsTabIcon
+    tab === 'library'
+      ? LibraryTabIcon
       : tab === 'template_hierarchy'
       ? LayoutTabIcon
       : tab === 'template_editor'
@@ -106,7 +99,6 @@ export default function PanelViewTabs({
   isDragging,
   reorderInfo,
   panelName,
-  isCollections,
   isGrabbed,
   isContent,
   isLayout,
@@ -122,7 +114,7 @@ export default function PanelViewTabs({
   activeIsExpanded,
   activeToggleAll,
 }: PanelViewTabsProps) {
-  // The Blueprint "+" menu: drawn on the page body (the panel header clips what overflows it), under the button,
+  // The "+" menu (the Blueprint's field types, the Library's New Item / New Collection): drawn on the page body (the panel header clips what overflows it), under the button,
   // until a type is picked, Escape, or a click elsewhere.
   const [addFieldMenuAt, setAddFieldMenuAt] = useState<{ top: number; right: number } | null>(null);
   const addFieldButtonRef = useRef<HTMLButtonElement>(null);
@@ -163,15 +155,13 @@ export default function PanelViewTabs({
       <div className="tree-section-heading">
         <hr aria-hidden="true" />
         <h3>
-          {isCollections
-            ? 'Browse Collections'
-            : isGrabbed
+          {isGrabbed
             ? 'Grabbed Content'
             : isContent
             ? 'Browse Fields'
             : isLayout
             ? (hierarchyNodeCount !== undefined ? `Layout & Content (${hierarchyNodeCount})` : 'Layout & Content')
-            : 'Browse Items'}
+            : 'Browse Library'}
         </h3>
       </div>
       <div ref={tabsRowRef} className="flex items-end justify-between gap-1 w-full shrink-0 -mb-[1px]">
@@ -309,33 +299,59 @@ export default function PanelViewTabs({
                   )}
                 </div>
               )
-            ) : isCollections ? (
-              onAddNewCollection && (
-                <ButtonHint hint={ADD_COLLECTION_HINT}>
-                  <button
-                    type="button"
-                    onClick={onAddNewCollection}
-                    className="tree-tab-action-btn group"
-                    aria-label="Create New Collection"
-                  >
-                    <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
-                  </button>
-                </ButtonHint>
-              )
-            ) : isLayout ? (
+            ) : isLayout || isGrabbed ? (
               null
             ) : (
-              onAddNewItem && (
-                <ButtonHint hint={ADD_ITEM_HINT}>
-                  <button
-                    type="button"
-                    onClick={onAddNewItem}
-                    className="tree-tab-action-btn group"
-                    aria-label="Create New Item"
-                  >
-                    <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
-                  </button>
-                </ButtonHint>
+              (onAddNewItem || onAddNewCollection) && (
+                <div className="relative flex">
+                  <ButtonHint hint={ADD_LIBRARY_HINT} disabled={addFieldMenuAt !== null}>
+                    <button
+                      ref={addFieldButtonRef}
+                      type="button"
+                      onClick={toggleAddFieldMenu}
+                      aria-haspopup="menu"
+                      aria-expanded={addFieldMenuAt !== null}
+                      className="tree-tab-action-btn group"
+                      aria-label="Add to the Library"
+                    >
+                      <PlusIcon className="w-2.5 h-2.5 origin-center transition-transform duration-150 ease-out group-hover:scale-110 text-tree-action-icon group-hover:text-content-strong" />
+                    </button>
+                  </ButtonHint>
+                  {addFieldMenuAt && createPortal(
+                    <div
+                      ref={addFieldMenuRef}
+                      role="menu"
+                      aria-label="Add to the Library"
+                      style={{ position: 'fixed', top: addFieldMenuAt.top, right: addFieldMenuAt.right, zIndex: 89 }}
+                      className="w-40 bg-[var(--surface-panel)] border border-[var(--primary-border-strong)] rounded-xl shadow-2xl p-1 flex flex-col gap-0.5"
+                    >
+                      <div className="px-2 py-1 text-[10px] font-bold text-muted uppercase tracking-wider border-b border-subtle mb-1">
+                        Add
+                      </div>
+                      {[
+                        { label: 'New Item', Icon: PackageIcon, run: onAddNewItem },
+                        { label: 'New Collection', Icon: FolderIcon, run: onAddNewCollection },
+                      ].map(({ label, Icon, run }) =>
+                        run ? (
+                          <button
+                            key={label}
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setAddFieldMenuAt(null);
+                              run();
+                            }}
+                            className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-strong hover:bg-surface-hover transition cursor-pointer text-left"
+                          >
+                            <Icon className="w-3.5 h-3.5" />
+                            <span>{label}</span>
+                          </button>
+                        ) : null
+                      )}
+                    </div>,
+                    document.body
+                  )}
+                </div>
               )
             )}
 
